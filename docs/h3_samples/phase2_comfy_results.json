@@ -1,0 +1,27 @@
+{
+  "test_2a": {
+    "shape": [
+      39,
+      384,
+      640,
+      3
+    ],
+    "wall_seconds": 86.14,
+    "mp4": "/home/badcode/coded_it_bench/comfy_h3/outputs/ControlNet_2A_gears_canny.mp4",
+    "sheet": "/home/badcode/coded_it_bench/comfy_h3/outputs/ControlNet_2A_gears_canny_sheet.png"
+  },
+  "test_2b": {
+    "shape": [
+      39,
+      384,
+      640,
+      3
+    ],
+    "wall_seconds": 88.05,
+    "unmasked_psnr_db": 24.024,
+    "unmasked_mae": 0.03881,
+    "mp4": "/home/badcode/coded_it_bench/comfy_h3/outputs/Inpaint_2B_steam_cyan.mp4",
+    "sheet": "/home/badcode/coded_it_bench/comfy_h3/outputs/Inpaint_2B_steam_cyan_sheet.png"
+  },
+  "total_wall_seconds": 177.84
+}

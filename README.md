@@ -17,7 +17,7 @@ assets/                                 12 procedural SVG/PNG/OBJ assets + SHA-2
 tasks/v1/                               60 Core hand-crafted frontier tasks + manifest.jsonl + 8 contrast_pairs.json
 tasks/v1_full/                          120 full frontier tasks + manifest.jsonl + 16 contrast_pairs.json
 scripts/                                build_assets.py, task_seed_defs.py, run_local_baselines.py, export_task_review_doc.py, generate_h3_report.py, run_h3_full_bench.py
-infra/                                  h3_sdcpp_runner.py (sd-cli wrapper & HTTP microservice)
+infra/                                  h3_sdcpp_runner.py (unified Phase 1 + Phase 2 HTTP gateway), h3_phase2_worker.py (ComfyUI ControlNet & Inpainting worker)
 audit/                                  quality_audit.py, human_calibration.py, paper LaTeX tables, taxonomy_overview.svg, benchmark_explorer.html
 eval/                                   physics_gt, video_io, trackers, preservation (cumulative UCR), ocr_eval, vlm_judge, run_eval, compare_systems
 survey/                                 95-entry verified literature CSV + survey reports
@@ -39,8 +39,9 @@ python -m eval.compare_systems --reports reports/sysA reports/sysB --tasks tasks
 ```
 
 ## Key Deliverables & Documentation Index (`v1_full`: 120 Tasks / 755 Rubrics / 16 Contrast Pairs)
-1. **MiniMax-H3 服务与接口文档**: [`docs/H3_API_GUIDE.md`](docs/H3_API_GUIDE.md) · [`infra/h3_sdcpp_runner.py`](infra/h3_sdcpp_runner.py)
+1. **MiniMax-H3 服务与接口文档**: [`docs/H3_API_GUIDE.md`](docs/H3_API_GUIDE.md) · [`infra/h3_sdcpp_runner.py`](infra/h3_sdcpp_runner.py) · [`infra/h3_phase2_worker.py`](infra/h3_phase2_worker.py)
 2. **Benchmark 题目评审全文档（120 题全量）**: [`docs/BENCHMARK_TASK_REVIEW_FULL.md`](docs/BENCHMARK_TASK_REVIEW_FULL.md) · [`audit/benchmark_explorer.html`](audit/benchmark_explorer.html) · [`audit/human_calibration.py`](audit/human_calibration.py)
-3. **Pure-DiT（MiniMax-H3）实测评测文档**: [`docs/H3_BENCH_EVAL_REPORT.md`](docs/H3_BENCH_EVAL_REPORT.md) · [`scripts/run_h3_full_bench.py`](scripts/run_h3_full_bench.py)
-4. **完整评分流程指南**: [`docs/SCORING_WORKFLOW_GUIDE.md`](docs/SCORING_WORKFLOW_GUIDE.md)
+3. **Pure-DiT（MiniMax-H3）实测评测文档**: [`docs/H3_BENCH_EVAL_REPORT.md`](docs/H3_BENCH_EVAL_REPORT.md) · [`docs/h3_full_v1/summary.md`](docs/h3_full_v1/summary.md) · [`scripts/run_h3_full_bench.py`](scripts/run_h3_full_bench.py)
+4. **MiniMax-H3 生成样例展示（Phase 1/2 实测 MP4 与接触表）**: [`docs/H3_SAMPLES_SHOWCASE.md`](docs/H3_SAMPLES_SHOWCASE.md) · [`docs/h3_samples/`](docs/h3_samples/)
+5. **完整评分流程指南**: [`docs/SCORING_WORKFLOW_GUIDE.md`](docs/SCORING_WORKFLOW_GUIDE.md)
 

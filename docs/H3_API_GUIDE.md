@@ -1,196 +1,239 @@
-# MiniMax-H3 推理服务与 HTTP API 接口文档（交付件 1）
+# MiniMax-H3 统一推理服务与 HTTP API 接口文档（`server39` GPU 1）
 
-> 对应脚本：[h3_sdcpp_runner.py](file:///d:/OneDrive/Studying/USTC/CodeDiT-Bench/infra/h3_sdcpp_runner.py) ｜ 底层引擎：`kemove:~/tools/stable-diffusion.cpp/build/bin/sd-cli`（CUDA 12.9 编译）｜ 权重：`minimax_h3_fl2va_pruned-Q4_K.gguf` + `qwen3vl_32b_minimax_h3-Q4_K_M.gguf`
-
----
-
-## 1. 服务能力与当前支持边界
-
-| 接口 / 模式 | 支持状态 | 说明 |
-|---|:---:|---|
-| **T2V（文生音视频）** | ✓ | `/v1/video/t2v`，同时支持生成视频与音轨（`.avi` 自动转码 H.264 `.mp4` + 接触表 PNG） |
-| **I2V（图生/关键帧续写）** | ✓ | `/v1/video/i2v`，支持传服务端本地路径 `init_img` 或远程 base64 图片 `init_img_b64` |
-| **FL2V（首尾帧插值）** | ✓ | `/v1/video/fl2v`，同时传入 `init_img(_b64)` 与 `end_img(_b64)` |
-| **结果拉取与 Benchmark 对接** | ✓ | `/v1/artifacts/<run_id>/<file>` 直接下载 `.mp4` / `.png` / `submission.json`；JSON 返回直接对齐 `schema/submission.schema.json`（含 `infra_meta` 与 `compute_proxy`） |
-| **Ref2VA / ControlNet (深度·骨骼·边缘)** | ✗ | 当前 `fl2va_pruned-Q4_K` 权重**不含** `Ref2VA` 多图参考与 `H3-ControlNet` 控制分支 |
-
-### 实测硬件与性能包络（`kemove` 单卡 RTX 3090 24GB）
-* **默认 864×480 / 56 帧 / 24 fps / 20 步**：约 **`121 秒/条`**，峰值显存 **`13,186 MiB`**，峰值温度 **`75–77°C`**，主机 RAM 占用 **`~3 GiB`**。
-* **轻量 640×384 / 33 帧 / 12 步**：约 **`45–55 秒/条`**（适合与其他同学共享显卡时运行）。
-* **串行排队锁（默认单卡安全模式）**：单个 HTTP 实例内部对目标 GPU 加互斥锁（`gpu_lock`），防止并发请求打爆显存；**强烈建议默认仅在 `--gpu-id 1` 单卡运行**（`kemove` 实测双卡同时满载 H3 推理可能触发整机瞬时功耗过载掉线；若确需双卡并行，务必先执行 `sudo nvidia-smi -pl 260` 限制单卡功耗上限后再在 GPU 0 拉起第二个实例）。
+> 对应源码：[h3_sdcpp_runner.py](../infra/h3_sdcpp_runner.py) ｜ Phase 2 Worker：[h3_phase2_worker.py](../infra/h3_phase2_worker.py)
+> 运行节点：`server39`（`192.168.162.39`，RTX 3090 24GB，**仅使用 GPU 1**）｜ 隔离目录：`/home/badcode/coded_it_bench/`
 
 ---
 
-## 2. 一键部署与对外开放方式
+## 1. 部署架构与硬件安全说明
 
-### 2.1 在 `kemove` 上启动常驻 API 服务
+1. **节点迁移**：原 `kemove` 节点已停止承载推理负载，当前所有 MiniMax-H3 推理服务已迁移至 **`server39`（`192.168.162.39`）**；`kemove`（`10.81.129.61`）仅作 SSH 跳板机使用。
+2. **仅使用 GPU 1（严禁使用 GPU 0）**：`server39` 的 GPU 0（`0000:01:00.0`）存在硬件散热与 PCIe AER 掉卡故障；服务及所有任务强制绑定 **`--gpu-id 1` / `CUDA_VISIBLE_DEVICES=1`**，GPU 0 保持 0% 空闲。
+3. **只读隔离设计**：
+   - Phase 1（`T2V / I2V / FL2V / Ref2VA`）由原生 CUDA 12.1（`sm_86`）编译的 `/home/badcode/coded_it_bench/bin/sd-cli` 驱动；
+   - Phase 2（`ControlNet / proxy_render` 与局部视频 `Inpainting`）通过隔离沙盒 `/home/badcode/coded_it_bench/comfy_h3/ComfyUI` + 只读复用 `/home/badcode/minimax-h3/.venv/bin/python` 驱动，不修改 `/home/badcode/minimax-h3/` 任何文件；
+   - 统一 HTTP 网关通过单卡互斥锁（`gpu_lock`）串行调度 Phase 1 与 Phase 2 请求，避免并发 OOM。
 
-> **注意**：若本地正在全量跑 Benchmark 批次，请等跑完或只启动在空闲卡上；以下示例监听内网所有网卡并启用 `Bearer Token` 鉴权：
+---
 
-```bash
-# GPU 1 启动示例（监听 18090 端口）
-cd ~/projects/CodeDiT-Bench
-setsid nohup ~/miniconda3/envs/probe/bin/python infra/h3_sdcpp_runner.py serve \
-  --host 0.0.0.0 --port 18090 \
-  --gpu-id 1 --max-vram-gb 18 --max-ram-gb 40 --max-gpu-temp 82 \
-  --api-key "ustc-coded-it-2026" \
-  --out-dir /tmp/h3_server_runs \
-  > /tmp/h3_api_gpu1.log 2>&1 < /dev/null &
-```
+## 2. 模型权重与量化配置总览
 
-*(可选，需先限功耗) 双卡并行扩容*：先在终端确认已设置双卡功耗上限（`sudo nvidia-smi -pl 260`），确认实验室供电余量充足后，再在 GPU 0 用同样命令把 `--gpu-id 0 --port 18091` 拉起第二个 Worker。日常批量跑测请保持单卡 `--gpu-id 1`。
+| 组件 | 文件路径（相对 `/home/badcode/coded_it_bench/models/`） | 量化 / 精度 | 体积 | 适用阶段与说明 |
+|---|---|---|---|---|
+| **FL2VA DiT 主干** | `MiniMax-H3-GGUF/minimax_h3_fl2va_pruned-Q4_K.gguf` | **`Q4_K`（4-bit GGUF）** | `11.42 GB` | T2V / I2V / FL2V 及 Phase 2 ControlNet/Inpaint 底座（`adaln_basis` 剪枝架构） |
+| **Ref2VA DiT 主干** | `MiniMax-H3-GGUF/minimax_h3_ref2va_pruned-Q4_K.gguf` | **`Q4_K`（4-bit GGUF）** | `11.38 GB` | 多图 / 视频 / 音频主体参考生成 |
+| **文本编码器（Phase 1）** | `MiniMax-H3-GGUF/qwen3vl_32b_minimax_h3-Q4_K_M.gguf` | **`Q4_K_M`（4-bit GGUF）** | `18.22 GB` | Qwen3-VL 32B，`sd-cli` 下通过 `--backend te=cpu` 驻留主机内存 |
+| **文本编码器（Phase 2）** | `comfy_h3/.../qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors` | **`NVFP4-AWQ`（4-bit）** | `15.69 GB` | 只读软链至 `/home/badcode/minimax-h3/...`，供 ComfyUI `CLIPLoader(type="minimax")` 使用 |
+| **ControlNet-Union 2.0** | `MiniMax-H3-ControlNet/minimax_h3_fun_controlnet_union_2.0_pruned_bf16.safetensors` | **`BF16`** | `8.38 GB` | Comfy-Org `adaln_basis` 适配版，与原版 13.55 GB full-AdaLN 权重不兼容 |
+| **Video VAE** | `MiniMax-H3-GGUF/vae/minimax_h3_video_vae_fp16.safetensors` | **`FP16`** | `4.9 GB` | 3D 因果时空视频 VAE（只读软链） |
+| **Audio VAE** | `MiniMax-H3-GGUF/vae/minimax_h3_audio_vae_fp32.safetensors` | **`FP32`** | `578 MB` | 伴随音轨 VAE（Phase 1 默认开启，Phase 2 为纯视频输出） |
 
-### 2.2 外部/组内同学如何访问
+---
 
-| 访问场景 | 推荐接入地址 | 注意事项 |
+## 3. 网络接入与 SSH 端口转发（免鉴权直连）
+
+> **说明**：内网/SSH 隧道直连，**无需 API Key / 鉴权**，直接按 `Content-Type: application/json` 发送请求即可。SSH 跳板请使用各自账号密钥，切勿在文档中填写明文密码或私钥。
+
+| 访问方式 | 命令 / 地址 | 说明 |
 |---|---|---|
-| **实验室同网段 / ZeroTier (`ustcssh`) 组员** | `http://10.81.129.61:18090` | 若本机开了 Clash Verge `Meta Tunnel`，请把 `10.81.0.0/16` 加入 TUN 绕过（Bypass） |
-| **校外 / 无 ZeroTier 的外部调用方（安全隧道）** | 通过拥有公网 IP 的跳板机 `ssh -R` 转发或 `cloudflared tunnel --url http://127.0.0.1:18090` | **必须设置 `--api-key`**，且生成接口建议设 `timeout >= 240s` |
+| **校外 / ZeroTier (`ustcssh`) 通过 `kemove` 跳板转发（推荐）** | `ssh -J <jumpUser>@10.81.129.61 -L 18090:127.0.0.1:18090 badcode@192.168.162.39 -N` | 建好隧道后本地直接请求 `http://127.0.0.1:18090`；若本机开启 Clash TUN，建议绕过 `10.81.0.0/16` |
+| **本地 `~/.ssh/config` 已配 `server39` 别名** | `ssh -L 18090:127.0.0.1:18090 server39 -N` | 本地端点同为 `http://127.0.0.1:18090` |
+| **实验室同内网直连** | `http://192.168.162.39:18090` | 仅限实验室 `192.168.162.0/24` 内网直连 |
 
 ---
 
-## 3. HTTP 接口规范一览
+## 4. 统一 HTTP 接口一览（对齐 `W2 / W4 / W5 / W6`）
 
-所有 `POST` 请求与 `/v1/artifacts/*` 下载接口在启用 `--api-key` 时均须携带请求头：
-```text
-Authorization: Bearer <your_api_key>
-```
-
-| 方法 | 路径 | 鉴权 | 用途 |
-|---|---|---:|---|
-| `GET` | `/health` | 否 | 查询 GPU 空闲显存、温度、当前是否忙碌 (`busy`) 及模型权重存在状态 |
-| `POST` | `/v1/video/t2v` | 是 | 文生视频（返回 `submission` JSON + `telemetry` + `artifact_urls`） |
-| `POST` | `/v1/video/i2v` | 是 | 首帧图生视频（传 `init_img` 或 `init_img_b64`） |
-| `POST` | `/v1/video/fl2v` | 是 | 首尾帧插值视频（同时传 `init_img(_b64)` 与 `end_img(_b64)`） |
-| `GET` | `/v1/artifacts/<run_id>/<filename>` | 是 | 直接下载生成的 `.mp4`、`_sheet.png`、`_sdcli.log` 或 `submission.json` |
+| 方法 | 路径 | 对应 Workflow / 引擎 | 用途与输入说明 |
+|---|---|---|---|
+| `GET` | `/health` | 网关健康监控 | 返回 GPU 1 显存/温度、`busy` 状态、`sd_cli_exists`、`phase2_ready` 与可用路由 |
+| `POST` | `/v1/video/t2v` | **W2** · Phase 1 (`sd-cli`) | 文生音视频（`prompt`，默认输出带伴随音轨 H.264 MP4） |
+| `POST` | `/v1/video/i2v` | **W4** · Phase 1 (`sd-cli`) | 首帧图生音视频（`init_img` 或 `init_img_b64`） |
+| `POST` | `/v1/video/fl2v` | **W4** · Phase 1 (`sd-cli`) | 首尾帧插值音视频（同时传 `init_img(_b64)` 与 `end_img(_b64)`） |
+| `POST` | `/v1/video/ref2va` | **Ref2VA** · Phase 1 (`sd-cli`) | 多图/视频/音频主体一致性生成；Prompt 需显式使用 `<Picture 1>` / `<Video 1>` / `<Audio 1>` 标签，**禁止与 `init_img`/`end_img` 混用** |
+| `POST` | `/v1/video/proxy_render`（别名 `/v1/video/controlnet`） | **W6** · Phase 2 (ComfyUI ControlNet 2.0) | 3D 代理结构条件渲染；接收 `control_video` / `canny_video` / `depth_video` / `gray_video`（及对应 `*_b64`），支持 `control_preprocess`（`"canny"` 或 `"none"`）、`strength`、`start_percent`、`end_percent`（纯视频无音轨） |
+| `POST` | `/v1/video/inpaint` | **W5** · Phase 2 (ComfyUI ControlNet 2.0 Post-Norm) | 局部遮罩视频重绘；接收 `source_video`（别名 `crop_video` / `*_b64`）+ `mask_video` / `mask_image`（或 `*_b64`）或归一化矩形 `mask_box: [x0, y0, x1, y1]`（`0`=保留、`1`=重绘），返回未遮罩区 `unmasked_psnr_db` / `unmasked_mae`（纯视频无音轨） |
+| `GET` | `/v1/artifacts/<run_id>/<filename>` | 产物下载 | 下载生成的 `.mp4`、`_sheet.png`、日志或 `submission.json` |
 
 ---
 
-## 4. 请求体与返回体规范
+## 5. 参数规范、约束与返回体结构
 
-### 4.1 `POST /v1/video/t2v`（与 `i2v` / `fl2v` 共用参数规范）
+### 5.1 关键生成约束（MiniMax-H3 实测规律）
+1. **帧数对齐规律（24 fps）**：H3 视频 VAE 遵循 **`17k + 5`** 网格（常用：`5`, `22`, `39`, `56`, `73`, `124` 帧）。
+2. **分辨率对齐**：`width` 与 `height` 需为 **`32` 的倍数**（Phase 1 默认 `864×480 / 56f / 20 steps`；Phase 2 默认 `640×384 / 39f / 16 steps`）。
+3. **Guidance Scale**：H3 为 guidance-distilled 模型，强制锁定 **`cfg = 1.0`**。
+4. **`Ref2VA` 提示词标签**：参考图 `ref_images[0..n]` 依次对应 `<Picture 1>`、`<Picture 2>`，参考视频对应 `<Video 1>`，参考音频对应 `<Audio 1>`。
+5. **长耗时超时设置**：Phase 1 标准 56 帧约 `120 s`；多图 Ref2VA 可达 `~580 s`，客户端建议设置 HTTP `timeout >= 300s`（Ref2VA 建议 `>= 720s`）。
 
-**请求 JSON 字段说明**：
+### 5.2 核心请求字段一览
 
-| 字段 | 类型 | 必填 | 默认值 | 说明 |
-|---|---|---:|---|---|
-| `prompt` | string | **是** | — | 生成提示词（建议英文完整场景描述） |
-| `task_id` | string | 否 | `"R3d_02"` | 必须匹配 `^R(1\|2\|3[a-d])_[0-9]{2}$`（不匹配自动回落） |
-| `workflow` | string | 否 | `"D"`/`"H1"`/`"H3"` | 按路径自动填充，可覆盖为 `C\|D\|H1..H6` |
-| `turn_id` | int | 否 | `1` | 轮次编号（多轮编辑可传 `2`、`3`） |
-| `width` / `height` | int | 否 | `864` / `480` | 建议 `16` 的倍数，安全轻量档可传 `640` / `384` |
-| `frames` / `fps` | int | 否 | `56` / `24` | 输出帧数与帧率 |
-| `steps` | int | 否 | `20` | 采样步数（Base 模型建议 `16–20` 步） |
-| `seed` | int | 否 | `42` | 随机种子（保证跨系统对照可复现） |
-| `init_img` / `init_img_b64` | string | I2V/FL2V 必填 | `null` | 服务端文件路径或 base64 PNG/JPG（支持 `data:image/...;base64,` 前缀） |
-| `end_img` / `end_img_b64` | string | FL2V 必填 | `null` | 尾帧服务端路径或 base64 图片 |
-| `with_audio` | bool | 否 | `true` | 是否解码 H3 伴随音频 VAE |
-| `contact_sheet` | bool | 否 | `true` | 是否导出 6 帧接触表 PNG |
-| `dry_run` | bool | 否 | `false` | 仅校验参数并返回完整 `sd-cli` 命令与 `submission`，不占用 GPU |
+| 字段 | 类型 | 默认值（Phase 1 / Phase 2） | 适用接口 | 说明 |
+|---|---|---|---|---|
+| `prompt` | string | **必填** | 全部 `POST` | 生成提示词 |
+| `task_id` | string | `"R3d_02"` / `"R3c_01"` | 全部 `POST` | 匹配 `^R(1\|2\|3[a-d])_[0-9]{2}$` |
+| `workflow` | string | 自动填充 (`D`/`H1`..`H6`) | 全部 `POST` | 可显式覆盖为 `C\|D\|H1..H6` |
+| `turn_id` | int | `1` | 全部 `POST` | 多轮编辑轮次号 |
+| `width` / `height` | int | `864×480` / `640×384` | 全部 `POST` | 建议 `32` 的倍数 |
+| `frames` / `steps` / `seed` | int | `56 / 20 / 42` · `39 / 16 / 42` | 全部 `POST` | 遵循 `17k + 5` 帧网格 |
+| `init_img(_b64)` / `end_img(_b64)` | string | `null` | `i2v` / `fl2v` | 首尾帧路径或 base64 |
+| `ref_images(_b64)` / `ref_video` / `ref_audio` | list / string | `[]` / `null` | `ref2va` | 与 `init_img`/`end_img` 互斥 |
+| `control_video(_b64)` / `depth_video` / `canny_video` | string | `null` | `proxy_render` / `controlnet`（`inpaint` 可选） | 引导控制视频，支持本地路径或 base64 MP4 |
+| `control_preprocess` | string | `"none"` | `proxy_render` / `controlnet` | 设为 `"canny"` 时由服务端自动提取 Canny 边缘 |
+| `strength` / `start_percent` / `end_percent` | float | `1.0 / 0.0 / 1.0` | `proxy_render` / `controlnet` / `inpaint` | ControlNet 条件注入强度与生效时间窗 |
+| `source_video(_b64)` / `crop_video(_b64)` | string | `null` | `inpaint` 必填 | 待局部重绘的原视频 |
+| `mask_video(_b64)` / `mask_image(_b64)` / `mask_box` | string / list | `null` | `inpaint` 三选一 | `mask_box` 为归一化 `[x0, y0, x1, y1]`（`0`=保留、`1`=重绘） |
+| `with_audio` / `contact_sheet` / `dry_run` | bool | `true / true / false` | `with_audio` 仅 Phase 1 | `dry_run=true` 仅校验参数，不占用 GPU |
 
-**成功返回示例（HTTP `200`）**：
+### 5.3 统一返回体结构
+
 ```json
 {
   "status": "ok",
-  "run_id": "R3d_02_1765629000123",
-  "wall_seconds": 121.99,
-  "telemetry": {
-    "samples": 61,
-    "max_vram_used_mib": 13186,
-    "min_vram_free_mib": 11067,
-    "max_temp_c": 77
-  },
-  "video_stats": {
-    "shape": [56, 480, 864, 3],
-    "mean": 0.3974,
-    "std": 0.2635
+  "run_id": "R3c_01_1797259080543",
+  "output_path_or_url": "/v1/artifacts/R3c_01_1797259080543/R3c_01_turn1_seed42.mp4",
+  "gpu_seconds": 56.05,
+  "wall_seconds": 61.81,
+  "width": 640,
+  "height": 384,
+  "frames": 22,
+  "model": "minimax_h3_fl2va_pruned-Q4_K+controlnet_union_2.0_pruned_bf16",
+  "metrics": {
+    "unmasked_psnr_db": 24.105,
+    "unmasked_mae": 0.04194
   },
   "artifact_urls": {
-    "mp4": "/v1/artifacts/R3d_02_1765629000123/R3d_02_turn1_seed42.mp4",
-    "contact_sheet": "/v1/artifacts/R3d_02_1765629000123/R3d_02_turn1_seed42_sheet.png",
-    "submission": "/v1/artifacts/R3d_02_1765629000123/submission.json"
-  },
-  "submission": {
-    "task_id": "R3d_02",
-    "workflow": "D",
-    "system": "MiniMax-H3-FL2VA-Q4_K",
-    "seed": 42,
-    "turn_id": 1,
-    "video_path": "/tmp/h3_server_runs/R3d_02_1765629000123/R3d_02_turn1_seed42.mp4",
-    "video_meta": {"width": 864, "height": 480, "frames": 56, "fps": 24.0},
-    "compute_proxy": {"dit_calls": 1, "dit_frames_generated": 56, "dit_pixel_fraction": 1.0},
-    "infra_meta": {"model": "minimax_h3_fl2va_pruned-Q4_K", "gpu_seconds": 121.99, "wall_seconds": 121.99}
+    "mp4": "/v1/artifacts/R3c_01_1797259080543/R3c_01_turn1_seed42.mp4",
+    "contact_sheet": "/v1/artifacts/R3c_01_1797259080543/R3c_01_turn1_seed42_sheet.png",
+    "submission": "/v1/artifacts/R3c_01_1797259080543/submission.json"
   }
 }
 ```
 
-### 4.2 错误码定义
-* `400`：缺少必填字段（如 `prompt`）或非法 JSON
-* `401`：启用 `--api-key` 时缺少或错误的 `Bearer Token`
-* `404`：路由不存在或下载的产物文件不存在
-* `500`：GPU 保护触发（如空闲显存低于护栏或温度超过阈值）或底层 `sd-cli` 异常退出
+错误码：`400` 缺必填字段或参数冲突；`404` 路由/产物不存在；`500` GPU 护栏触发或底层异常退出。
 
 ---
 
-## 5. 客户端调用示例（`curl` 与 Python）
+## 6. 客户端最简调用示例（`curl` 与 Python）
 
-### 5.1 `curl` 健康检查、文生视频并下载 MP4
+> 假设已通过 SSH 隧道将远端 `18090` 端口映射到本地 `http://127.0.0.1:18090`，**无需任何认证头**。
+
+### 6.1 `curl` 健康检查、T2V 与产物拉取
+
 ```bash
 # 1) 健康检查
-curl http://10.81.129.61:18090/health
+curl http://127.0.0.1:18090/health
 
-# 2) 提交 T2V 生成（耗时约 2 分钟）
-curl -X POST http://10.81.129.61:18090/v1/video/t2v \
-  -H "Authorization: Bearer ustc-coded-it-2026" \
+# 2) 提交 T2V 生成（约 2 分钟）
+curl -X POST http://127.0.0.1:18090/v1/video/t2v \
   -H "Content-Type: application/json" \
   -d '{
     "task_id": "R2_01",
     "prompt": "Medium close-up in a bustling restaurant kitchen: chef tossing vegetables over wok flames.",
-    "width": 864,
-    "height": 480,
-    "frames": 56,
-    "steps": 20,
-    "seed": 42
+    "width": 864, "height": 480, "frames": 56, "steps": 20, "seed": 42
   }'
 
-# 3) 拉取生成的 MP4 视频
-curl -H "Authorization: Bearer ustc-coded-it-2026" \
-  "http://10.81.129.61:18090/v1/artifacts/R2_01_1765629000123/R2_01_turn1_seed42.mp4" \
-  -o R2_01.mp4
+# 3) 拉取 MP4 产物
+curl "http://127.0.0.1:18090/v1/artifacts/<run_id>/R2_01_turn1_seed42.mp4" -o R2_01.mp4
 ```
 
-### 5.2 Python 客户端（支持 I2V / FL2V 上传本地图片）
+### 6.2 Python：`Ref2VA` 多图主体一致性生成
+
 ```python
 import base64, json, urllib.request
 
-BASE = "http://10.81.129.61:18090"
-TOKEN = "ustc-coded-it-2026"
+BASE = "http://127.0.0.1:18090"
 
-def b64_png(path: str) -> str:
+def b64_file(path: str) -> str:
     return base64.b64encode(open(path, "rb").read()).decode("ascii")
 
 payload = {
-    "task_id": "R3b_05",
-    "prompt": "Smooth morph from blueprint wireframe to concrete pavilion ending on crest.",
-    "init_img_b64": b64_png("assets/images/isometric_blueprint_start.png"),
-    "end_img_b64": b64_png("assets/images/geometric_crest_end.png"),
+    "task_id": "R3b_01",
+    "prompt": "Using <Picture 1> calibrated brass dial and <Picture 2> steel gear mount on an oak workbench, a hand slowly turns the dial under soft studio daylight.",
+    "ref_images_b64": [b64_file("dial.png"), b64_file("mount.png")],
     "width": 864, "height": 480, "frames": 56, "steps": 20, "seed": 42,
 }
 req = urllib.request.Request(
-    f"{BASE}/v1/video/fl2v",
+    f"{BASE}/v1/video/ref2va",
     data=json.dumps(payload).encode("utf-8"),
-    headers={"Content-Type": "application/json", "Authorization": f"Bearer {TOKEN}"},
+    headers={"Content-Type": "application/json"},
 )
-with urllib.request.urlopen(req, timeout=300) as resp:
+with urllib.request.urlopen(req, timeout=720) as resp:
     out = json.loads(resp.read().decode("utf-8"))
-
-mp4_url = BASE + out["artifact_urls"]["mp4"]
-dl = urllib.request.Request(mp4_url, headers={"Authorization": f"Bearer {TOKEN}"})
-with urllib.request.urlopen(dl, timeout=60) as r:
-    open("R3b_05_h3.mp4", "wb").write(r.read())
-print("Saved R3b_05_h3.mp4; wall =", out["wall_seconds"], "s")
+print(out["output_path_or_url"], "wall=", out["wall_seconds"])
 ```
 
-### 5.3 与底层原生 `sd-server` 的选择建议
-* **`infra/h3_sdcpp_runner.py serve`（推荐给科研与 Harness）**：自动注入经过 `kemove` 验证的防 OOM/防错参数（`--cfg-scale 1.0 --backend te=cpu --offload-to-cpu --mmap`）、自动转换 `.avi → .mp4` 与接触表，直接输出 `submission.json`。
-* **`sd-server`（Web UI 手动调试）**：`~/tools/stable-diffusion.cpp/build/bin/sd-server`（161 MB）提供通用 OpenAI/SD WebUI 路由，需自行配模型插槽，适合交互式看图调参。
+### 6.3 Python：Phase 2 `ControlNet / proxy_render` 与局部 `Inpainting`
+
+```python
+import base64, json, urllib.request
+
+BASE = "http://127.0.0.1:18090"
+
+def post_json(path: str, payload: dict) -> dict:
+    req = urllib.request.Request(
+        f"{BASE}{path}",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(req, timeout=480) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+# W6 结构条件渲染（服务端自动提取 Canny 边缘）
+proxy_b64 = base64.b64encode(open("proxy_gears.mp4", "rb").read()).decode("ascii")
+res_cn = post_json("/v1/video/proxy_render", {
+    "task_id": "R1_05",
+    "prompt": "Photorealistic brushed brass and oiled steel planetary gear mechanism turning inside a vintage Swiss watchmakers studio.",
+    "control_video_b64": proxy_b64,
+    "control_preprocess": "canny",
+    "width": 640, "height": 384, "frames": 39, "steps": 16, "seed": 42,
+})
+
+# W5 局部视频重绘（锁定左半区域 x < 0.52，仅重绘右半区域）
+res_inp = post_json("/v1/video/inpaint", {
+    "task_id": "R3c_01",
+    "prompt": "The brass pressure gauge on the left remains unchanged while bright glowing cyan-blue cold mist rises smoothly on the right.",
+    "source_video": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/submissions/R3c_01_t1.mp4",
+    "mask_box": [0.52, 0.0, 1.0, 1.0],
+    "width": 640, "height": 384, "frames": 39, "steps": 16, "seed": 42,
+})
+print("Inpaint PSNR:", res_inp.get("metrics"), "url:", res_inp["output_path_or_url"])
+```
+
+---
+
+## 7. `server39` GPU 1 实测性能与质量基线
+
+| 测试任务 | 接口 / 模式 | 分辨率 / 帧数 / 步数 | 实测耗时 | 峰值 VRAM / 温度 | 核心质量指标 |
+|---|---|---|---:|---:|---|
+| `v1` Core 全量 60 题（76 轮） | Phase 1 FL2VA（`sd-cli`） | `864×480 / 56f / 20 steps` | 均值 `133.60 s/条`（总 `2.82 h`） | `13,350 MiB` / `80°C` | `76/76` 完整产物 + contact sheets |
+| `Ref2VA` 1A（双图参考） | Phase 1 Ref2VA（`sd-cli`） | `864×480 / 56f / 20 steps` | `576.77 s` | `—` | 双图主体特征保留 |
+| `Ref2VA` 1B（视频+图像参考） | Phase 1 Ref2VA（`sd-cli`） | `640×384 / 39f / 16 steps` | `245.54 s` | `73°C` | 动作与参考主体融合 |
+| `ControlNet` 2A（Canny） | Phase 2 ComfyUI Worker | `640×384 / 39f / 16 steps` | `86.14 s` | `—` | 精确对齐 `R1_05` 齿轮结构 |
+| `Inpaint` 2B（右半遮罩） | Phase 2 ComfyUI Worker | `640×384 / 39f / 16 steps` | `88.05 s` | `—` | 非遮罩左半区 **`PSNR = 24.024 dB`**, `MAE = 0.03881` |
+| HTTP `/v1/video/inpaint` 在线冒烟 | 统一 HTTP 网关（GPU 1） | `640×384 / 22f / 8 steps` | `61.81 s`（推理 `56.05 s`） | `24,235 MiB` / `66°C` | 非遮罩区 **`PSNR = 24.105 dB`**, `MAE = 0.04194` |
+
+---
+
+## 8. 运维与重启命令（仅限 GPU 1，免鉴权）
+
+```bash
+# 查看健康状态与显卡占用
+nvidia-smi --query-gpu=index,utilization.gpu,memory.used,temperature.gpu --format=csv
+tail -n 50 /home/badcode/coded_it_bench/logs/h3_api_gpu1.log
+
+# 统一 HTTP 服务启动命令（强制绑定 --gpu-id 1，严禁切到 GPU 0）
+setsid nohup /home/badcode/coded_it_bench/.venv_eval/bin/python \
+  /home/badcode/coded_it_bench/CodeDiT-Bench/infra/h3_sdcpp_runner.py serve \
+  --host 0.0.0.0 --port 18090 --gpu-id 1 \
+  --sd-cli-bin /home/badcode/coded_it_bench/bin/sd-cli \
+  --diffusion-model /home/badcode/coded_it_bench/models/MiniMax-H3-GGUF/minimax_h3_fl2va_pruned-Q4_K.gguf \
+  --ref2va-diffusion-model /home/badcode/coded_it_bench/models/MiniMax-H3-GGUF/minimax_h3_ref2va_pruned-Q4_K.gguf \
+  --text-encoder /home/badcode/coded_it_bench/models/MiniMax-H3-GGUF/qwen3vl_32b_minimax_h3-Q4_K_M.gguf \
+  --vae-model /home/badcode/coded_it_bench/models/MiniMax-H3-GGUF/vae/minimax_h3_video_vae_fp16.safetensors \
+  --audio-vae-model /home/badcode/coded_it_bench/models/MiniMax-H3-GGUF/vae/minimax_h3_audio_vae_fp32.safetensors \
+  --cuda-lib-dir /usr/local/cuda-12.1/lib64 \
+  --max-vram-gb 18 --max-ram-gb 40 --max-gpu-temp 82 \
+  --out-dir /home/badcode/coded_it_bench/runs/api_server \
+  > /home/badcode/coded_it_bench/logs/h3_api_gpu1.log 2>&1 < /dev/null &
+```

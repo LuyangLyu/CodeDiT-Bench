@@ -9,4 +9,5 @@ reports/
 submissions/
 audit/diag_validation/submissions/
 *.mp4
+!docs/h3_samples/*.mp4
 *.avi

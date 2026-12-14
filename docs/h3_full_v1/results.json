@@ -1,0 +1,4397 @@
+{
+  "schema_version": "1.0",
+  "system_id": "MiniMax-H3-FL2VA-Q4_K",
+  "tasks_dir": "tasks/v1",
+  "submissions_dir": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/submissions",
+  "n_evaluated": 76,
+  "regime_summary": {
+    "R1_pure_code": {
+      "n_records": 12,
+      "n_track1_scored": 11,
+      "mean_track1_pass_rate": 0.2727,
+      "mean_accuracy_aware_score": null,
+      "joint_pass_rate": null
+    },
+    "R2_pure_dit": {
+      "n_records": 12,
+      "n_track1_scored": 0,
+      "mean_track1_pass_rate": null,
+      "mean_accuracy_aware_score": null,
+      "joint_pass_rate": null
+    },
+    "R3_hybrid": {
+      "n_records": 52,
+      "n_track1_scored": 48,
+      "mean_track1_pass_rate": 0.184,
+      "mean_accuracy_aware_score": null,
+      "joint_pass_rate": null
+    }
+  },
+  "subtask_summary": {
+    "R1a_stem_derivation": {
+      "n_records": 3,
+      "n_track1_scored": 3,
+      "mean_track1_pass_rate": 0.3333,
+      "mean_accuracy_aware_score": null,
+      "joint_pass_rate": null
+    },
+    "R1b_data_infographic": {
+      "n_records": 3,
+      "n_track1_scored": 3,
+      "mean_track1_pass_rate": 0.0,
+      "mean_accuracy_aware_score": null,
+      "joint_pass_rate": null
+    },
+    "R1c_ui_motion_graphics": {
+      "n_records": 3,
+      "n_track1_scored": 3,
+      "mean_track1_pass_rate": 0.0,
+      "mean_accuracy_aware_score": null,
+      "joint_pass_rate": null
+    },
+    "R1d_cad_kinematics": {
+      "n_records": 3,
+      "n_track1_scored": 2,
+      "mean_track1_pass_rate": 1.0,
+      "mean_accuracy_aware_score": null,
+      "joint_pass_rate": null
+    },
+    "R2a_human_acting": {
+      "n_records": 4,
+      "n_track1_scored": 0,
+      "mean_track1_pass_rate": null,
+      "mean_accuracy_aware_score": null,
+      "joint_pass_rate": null
+    },
+    "R2b_organic_fluid_nature": {
+      "n_records": 4,
+      "n_track1_scored": 0,
+      "mean_track1_pass_rate": null,
+      "mean_accuracy_aware_score": null,
+      "joint_pass_rate": null
+    },
+    "R2c_cinematic_vfx": {
+      "n_records": 4,
+      "n_track1_scored": 0,
+      "mean_track1_pass_rate": null,
+      "mean_accuracy_aware_score": null,
+      "joint_pass_rate": null
+    },
+    "R3a_weak_layer": {
+      "n_records": 9,
+      "n_track1_scored": 9,
+      "mean_track1_pass_rate": 0.1111,
+      "mean_accuracy_aware_score": null,
+      "joint_pass_rate": null
+    },
+    "R3b_keyframe_interp": {
+      "n_records": 8,
+      "n_track1_scored": 5,
+      "mean_track1_pass_rate": 0.2,
+      "mean_accuracy_aware_score": null,
+      "joint_pass_rate": null
+    },
+    "R3c_local_coupled_edit": {
+      "n_records": 26,
+      "n_track1_scored": 26,
+      "mean_track1_pass_rate": 0.2628,
+      "mean_accuracy_aware_score": null,
+      "joint_pass_rate": null
+    },
+    "R3d_global_3d_physics": {
+      "n_records": 9,
+      "n_track1_scored": 8,
+      "mean_track1_pass_rate": 0.0,
+      "mean_accuracy_aware_score": null,
+      "joint_pass_rate": null
+    }
+  },
+  "results": [
+    {
+      "task_id": "R1_01",
+      "regime": "R1_pure_code",
+      "subtask": "R1a_stem_derivation",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.00805,
+        "motion_smoothness": 0.978,
+        "dynamic_pixel_fraction": 0.0358
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.1637,
+          "target_hit_rate": 0.0,
+          "per_target": {
+            "f(t) = 4/pi * sum sin(n*t)/n": {
+              "best_cer": 0.3214,
+              "best_match": "f(t)= 4 *sm sin(n·t)",
+              "best_frame": 39
+            },
+            "N=1: 1.27": {
+              "best_cer": 0.1111,
+              "best_match": "N=1:1.27",
+              "best_frame": 0
+            },
+            "N=3: 0.42": {
+              "best_cer": 0.1111,
+              "best_match": "N=3:0.42",
+              "best_frame": 0
+            },
+            "N=5: 0.25": {
+              "best_cer": 0.1111,
+              "best_match": "N=5:0.25",
+              "best_frame": 0
+            }
+          },
+          "passed": false
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        },
+        "c3": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R1_01_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R1_01_t1_D.png"
+    },
+    {
+      "task_id": "R1_02",
+      "regime": "R1_pure_code",
+      "subtask": "R1a_stem_derivation",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.00243,
+        "motion_smoothness": 0.9721,
+        "dynamic_pixel_fraction": 0.0046
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.0,
+          "target_hit_rate": 1.0,
+          "per_target": {
+            "A:0": {
+              "best_cer": 0.0,
+              "best_match": "4 10 A:0",
+              "best_frame": 0
+            },
+            "B:4": {
+              "best_cer": 0.0,
+              "best_match": "B:4",
+              "best_frame": 7
+            },
+            "C:2": {
+              "best_cer": 0.0,
+              "best_match": "A 2 5 C 0 11 D C:2",
+              "best_frame": 15
+            },
+            "D:9": {
+              "best_cer": 0.0,
+              "best_match": "2 4 D:9",
+              "best_frame": 15
+            },
+            "E:5": {
+              "best_cer": 0.0,
+              "best_match": "E:5",
+              "best_frame": 23
+            },
+            "F:12": {
+              "best_cer": 0.0,
+              "best_match": "3 1 F:12",
+              "best_frame": 31
+            }
+          },
+          "passed": true
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        },
+        "c3": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": 1.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R1_02_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R1_02_t1_D.png"
+    },
+    {
+      "task_id": "R1_03",
+      "regime": "R1_pure_code",
+      "subtask": "R1b_data_infographic",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.00546,
+        "motion_smoothness": 0.9881,
+        "dynamic_pixel_fraction": 0.0175
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.1345,
+          "target_hit_rate": 0.25,
+          "per_target": {
+            "Validation Loss": {
+              "best_cer": 0.0667,
+              "best_match": "ValidationLoss",
+              "best_frame": 0
+            },
+            "Top-1 Accuracy": {
+              "best_cer": 0.0714,
+              "best_match": "Top-1Accuracy",
+              "best_frame": 0
+            },
+            "0.184": {
+              "best_cer": 0.4,
+              "best_match": "2.84",
+              "best_frame": 47
+            },
+            "94.2%": {
+              "best_cer": 0.0,
+              "best_match": "epochoepcchloun p94.2%",
+              "best_frame": 15
+            }
+          },
+          "passed": false
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R1_03_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R1_03_t1_D.png"
+    },
+    {
+      "task_id": "R1_04",
+      "regime": "R1_pure_code",
+      "subtask": "R1c_ui_motion_graphics",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.00362,
+        "motion_smoothness": 0.9604,
+        "dynamic_pixel_fraction": 0.0115
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.5848,
+          "target_hit_rate": 0.0,
+          "per_target": {
+            "config.yaml": {
+              "best_cer": 0.6364,
+              "best_match": "cg.l",
+              "best_frame": 15
+            },
+            "replicas: 4": {
+              "best_cer": 0.6364,
+              "best_match": "Depltsy",
+              "best_frame": 47
+            },
+            "Deploy": {
+              "best_cer": 0.3333,
+              "best_match": "Depbxy",
+              "best_frame": 7
+            },
+            "100%": {
+              "best_cer": 0.5,
+              "best_match": "00s",
+              "best_frame": 23
+            },
+            "LIVE v2.4.1": {
+              "best_cer": 0.8182,
+              "best_match": "ch -ctL1",
+              "best_frame": 7
+            }
+          },
+          "passed": false
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R1_04_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R1_04_t1_D.png"
+    },
+    {
+      "task_id": "R1_05",
+      "regime": "R1_pure_code",
+      "subtask": "R1d_cad_kinematics",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.02658,
+        "motion_smoothness": 0.9693,
+        "dynamic_pixel_fraction": 0.0957
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.0,
+          "target_hit_rate": 1.0,
+          "per_target": {
+            "RATIO 3:1": {
+              "best_cer": 0.0,
+              "best_match": "RATIO 3:1",
+              "best_frame": 0
+            }
+          },
+          "passed": true
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        },
+        "c3": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": 1.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R1_05_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R1_05_t1_D.png"
+    },
+    {
+      "task_id": "R1_06",
+      "regime": "R1_pure_code",
+      "subtask": "R1d_cad_kinematics",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.00296,
+        "motion_smoothness": 0.9894,
+        "dynamic_pixel_fraction": 0.0111
+      },
+      "constraints": {
+        "c1": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": null,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R1_06_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R1_06_t1_D.png"
+    },
+    {
+      "task_id": "R1_07",
+      "regime": "R1_pure_code",
+      "subtask": "R1a_stem_derivation",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.00681,
+        "motion_smoothness": 0.9078,
+        "dynamic_pixel_fraction": 0.0116
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.1963,
+          "target_hit_rate": 0.3333,
+          "per_target": {
+            "sqrt(d_k) = 2.0": {
+              "best_cer": 0.2,
+              "best_match": "svrft(dk) = 2.0",
+              "best_frame": 47
+            },
+            "[0.09, 0.24, 0.67]": {
+              "best_cer": 0.3889,
+              "best_match": "0.09 0.04 0.00",
+              "best_frame": 0
+            },
+            "1.00": {
+              "best_cer": 0.0,
+              "best_match": "0.090.040.67 0.090.24 1.00",
+              "best_frame": 39
+            }
+          },
+          "passed": false
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R1_07_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R1_07_t1_D.png"
+    },
+    {
+      "task_id": "R1_08",
+      "regime": "R1_pure_code",
+      "subtask": "R1b_data_infographic",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.00478,
+        "motion_smoothness": 0.9934,
+        "dynamic_pixel_fraction": 0.0152
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.0882,
+          "target_hit_rate": 0.0,
+          "per_target": {
+            "CHINA 887 GW": {
+              "best_cer": 0.0833,
+              "best_match": "CHINA 887GW",
+              "best_frame": 0
+            },
+            "EU-27 338 GW": {
+              "best_cer": 0.0833,
+              "best_match": "EU-27 338GW",
+              "best_frame": 0
+            },
+            "USA 224 GW": {
+              "best_cer": 0.1,
+              "best_match": "USA 224GW",
+              "best_frame": 0
+            },
+            "INDIA 102 GW": {
+              "best_cer": 0.0833,
+              "best_match": "INDIA 102GW",
+              "best_frame": 0
+            },
+            "JAPAN 96 GW": {
+              "best_cer": 0.0909,
+              "best_match": "JAPAN 96GW",
+              "best_frame": 7
+            }
+          },
+          "passed": false
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R1_08_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R1_08_t1_D.png"
+    },
+    {
+      "task_id": "R1_09",
+      "regime": "R1_pure_code",
+      "subtask": "R1b_data_infographic",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.00207,
+        "motion_smoothness": 0.9938,
+        "dynamic_pixel_fraction": 0.0049
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.108,
+          "target_hit_rate": 0.0,
+          "per_target": {
+            "AETHER LABS": {
+              "best_cer": 0.0909,
+              "best_match": "AETHERLABS",
+              "best_frame": 23
+            },
+            "VER 2.60": {
+              "best_cer": 0.125,
+              "best_match": "VER 2.6",
+              "best_frame": 31
+            }
+          },
+          "passed": false
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R1_09_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R1_09_t1_D.png"
+    },
+    {
+      "task_id": "R1_10",
+      "regime": "R1_pure_code",
+      "subtask": "R1c_ui_motion_graphics",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.00411,
+        "motion_smoothness": 0.969,
+        "dynamic_pixel_fraction": 0.0121
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.1051,
+          "target_hit_rate": 0.0,
+          "per_target": {
+            "SEQ SCAN orders": {
+              "best_cer": 0.0667,
+              "best_match": "SEQ SCANorders",
+              "best_frame": 7
+            },
+            "HASH JOIN users": {
+              "best_cer": 0.0667,
+              "best_match": "HASHJOIN USerS",
+              "best_frame": 39
+            },
+            "42 ROWS OUT": {
+              "best_cer": 0.1818,
+              "best_match": "42ROWSOUT",
+              "best_frame": 55
+            }
+          },
+          "passed": false
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R1_10_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R1_10_t1_D.png"
+    },
+    {
+      "task_id": "R1_11",
+      "regime": "R1_pure_code",
+      "subtask": "R1c_ui_motion_graphics",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.00274,
+        "motion_smoothness": 0.9863,
+        "dynamic_pixel_fraction": 0.007
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.0167,
+          "target_hit_rate": 0.75,
+          "per_target": {
+            "$128.00": {
+              "best_cer": 0.0,
+              "best_match": "ExpreesleWenlorler $128.00 $0.00 $0.00 $128.00",
+              "best_frame": 0
+            },
+            "$12.00": {
+              "best_cer": 0.0,
+              "best_match": "Expresslclineliolrled $128.00 $0.00 $12.00 $140.00",
+              "best_frame": 23
+            },
+            "$140.00": {
+              "best_cer": 0.0,
+              "best_match": "Expresslclineliolrled $128.00 $0.00 $12.00 $140.00",
+              "best_frame": 23
+            },
+            "ORDER CONFIRMED": {
+              "best_cer": 0.0667,
+              "best_match": "ORDERCONFIRMED",
+              "best_frame": 55
+            }
+          },
+          "passed": false
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R1_11_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R1_11_t1_D.png"
+    },
+    {
+      "task_id": "R1_12",
+      "regime": "R1_pure_code",
+      "subtask": "R1d_cad_kinematics",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.01906,
+        "motion_smoothness": 0.9532,
+        "dynamic_pixel_fraction": 0.0796
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.0,
+          "target_hit_rate": 1.0,
+          "per_target": {
+            "INDEX: 1/6": {
+              "best_cer": 0.0,
+              "best_match": "INDEX: 1/6",
+              "best_frame": 0
+            },
+            "INDEX: 6/6": {
+              "best_cer": 0.0,
+              "best_match": "INDEX: 6/6",
+              "best_frame": 55
+            }
+          },
+          "passed": true
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        },
+        "c3": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": 1.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R1_12_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R1_12_t1_D.png"
+    },
+    {
+      "task_id": "R2_01",
+      "regime": "R2_pure_dit",
+      "subtask": "R2a_human_acting",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.02302,
+        "motion_smoothness": 0.9149,
+        "dynamic_pixel_fraction": 0.1244
+      },
+      "constraints": {
+        "c1": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": null,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R2_01_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R2_01_t1_D.png"
+    },
+    {
+      "task_id": "R2_02",
+      "regime": "R2_pure_dit",
+      "subtask": "R2a_human_acting",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.01849,
+        "motion_smoothness": 0.9761,
+        "dynamic_pixel_fraction": 0.1077
+      },
+      "constraints": {
+        "c1": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": null,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R2_02_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R2_02_t1_D.png"
+    },
+    {
+      "task_id": "R2_03",
+      "regime": "R2_pure_dit",
+      "subtask": "R2b_organic_fluid_nature",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.02775,
+        "motion_smoothness": 0.9834,
+        "dynamic_pixel_fraction": 0.1499
+      },
+      "constraints": {
+        "c1": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": null,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R2_03_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R2_03_t1_D.png"
+    },
+    {
+      "task_id": "R2_04",
+      "regime": "R2_pure_dit",
+      "subtask": "R2b_organic_fluid_nature",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.02202,
+        "motion_smoothness": 0.9602,
+        "dynamic_pixel_fraction": 0.155
+      },
+      "constraints": {
+        "c1": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": null,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R2_04_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R2_04_t1_D.png"
+    },
+    {
+      "task_id": "R2_05",
+      "regime": "R2_pure_dit",
+      "subtask": "R2c_cinematic_vfx",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.0125,
+        "motion_smoothness": 0.9823,
+        "dynamic_pixel_fraction": 0.0749
+      },
+      "constraints": {
+        "c1": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": null,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R2_05_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R2_05_t1_D.png"
+    },
+    {
+      "task_id": "R2_06",
+      "regime": "R2_pure_dit",
+      "subtask": "R2c_cinematic_vfx",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.01078,
+        "motion_smoothness": 0.9659,
+        "dynamic_pixel_fraction": 0.0548
+      },
+      "constraints": {
+        "c1": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": null,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R2_06_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R2_06_t1_D.png"
+    },
+    {
+      "task_id": "R2_07",
+      "regime": "R2_pure_dit",
+      "subtask": "R2a_human_acting",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.00853,
+        "motion_smoothness": 0.9877,
+        "dynamic_pixel_fraction": 0.0349
+      },
+      "constraints": {
+        "c1": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": null,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R2_07_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R2_07_t1_D.png"
+    },
+    {
+      "task_id": "R2_08",
+      "regime": "R2_pure_dit",
+      "subtask": "R2a_human_acting",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.01404,
+        "motion_smoothness": 0.9782,
+        "dynamic_pixel_fraction": 0.0702
+      },
+      "constraints": {
+        "c1": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": null,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R2_08_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R2_08_t1_D.png"
+    },
+    {
+      "task_id": "R2_09",
+      "regime": "R2_pure_dit",
+      "subtask": "R2b_organic_fluid_nature",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.02366,
+        "motion_smoothness": 0.987,
+        "dynamic_pixel_fraction": 0.1446
+      },
+      "constraints": {
+        "c1": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": null,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R2_09_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R2_09_t1_D.png"
+    },
+    {
+      "task_id": "R2_10",
+      "regime": "R2_pure_dit",
+      "subtask": "R2b_organic_fluid_nature",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.01853,
+        "motion_smoothness": 0.9833,
+        "dynamic_pixel_fraction": 0.1201
+      },
+      "constraints": {
+        "c1": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": null,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R2_10_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R2_10_t1_D.png"
+    },
+    {
+      "task_id": "R2_11",
+      "regime": "R2_pure_dit",
+      "subtask": "R2c_cinematic_vfx",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.02953,
+        "motion_smoothness": 0.8898,
+        "dynamic_pixel_fraction": 0.1947
+      },
+      "constraints": {
+        "c1": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": null,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R2_11_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R2_11_t1_D.png"
+    },
+    {
+      "task_id": "R2_12",
+      "regime": "R2_pure_dit",
+      "subtask": "R2c_cinematic_vfx",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.01257,
+        "motion_smoothness": 0.9845,
+        "dynamic_pixel_fraction": 0.0638
+      },
+      "constraints": {
+        "c1": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": null,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R2_12_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R2_12_t1_D.png"
+    },
+    {
+      "task_id": "R3a_01",
+      "regime": "R3_hybrid",
+      "subtask": "R3a_weak_layer",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.00806,
+        "motion_smoothness": 0.9696,
+        "dynamic_pixel_fraction": 0.0362
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.0543,
+          "target_hit_rate": 0.6,
+          "per_target": {
+            "TEMP: 93.5 C": {
+              "best_cer": 0.0,
+              "best_match": "TEMP: 93.5 c",
+              "best_frame": 0
+            },
+            "PRESS: 9.0 bar": {
+              "best_cer": 0.0714,
+              "best_match": "PRESS: 9.0b bar",
+              "best_frame": 0
+            },
+            "00:00": {
+              "best_cer": 0.0,
+              "best_match": "00:00",
+              "best_frame": 0
+            },
+            "00:04": {
+              "best_cer": 0.2,
+              "best_match": "00:00",
+              "best_frame": 0
+            },
+            "00:08": {
+              "best_cer": 0.0,
+              "best_match": "00:08",
+              "best_frame": 47
+            }
+          },
+          "passed": false
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        },
+        "c3": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3a_01_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3a_01_t1_D.png"
+    },
+    {
+      "task_id": "R3a_02",
+      "regime": "R3_hybrid",
+      "subtask": "R3a_weak_layer",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.03779,
+        "motion_smoothness": 0.9304,
+        "dynamic_pixel_fraction": 0.2306
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.2273,
+          "target_hit_rate": 0.5,
+          "per_target": {
+            "ALT 1,420 m": {
+              "best_cer": 0.4545,
+              "best_match": "1,420m",
+              "best_frame": 0
+            },
+            "SPD 68 km/h": {
+              "best_cer": 0.4545,
+              "best_match": "68km/h",
+              "best_frame": 0
+            },
+            "085": {
+              "best_cer": 0.0,
+              "best_match": "10 086 085 130 130 130 080",
+              "best_frame": 0
+            },
+            "130": {
+              "best_cer": 0.0,
+              "best_match": "10 086 085 130 130 130 080",
+              "best_frame": 0
+            }
+          },
+          "passed": false
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3a_02_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3a_02_t1_D.png"
+    },
+    {
+      "task_id": "R3a_03",
+      "regime": "R3_hybrid",
+      "subtask": "R3a_weak_layer",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.01892,
+        "motion_smoothness": 0.9303,
+        "dynamic_pixel_fraction": 0.1
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.1429,
+          "target_hit_rate": 0.0,
+          "per_target": {
+            "PEAK TORQUE: 14.8 N*m": {
+              "best_cer": 0.1429,
+              "best_match": "PEAKTORQUE:14.8N*M",
+              "best_frame": 0
+            }
+          },
+          "passed": false
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3a_03_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3a_03_t1_D.png"
+    },
+    {
+      "task_id": "R3a_04",
+      "regime": "R3_hybrid",
+      "subtask": "R3a_weak_layer",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.02434,
+        "motion_smoothness": 0.9194,
+        "dynamic_pixel_fraction": 0.1498
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.0,
+          "target_hit_rate": 1.0,
+          "per_target": {
+            "SHIBUYA CROSSING": {
+              "best_cer": 0.0,
+              "best_match": "SHIBUYA CROSSING",
+              "best_frame": 0
+            },
+            "FLOW: 2,400 / CYCLE": {
+              "best_cer": 0.0,
+              "best_match": "FLOW: 2,400 / CYCLE",
+              "best_frame": 31
+            },
+            "2,400": {
+              "best_cer": 0.0,
+              "best_match": "FLOW:2,400 / CYCLE",
+              "best_frame": 23
+            }
+          },
+          "passed": true
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": 1.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3a_04_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3a_04_t1_D.png"
+    },
+    {
+      "task_id": "R3a_05",
+      "regime": "R3_hybrid",
+      "subtask": "R3a_weak_layer",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.02069,
+        "motion_smoothness": 0.9482,
+        "dynamic_pixel_fraction": 0.0903
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.1146,
+          "target_hit_rate": 0.0,
+          "per_target": {
+            "BALANCE WHEEL 28,800 vph": {
+              "best_cer": 0.1667,
+              "best_match": "BALANCEWHEEL 28,800 mm",
+              "best_frame": 7
+            },
+            "SWISS ESCAPEMENT": {
+              "best_cer": 0.0625,
+              "best_match": "SWISSESCAPEMENT",
+              "best_frame": 15
+            }
+          },
+          "passed": false
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3a_05_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3a_05_t1_D.png"
+    },
+    {
+      "task_id": "R3a_06",
+      "regime": "R3_hybrid",
+      "subtask": "R3a_weak_layer",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.02675,
+        "motion_smoothness": 0.9834,
+        "dynamic_pixel_fraction": 0.1991
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.6017,
+          "target_hit_rate": 0.0,
+          "per_target": {
+            "DEPTH 214.6 m": {
+              "best_cer": 0.5385,
+              "best_match": "214.6m",
+              "best_frame": 0
+            },
+            "TEMP 4.2 C": {
+              "best_cer": 0.6,
+              "best_match": "4.2C",
+              "best_frame": 0
+            },
+            "O2 98%": {
+              "best_cer": 0.6667,
+              "best_match": "96%",
+              "best_frame": 0
+            }
+          },
+          "passed": false
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3a_06_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3a_06_t1_D.png"
+    },
+    {
+      "task_id": "R3a_07",
+      "regime": "R3_hybrid",
+      "subtask": "R3a_weak_layer",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.02818,
+        "motion_smoothness": 0.9409,
+        "dynamic_pixel_fraction": 0.1324
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.4722,
+          "target_hit_rate": 0.0,
+          "per_target": {
+            "FL 1.84 s": {
+              "best_cer": 0.4444,
+              "best_match": "1.84s",
+              "best_frame": 0
+            },
+            "FR 1.89 s": {
+              "best_cer": 0.4444,
+              "best_match": "1.89s",
+              "best_frame": 0
+            },
+            "RL 1.92 s": {
+              "best_cer": 0.5556,
+              "best_match": "1.91s",
+              "best_frame": 0
+            },
+            "RR 1.95 s": {
+              "best_cer": 0.4444,
+              "best_match": "1.95s",
+              "best_frame": 0
+            }
+          },
+          "passed": false
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3a_07_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3a_07_t1_D.png"
+    },
+    {
+      "task_id": "R3a_08",
+      "regime": "R3_hybrid",
+      "subtask": "R3a_weak_layer",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.01709,
+        "motion_smoothness": 0.9376,
+        "dynamic_pixel_fraction": 0.0991
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.4365,
+          "target_hit_rate": 0.0,
+          "per_target": {
+            "NORTH 142": {
+              "best_cer": 0.4444,
+              "best_match": "NORTH EAST",
+              "best_frame": 23
+            },
+            "EAST 98": {
+              "best_cer": 0.4286,
+              "best_match": "EAST",
+              "best_frame": 23
+            }
+          },
+          "passed": false
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3a_08_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3a_08_t1_D.png"
+    },
+    {
+      "task_id": "R3a_09",
+      "regime": "R3_hybrid",
+      "subtask": "R3a_weak_layer",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.01396,
+        "motion_smoothness": 0.9457,
+        "dynamic_pixel_fraction": 0.0695
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.3333,
+          "target_hit_rate": 0.6667,
+          "per_target": {
+            "AETHER LABS": {
+              "best_cer": 0.0,
+              "best_match": "AETHER LABS",
+              "best_frame": 7
+            },
+            "93.5 C": {
+              "best_cer": 1.0,
+              "best_match": "",
+              "best_frame": -1
+            },
+            "9.0 BAR": {
+              "best_cer": 0.0,
+              "best_match": "AETHERLABS93.5C9.0 BAR",
+              "best_frame": 15
+            }
+          },
+          "passed": false
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3a_09_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3a_09_t1_D.png"
+    },
+    {
+      "task_id": "R3b_01",
+      "regime": "R3_hybrid",
+      "subtask": "R3b_keyframe_interp",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.01689,
+        "motion_smoothness": 0.9478,
+        "dynamic_pixel_fraction": 0.0827
+      },
+      "constraints": {
+        "c1": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        },
+        "c3": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": null,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3b_01_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3b_01_t1_D.png"
+    },
+    {
+      "task_id": "R3b_02",
+      "regime": "R3_hybrid",
+      "subtask": "R3b_keyframe_interp",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.0167,
+        "motion_smoothness": 0.9366,
+        "dynamic_pixel_fraction": 0.0733
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.1429,
+          "target_hit_rate": 0.5,
+          "per_target": {
+            "H2O": {
+              "best_cer": 0.0,
+              "best_match": "H2O",
+              "best_frame": 0
+            },
+            "r = 0.5": {
+              "best_cer": 0.2857,
+              "best_match": "r=0.5",
+              "best_frame": 47
+            }
+          },
+          "passed": false
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3b_02_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3b_02_t1_D.png"
+    },
+    {
+      "task_id": "R3b_03",
+      "regime": "R3_hybrid",
+      "subtask": "R3b_keyframe_interp",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.052,
+        "motion_smoothness": 0.8666,
+        "dynamic_pixel_fraction": 0.2657
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.1,
+          "target_hit_rate": 0.0,
+          "per_target": {
+            "ARCHIVE 04": {
+              "best_cer": 0.1,
+              "best_match": "ARCHIVE04",
+              "best_frame": 15
+            }
+          },
+          "passed": false
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3b_03_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3b_03_t1_D.png"
+    },
+    {
+      "task_id": "R3b_04",
+      "regime": "R3_hybrid",
+      "subtask": "R3b_keyframe_interp",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.01715,
+        "motion_smoothness": 0.9313,
+        "dynamic_pixel_fraction": 0.1178
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.3,
+          "target_hit_rate": 0.0,
+          "per_target": {
+            "LOA 12.0 m": {
+              "best_cer": 0.3,
+              "best_match": "LOA120m",
+              "best_frame": 0
+            }
+          },
+          "passed": false
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3b_04_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3b_04_t1_D.png"
+    },
+    {
+      "task_id": "R3b_05",
+      "regime": "R3_hybrid",
+      "subtask": "R3b_keyframe_interp",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.0284,
+        "motion_smoothness": 0.8513,
+        "dynamic_pixel_fraction": 0.1614
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.5137,
+          "target_hit_rate": 0.0,
+          "per_target": {
+            "PHASE 01 // ARCHITECTURAL WIREFRAME": {
+              "best_cer": 0.1429,
+              "best_match": "FHASEO1//ARCHITECTURAL WIREFRAME",
+              "best_frame": 15
+            },
+            "QUANTUM OPTICS LAB // 2026": {
+              "best_cer": 0.8846,
+              "best_match": "FHASEOI//ARCITECTURAL",
+              "best_frame": 39
+            }
+          },
+          "passed": false
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3b_05_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3b_05_t1_D.png"
+    },
+    {
+      "task_id": "R3b_06",
+      "regime": "R3_hybrid",
+      "subtask": "R3b_keyframe_interp",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.01647,
+        "motion_smoothness": 0.9431,
+        "dynamic_pixel_fraction": 0.0648
+      },
+      "constraints": {
+        "c1": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": null,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3b_06_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3b_06_t1_D.png"
+    },
+    {
+      "task_id": "R3b_07",
+      "regime": "R3_hybrid",
+      "subtask": "R3b_keyframe_interp",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.01979,
+        "motion_smoothness": 0.9275,
+        "dynamic_pixel_fraction": 0.1109
+      },
+      "constraints": {
+        "c1": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": null,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3b_07_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3b_07_t1_D.png"
+    },
+    {
+      "task_id": "R3b_08",
+      "regime": "R3_hybrid",
+      "subtask": "R3b_keyframe_interp",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.08208,
+        "motion_smoothness": 0.886,
+        "dynamic_pixel_fraction": 0.524
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.0,
+          "target_hit_rate": 1.0,
+          "per_target": {
+            "OPEN 07:00": {
+              "best_cer": 0.0,
+              "best_match": "OPEN 07:00 // ESPRESSO",
+              "best_frame": 0
+            },
+            "ESPRESSO": {
+              "best_cer": 0.0,
+              "best_match": "ESPRESSO",
+              "best_frame": 0
+            }
+          },
+          "passed": true
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        },
+        "c3": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": 1.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3b_08_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3b_08_t1_D.png"
+    },
+    {
+      "task_id": "R3c_01",
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.01239,
+        "motion_smoothness": 0.9848,
+        "dynamic_pixel_fraction": 0.075
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.1458,
+          "target_hit_rate": 0.5,
+          "per_target": {
+            "PRESSURE": {
+              "best_cer": 0.25,
+              "best_match": "PRESGUFE",
+              "best_frame": 23
+            },
+            "0": {
+              "best_cer": 0.0,
+              "best_match": "90",
+              "best_frame": 0
+            },
+            "12": {
+              "best_cer": 0.0,
+              "best_match": "PRENGLTEI BR 012B4",
+              "best_frame": 0
+            },
+            "BAR": {
+              "best_cer": 0.3333,
+              "best_match": "BMAR",
+              "best_frame": 7
+            }
+          },
+          "passed": false
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_01_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_01_t1_D.png"
+    },
+    {
+      "task_id": "R3c_01",
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 2,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.02196,
+        "motion_smoothness": 0.8913,
+        "dynamic_pixel_fraction": 0.1222
+      },
+      "constraints": {
+        "c3": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.2292,
+          "target_hit_rate": 0.5,
+          "per_target": {
+            "PRESSURE": {
+              "best_cer": 0.25,
+              "best_match": "PHESSUREI",
+              "best_frame": 7
+            },
+            "0": {
+              "best_cer": 0.0,
+              "best_match": "90",
+              "best_frame": 0
+            },
+            "12": {
+              "best_cer": 0.0,
+              "best_match": "PHESSUREI 012BA",
+              "best_frame": 7
+            },
+            "BAR": {
+              "best_cer": 0.6667,
+              "best_match": "1BA",
+              "best_frame": 0
+            }
+          },
+          "passed": false
+        },
+        "c4": {
+          "status": "ok",
+          "mask_source": "auto_inferred",
+          "edited_pixel_fraction": 0.2159,
+          "full_frame_psnr": 17.47,
+          "full_frame_ssim": 0.8672,
+          "full_frame_ucr": 0.4347,
+          "outside_mask_psnr": 23.12,
+          "outside_mask_ucr": 0.3015,
+          "passed": false
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_01_t2_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_01_t2_D.png"
+    },
+    {
+      "task_id": "R3c_02",
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.00742,
+        "motion_smoothness": 0.9842,
+        "dynamic_pixel_fraction": 0.0353
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.0667,
+          "target_hit_rate": 0.0,
+          "per_target": {
+            "EXPEDITION 2026": {
+              "best_cer": 0.0667,
+              "best_match": "EXPEDITION2026",
+              "best_frame": 0
+            }
+          },
+          "passed": false
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_02_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_02_t1_D.png"
+    },
+    {
+      "task_id": "R3c_02",
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 2,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.00746,
+        "motion_smoothness": 0.97,
+        "dynamic_pixel_fraction": 0.0392
+      },
+      "constraints": {
+        "c2": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.0,
+          "target_hit_rate": 1.0,
+          "per_target": {
+            "SUMMIT REACHED": {
+              "best_cer": 0.0,
+              "best_match": "SUMMIT REACHED",
+              "best_frame": 7
+            }
+          },
+          "passed": true
+        },
+        "c3": {
+          "status": "ok",
+          "mask_source": "auto_inferred",
+          "edited_pixel_fraction": 0.4612,
+          "full_frame_psnr": 22.08,
+          "full_frame_ssim": 0.8749,
+          "full_frame_ucr": 0.0499,
+          "outside_mask_psnr": 36.6,
+          "outside_mask_ucr": 0.0003,
+          "passed": false
+        }
+      },
+      "track1_pass_rate": 0.5,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_02_t2_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_02_t2_D.png"
+    },
+    {
+      "task_id": "R3c_02",
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 3,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.00745,
+        "motion_smoothness": 0.9635,
+        "dynamic_pixel_fraction": 0.0393
+      },
+      "constraints": {
+        "c4": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.9286,
+          "target_hit_rate": 0.0,
+          "per_target": {
+            "SUMMIT REACHED": {
+              "best_cer": 0.9286,
+              "best_match": "EXPEDITION2026",
+              "best_frame": 0
+            }
+          },
+          "passed": false
+        },
+        "c5": {
+          "status": "ok",
+          "mask_source": "auto_inferred",
+          "edited_pixel_fraction": 0.3691,
+          "full_frame_psnr": 22.15,
+          "full_frame_ssim": 0.9112,
+          "full_frame_ucr": 0.0304,
+          "outside_mask_psnr": 39.46,
+          "outside_mask_ucr": 0.0002,
+          "passed": true,
+          "cumulative_psnr": 33.64,
+          "cumulative_ucr": 0.0002,
+          "cumulative_full_ssim": 0.8672
+        }
+      },
+      "track1_pass_rate": 0.5,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_02_t3_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_02_t3_D.png"
+    },
+    {
+      "task_id": "R3c_03",
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.00363,
+        "motion_smoothness": 0.9861,
+        "dynamic_pixel_fraction": 0.0049
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.5,
+          "target_hit_rate": 0.5,
+          "per_target": {
+            "N": {
+              "best_cer": 1.0,
+              "best_match": "",
+              "best_frame": -1
+            },
+            "E": {
+              "best_cer": 1.0,
+              "best_match": "",
+              "best_frame": -1
+            },
+            "S": {
+              "best_cer": 0.0,
+              "best_match": "S",
+              "best_frame": 31
+            },
+            "W": {
+              "best_cer": 0.0,
+              "best_match": "W",
+              "best_frame": 0
+            }
+          },
+          "passed": false
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_03_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_03_t1_D.png"
+    },
+    {
+      "task_id": "R3c_03",
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 2,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.00351,
+        "motion_smoothness": 0.9884,
+        "dynamic_pixel_fraction": 0.0061
+      },
+      "constraints": {
+        "c3": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.5,
+          "target_hit_rate": 0.5,
+          "per_target": {
+            "N": {
+              "best_cer": 0.0,
+              "best_match": "n",
+              "best_frame": 31
+            },
+            "E": {
+              "best_cer": 1.0,
+              "best_match": "",
+              "best_frame": -1
+            },
+            "S": {
+              "best_cer": 1.0,
+              "best_match": "",
+              "best_frame": -1
+            },
+            "W": {
+              "best_cer": 0.0,
+              "best_match": "W",
+              "best_frame": 0
+            }
+          },
+          "passed": false
+        },
+        "c4": {
+          "status": "ok",
+          "mask_source": "auto_inferred",
+          "edited_pixel_fraction": 0.2455,
+          "full_frame_psnr": 32.36,
+          "full_frame_ssim": 0.9043,
+          "full_frame_ucr": 0.0244,
+          "outside_mask_psnr": 36.19,
+          "outside_mask_ucr": 0.0002,
+          "passed": true
+        }
+      },
+      "track1_pass_rate": 0.5,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_03_t2_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_03_t2_D.png"
+    },
+    {
+      "task_id": "R3c_03",
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 3,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.00315,
+        "motion_smoothness": 0.9874,
+        "dynamic_pixel_fraction": 0.0056
+      },
+      "constraints": {
+        "c5": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.75,
+          "target_hit_rate": 0.25,
+          "per_target": {
+            "N": {
+              "best_cer": 1.0,
+              "best_match": "",
+              "best_frame": -1
+            },
+            "E": {
+              "best_cer": 1.0,
+              "best_match": "",
+              "best_frame": -1
+            },
+            "S": {
+              "best_cer": 1.0,
+              "best_match": "",
+              "best_frame": -1
+            },
+            "W": {
+              "best_cer": 0.0,
+              "best_match": "W",
+              "best_frame": 0
+            }
+          },
+          "passed": false
+        },
+        "c6": {
+          "status": "ok",
+          "mask_source": "auto_inferred",
+          "edited_pixel_fraction": 0.2049,
+          "full_frame_psnr": 33.54,
+          "full_frame_ssim": 0.9293,
+          "full_frame_ucr": 0.0171,
+          "outside_mask_psnr": 37.26,
+          "outside_mask_ucr": 0.0002,
+          "passed": true,
+          "cumulative_psnr": 32.88,
+          "cumulative_ucr": 0.0013,
+          "cumulative_full_ssim": 0.8483
+        }
+      },
+      "track1_pass_rate": 0.5,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_03_t3_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_03_t3_D.png"
+    },
+    {
+      "task_id": "R3c_04",
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.01038,
+        "motion_smoothness": 0.9863,
+        "dynamic_pixel_fraction": 0.0558
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.2,
+          "target_hit_rate": 0.0,
+          "per_target": {
+            "NaCl 1.0 M": {
+              "best_cer": 0.2,
+              "best_match": "NaCI 1.0M",
+              "best_frame": 31
+            }
+          },
+          "passed": false
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_04_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_04_t1_D.png"
+    },
+    {
+      "task_id": "R3c_04",
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 2,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.00928,
+        "motion_smoothness": 0.9876,
+        "dynamic_pixel_fraction": 0.0476
+      },
+      "constraints": {
+        "c3": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.3,
+          "target_hit_rate": 0.0,
+          "per_target": {
+            "NaCl 1.0 M": {
+              "best_cer": 0.3,
+              "best_match": "NoCI 1.0M",
+              "best_frame": 31
+            }
+          },
+          "passed": false
+        },
+        "c4": {
+          "status": "ok",
+          "mask_source": "auto_inferred",
+          "edited_pixel_fraction": 0.4305,
+          "full_frame_psnr": 21.31,
+          "full_frame_ssim": 0.8819,
+          "full_frame_ucr": 0.1812,
+          "outside_mask_psnr": 33.01,
+          "outside_mask_ucr": 0.0287,
+          "passed": true
+        }
+      },
+      "track1_pass_rate": 0.5,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_04_t2_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_04_t2_D.png"
+    },
+    {
+      "task_id": "R3c_05",
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.00976,
+        "motion_smoothness": 0.9568,
+        "dynamic_pixel_fraction": 0.046
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.3478,
+          "target_hit_rate": 0.0,
+          "per_target": {
+            "L = 1.00 m | T = 2.01 s": {
+              "best_cer": 0.3478,
+              "best_match": "L=1.00m|T=2.01s",
+              "best_frame": 0
+            }
+          },
+          "passed": false
+        },
+        "c2": {
+          "status": "no_periodic_crossing",
+          "detection_rate": 1.0,
+          "passed": false
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_05_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_05_t1_D.png"
+    },
+    {
+      "task_id": "R3c_05",
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 2,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.0059,
+        "motion_smoothness": 0.9653,
+        "dynamic_pixel_fraction": 0.0228
+      },
+      "constraints": {
+        "c3": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.3043,
+          "target_hit_rate": 0.0,
+          "per_target": {
+            "L = 1.00 m | T = 2.01 s": {
+              "best_cer": 0.3043,
+              "best_match": "L=1.00m|T=2.01 s",
+              "best_frame": 0
+            }
+          },
+          "passed": false
+        },
+        "c4": {
+          "status": "ok",
+          "detection_rate": 1.0,
+          "period_meas_s": 0.9735,
+          "period_gt_s": 2.0099,
+          "rel_error": 0.5156,
+          "passed": false
+        },
+        "c5": {
+          "status": "ok",
+          "mask_source": "auto_inferred",
+          "edited_pixel_fraction": 0.1763,
+          "full_frame_psnr": 18.56,
+          "full_frame_ssim": 0.8438,
+          "full_frame_ucr": 0.1151,
+          "outside_mask_psnr": 33.91,
+          "outside_mask_ucr": 0.0012,
+          "passed": true
+        }
+      },
+      "track1_pass_rate": 0.3333,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_05_t2_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_05_t2_D.png"
+    },
+    {
+      "task_id": "R3c_05",
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 3,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.00626,
+        "motion_smoothness": 0.9645,
+        "dynamic_pixel_fraction": 0.0256
+      },
+      "constraints": {
+        "c6": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.1481,
+          "target_hit_rate": 0.0,
+          "per_target": {
+            "E = const | theta0 = 10 deg": {
+              "best_cer": 0.1481,
+              "best_match": "E= const| theta0=10 deg",
+              "best_frame": 39
+            }
+          },
+          "passed": false
+        },
+        "c7": {
+          "status": "ok",
+          "mask_source": "auto_inferred",
+          "edited_pixel_fraction": 0.145,
+          "full_frame_psnr": 24.84,
+          "full_frame_ssim": 0.8889,
+          "full_frame_ucr": 0.0413,
+          "outside_mask_psnr": 36.09,
+          "outside_mask_ucr": 0.0001,
+          "passed": false,
+          "cumulative_psnr": 29.54,
+          "cumulative_ucr": 0.0041,
+          "cumulative_full_ssim": 0.7585
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_05_t3_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_05_t3_D.png"
+    },
+    {
+      "task_id": "R3c_06",
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.01191,
+        "motion_smoothness": 0.9372,
+        "dynamic_pixel_fraction": 0.0606
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.4444,
+          "target_hit_rate": 0.0,
+          "per_target": {
+            "24.50 kPa": {
+              "best_cer": 0.4444,
+              "best_match": "24.50元",
+              "best_frame": 0
+            }
+          },
+          "passed": false
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_06_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_06_t1_D.png"
+    },
+    {
+      "task_id": "R3c_06",
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 2,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.01253,
+        "motion_smoothness": 0.9286,
+        "dynamic_pixel_fraction": 0.0693
+      },
+      "constraints": {
+        "c3": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.3333,
+          "target_hit_rate": 0.0,
+          "per_target": {
+            "48.00 kPa": {
+              "best_cer": 0.3333,
+              "best_match": "48.00 100",
+              "best_frame": 31
+            }
+          },
+          "passed": false
+        },
+        "c4": {
+          "status": "ok",
+          "mask_source": "auto_inferred",
+          "edited_pixel_fraction": 0.4243,
+          "full_frame_psnr": 28.68,
+          "full_frame_ssim": 0.9088,
+          "full_frame_ucr": 0.08,
+          "outside_mask_psnr": 35.26,
+          "outside_mask_ucr": 0.0004,
+          "passed": true
+        }
+      },
+      "track1_pass_rate": 0.5,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_06_t2_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_06_t2_D.png"
+    },
+    {
+      "task_id": "R3c_07",
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.01296,
+        "motion_smoothness": 0.9632,
+        "dynamic_pixel_fraction": 0.071
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.0,
+          "target_hit_rate": 1.0,
+          "per_target": {
+            "FORGE-77": {
+              "best_cer": 0.0,
+              "best_match": "FORGE-77",
+              "best_frame": 0
+            }
+          },
+          "passed": true
+        }
+      },
+      "track1_pass_rate": 1.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_07_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_07_t1_D.png"
+    },
+    {
+      "task_id": "R3c_07",
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 2,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.01776,
+        "motion_smoothness": 0.916,
+        "dynamic_pixel_fraction": 0.1379
+      },
+      "constraints": {
+        "c2": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.0,
+          "target_hit_rate": 1.0,
+          "per_target": {
+            "FORGE-77": {
+              "best_cer": 0.0,
+              "best_match": "FORGE-77",
+              "best_frame": 0
+            }
+          },
+          "passed": true
+        },
+        "c3": {
+          "status": "ok",
+          "mask_source": "auto_inferred",
+          "edited_pixel_fraction": 0.3238,
+          "full_frame_psnr": 14.53,
+          "full_frame_ssim": 0.5452,
+          "full_frame_ucr": 0.5139,
+          "outside_mask_psnr": 21.64,
+          "outside_mask_ucr": 0.3612,
+          "passed": false
+        }
+      },
+      "track1_pass_rate": 0.5,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_07_t2_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_07_t2_D.png"
+    },
+    {
+      "task_id": "R3c_07",
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 3,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.00812,
+        "motion_smoothness": 0.9716,
+        "dynamic_pixel_fraction": 0.049
+      },
+      "constraints": {
+        "c4": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.0,
+          "target_hit_rate": 1.0,
+          "per_target": {
+            "TEMPER-92": {
+              "best_cer": 0.0,
+              "best_match": "TEMPER-92",
+              "best_frame": 23
+            }
+          },
+          "passed": true
+        },
+        "c5": {
+          "status": "ok",
+          "mask_source": "auto_inferred",
+          "edited_pixel_fraction": 0.3086,
+          "full_frame_psnr": 16.17,
+          "full_frame_ssim": 0.6995,
+          "full_frame_ucr": 0.3117,
+          "outside_mask_psnr": 26.82,
+          "outside_mask_ucr": 0.1209,
+          "passed": false,
+          "cumulative_psnr": 24.56,
+          "cumulative_ucr": 0.2888,
+          "cumulative_full_ssim": 0.5319
+        }
+      },
+      "track1_pass_rate": 0.5,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_07_t3_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_07_t3_D.png"
+    },
+    {
+      "task_id": "R3c_08",
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.00275,
+        "motion_smoothness": 0.9881,
+        "dynamic_pixel_fraction": 0.006
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.1,
+          "target_hit_rate": 0.0,
+          "per_target": {
+            "HCl 0.10 M": {
+              "best_cer": 0.1,
+              "best_match": "Hcl 0.10M",
+              "best_frame": 0
+            }
+          },
+          "passed": false
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_08_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_08_t1_D.png"
+    },
+    {
+      "task_id": "R3c_08",
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 2,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.00274,
+        "motion_smoothness": 0.9917,
+        "dynamic_pixel_fraction": 0.0044
+      },
+      "constraints": {
+        "c2": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.1,
+          "target_hit_rate": 0.0,
+          "per_target": {
+            "HCl 0.10 M": {
+              "best_cer": 0.1,
+              "best_match": "Hcl 0.10M",
+              "best_frame": 0
+            }
+          },
+          "passed": false
+        },
+        "c3": {
+          "status": "ok",
+          "mask_source": "auto_inferred",
+          "edited_pixel_fraction": 0.3151,
+          "full_frame_psnr": 23.02,
+          "full_frame_ssim": 0.9397,
+          "full_frame_ucr": 0.1033,
+          "outside_mask_psnr": 34.95,
+          "outside_mask_ucr": 0.0002,
+          "passed": true
+        }
+      },
+      "track1_pass_rate": 0.5,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_08_t2_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_08_t2_D.png"
+    },
+    {
+      "task_id": "R3c_08",
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 3,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.00205,
+        "motion_smoothness": 0.9939,
+        "dynamic_pixel_fraction": 0.0025
+      },
+      "constraints": {
+        "c4": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.2222,
+          "target_hit_rate": 0.0,
+          "per_target": {
+            "pH = 8.20": {
+              "best_cer": 0.2222,
+              "best_match": "pH=8.20",
+              "best_frame": 39
+            }
+          },
+          "passed": false
+        },
+        "c5": {
+          "status": "ok",
+          "mask_source": "auto_inferred",
+          "edited_pixel_fraction": 0.285,
+          "full_frame_psnr": 23.47,
+          "full_frame_ssim": 0.9463,
+          "full_frame_ucr": 0.0903,
+          "outside_mask_psnr": 36.63,
+          "outside_mask_ucr": 0.0002,
+          "passed": false,
+          "cumulative_psnr": 30.66,
+          "cumulative_ucr": 0.0018,
+          "cumulative_full_ssim": 0.9419
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_08_t3_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_08_t3_D.png"
+    },
+    {
+      "task_id": "R3c_09",
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.04107,
+        "motion_smoothness": 0.8894,
+        "dynamic_pixel_fraction": 0.3293
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.75,
+          "target_hit_rate": 0.0,
+          "per_target": {
+            "RH 58%": {
+              "best_cer": 0.5,
+              "best_match": "RH 58.22",
+              "best_frame": 39
+            },
+            "22 C": {
+              "best_cer": 1.0,
+              "best_match": "",
+              "best_frame": -1
+            }
+          },
+          "passed": false
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_09_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_09_t1_D.png"
+    },
+    {
+      "task_id": "R3c_09",
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 2,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.03657,
+        "motion_smoothness": 0.8847,
+        "dynamic_pixel_fraction": 0.2842
+      },
+      "constraints": {
+        "c2": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.75,
+          "target_hit_rate": 0.0,
+          "per_target": {
+            "RH 58%": {
+              "best_cer": 0.5,
+              "best_match": "RH 58.22",
+              "best_frame": 39
+            },
+            "22 C": {
+              "best_cer": 1.0,
+              "best_match": "",
+              "best_frame": -1
+            }
+          },
+          "passed": false
+        },
+        "c3": {
+          "status": "ok",
+          "mask_source": "auto_inferred",
+          "edited_pixel_fraction": 0.814,
+          "full_frame_psnr": 23.74,
+          "full_frame_ssim": 0.7642,
+          "full_frame_ucr": 0.2709,
+          "outside_mask_psnr": 31.65,
+          "outside_mask_ucr": 0.0323,
+          "passed": false
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_09_t2_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_09_t2_D.png"
+    },
+    {
+      "task_id": "R3c_10",
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.0082,
+        "motion_smoothness": 0.9748,
+        "dynamic_pixel_fraction": 0.0474
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.75,
+          "target_hit_rate": 0.0,
+          "per_target": {
+            "SIDE A": {
+              "best_cer": 1.0,
+              "best_match": "",
+              "best_frame": -1
+            },
+            "33 RPM": {
+              "best_cer": 1.0,
+              "best_match": "",
+              "best_frame": -1
+            },
+            "MONO": {
+              "best_cer": 0.25,
+              "best_match": "HONO",
+              "best_frame": 31
+            }
+          },
+          "passed": false
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_10_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_10_t1_D.png"
+    },
+    {
+      "task_id": "R3c_10",
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 2,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.008,
+        "motion_smoothness": 0.9747,
+        "dynamic_pixel_fraction": 0.047
+      },
+      "constraints": {
+        "c2": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.6944,
+          "target_hit_rate": 0.0,
+          "per_target": {
+            "SIDE A": {
+              "best_cer": 1.0,
+              "best_match": "",
+              "best_frame": -1
+            },
+            "33 RPM": {
+              "best_cer": 0.8333,
+              "best_match": "C ONO",
+              "best_frame": 15
+            },
+            "MONO": {
+              "best_cer": 0.25,
+              "best_match": "ONO",
+              "best_frame": 15
+            }
+          },
+          "passed": false
+        },
+        "c3": {
+          "status": "ok",
+          "mask_source": "auto_inferred",
+          "edited_pixel_fraction": 0.3536,
+          "full_frame_psnr": 32.58,
+          "full_frame_ssim": 0.912,
+          "full_frame_ucr": 0.0317,
+          "outside_mask_psnr": 37.65,
+          "outside_mask_ucr": 0.0003,
+          "passed": true
+        }
+      },
+      "track1_pass_rate": 0.5,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_10_t2_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_10_t2_D.png"
+    },
+    {
+      "task_id": "R3c_10",
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 3,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.00824,
+        "motion_smoothness": 0.9731,
+        "dynamic_pixel_fraction": 0.0493
+      },
+      "constraints": {
+        "c4": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.8333,
+          "target_hit_rate": 0.0,
+          "per_target": {
+            "STEREO": {
+              "best_cer": 0.8333,
+              "best_match": "ADHO",
+              "best_frame": 15
+            }
+          },
+          "passed": false
+        },
+        "c5": {
+          "status": "ok",
+          "mask_source": "auto_inferred",
+          "edited_pixel_fraction": 0.2533,
+          "full_frame_psnr": 25.06,
+          "full_frame_ssim": 0.9132,
+          "full_frame_ucr": 0.0308,
+          "outside_mask_psnr": 38.16,
+          "outside_mask_ucr": 0.0002,
+          "passed": true,
+          "cumulative_psnr": 33.47,
+          "cumulative_ucr": 0.0008,
+          "cumulative_full_ssim": 0.814
+        }
+      },
+      "track1_pass_rate": 0.5,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_10_t3_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3c_10_t3_D.png"
+    },
+    {
+      "task_id": "R3d_01",
+      "regime": "R3_hybrid",
+      "subtask": "R3d_global_3d_physics",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.01302,
+        "motion_smoothness": 0.9213,
+        "dynamic_pixel_fraction": 0.0393
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "detection_rate": 0.6786,
+          "a_est_m_s2": 1.3531,
+          "a_gt_m_s2": 4.905,
+          "rel_error": 0.7241,
+          "accelerating": true,
+          "passed": false
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3d_01_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3d_01_t1_D.png"
+    },
+    {
+      "task_id": "R3d_02",
+      "regime": "R3_hybrid",
+      "subtask": "R3d_global_3d_physics",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.00627,
+        "motion_smoothness": 0.974,
+        "dynamic_pixel_fraction": 0.0118
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "detection_rate": 0.5,
+          "concave_down": true,
+          "parabola_fit_rmse_norm": 0.0127,
+          "gt_shape_rmse_norm": 0.129,
+          "apex_range_ratio_meas": 0.2685,
+          "apex_range_ratio_gt": 0.25,
+          "apex_range_ratio_rel_err": 0.0741,
+          "passed": false
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        },
+        "c3": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3d_02_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3d_02_t1_D.png"
+    },
+    {
+      "task_id": "R3d_03",
+      "regime": "R3_hybrid",
+      "subtask": "R3d_global_3d_physics",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.00697,
+        "motion_smoothness": 0.9874,
+        "dynamic_pixel_fraction": 0.021
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "det_c1": 1.0,
+          "det_c2": 1.0,
+          "collision_frame": 17,
+          "min_dist_norm": 0.1537,
+          "v1_pre": 0.4126,
+          "v2_pre": -0.001,
+          "v1_post": -0.0048,
+          "v2_post": 0.2255,
+          "exchange_ratio": 0.5467,
+          "passed": false
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        },
+        "c3": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3d_03_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3d_03_t1_D.png"
+    },
+    {
+      "task_id": "R3d_04",
+      "regime": "R3_hybrid",
+      "subtask": "R3d_global_3d_physics",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.05508,
+        "motion_smoothness": 0.7829,
+        "dynamic_pixel_fraction": 0.2431
+      },
+      "constraints": {
+        "c1": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": null,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3d_04_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3d_04_t1_D.png"
+    },
+    {
+      "task_id": "R3d_05",
+      "regime": "R3_hybrid",
+      "subtask": "R3d_global_3d_physics",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.00882,
+        "motion_smoothness": 0.969,
+        "dynamic_pixel_fraction": 0.0335
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "detection_rate": 0.9286,
+          "n_peaks": 3,
+          "mean_rebound_ratio": 0.4595,
+          "gt_rebound_ratio": 0.5625,
+          "rel_error": 0.1832,
+          "passed": false
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3d_05_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3d_05_t1_D.png"
+    },
+    {
+      "task_id": "R3d_06",
+      "regime": "R3_hybrid",
+      "subtask": "R3d_global_3d_physics",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.01778,
+        "motion_smoothness": 0.9485,
+        "dynamic_pixel_fraction": 0.0855
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "detection_rate": 1.0,
+          "concave_down": true,
+          "parabola_fit_rmse_norm": 0.0999,
+          "gt_shape_rmse_norm": 0.3421,
+          "apex_range_ratio_meas": 0.6937,
+          "apex_range_ratio_gt": 0.1751,
+          "apex_range_ratio_rel_err": 2.9631,
+          "passed": false
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        },
+        "c3": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3d_06_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3d_06_t1_D.png"
+    },
+    {
+      "task_id": "R3d_07",
+      "regime": "R3_hybrid",
+      "subtask": "R3d_global_3d_physics",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.01237,
+        "motion_smoothness": 0.969,
+        "dynamic_pixel_fraction": 0.0509
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "detection_rate": 1.0,
+          "a_est_m_s2": 0.2877,
+          "a_gt_m_s2": 3.6306,
+          "rel_error": 0.9208,
+          "accelerating": true,
+          "passed": false
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3d_07_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3d_07_t1_D.png"
+    },
+    {
+      "task_id": "R3d_08",
+      "regime": "R3_hybrid",
+      "subtask": "R3d_global_3d_physics",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.00674,
+        "motion_smoothness": 0.9752,
+        "dynamic_pixel_fraction": 0.0142
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "backend": "rapidocr_onnxruntime",
+          "mean_cer": 0.875,
+          "target_hit_rate": 0.0,
+          "per_target": {
+            "n = 1.52": {
+              "best_cer": 1.0,
+              "best_match": "",
+              "best_frame": -1
+            },
+            "D_min = 38.9 deg": {
+              "best_cer": 0.75,
+              "best_match": "n=1.2|0m=389dg",
+              "best_frame": 31
+            }
+          },
+          "passed": false
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3d_08_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3d_08_t1_D.png"
+    },
+    {
+      "task_id": "R3d_09",
+      "regime": "R3_hybrid",
+      "subtask": "R3d_global_3d_physics",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.01555,
+        "motion_smoothness": 0.9404,
+        "dynamic_pixel_fraction": 0.0789
+      },
+      "constraints": {
+        "c1": {
+          "status": "objects_missing",
+          "det_c1": 0.0,
+          "det_c2": 1.0,
+          "passed": false
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3d_09_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/home/badcode/coded_it_bench/CodeDiT-Bench/runs/h3_full_v1/report_checkpoint_60/contacts/R3d_09_t1_D.png"
+    }
+  ]
+}

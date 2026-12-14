@@ -125,6 +125,9 @@ def main() -> int:
     ap.add_argument("--max-tasks", type=int, default=60)
     ap.add_argument("--all-turns", dest="all_turns", action="store_true", default=True, help="Run all turns sequentially per task (default: True)")
     ap.add_argument("--turn1-only", dest="all_turns", action="store_false", help="Only execute Turn 1 per task")
+    ap.add_argument("--sd-cli-bin", default=None, help="Override path to sd-cli binary")
+    ap.add_argument("--models-dir", type=Path, default=None, help="Override MiniMax-H3-GGUF base directory")
+    ap.add_argument("--cuda-lib-dir", default=None, help="Override CUDA shared library directory for LD_LIBRARY_PATH")
     args = ap.parse_args()
 
     work_dir = args.work_dir
@@ -190,6 +193,17 @@ def main() -> int:
             min_avail_ram_mb=18000,
             max_gpu_temp_c=82,
         )
+        if args.sd_cli_bin:
+            cfg.sd_cli_bin = args.sd_cli_bin
+        if args.cuda_lib_dir:
+            cfg.cuda_lib_dir = args.cuda_lib_dir
+        if args.models_dir is not None:
+            mdir = args.models_dir
+            cfg.diffusion_model = str(mdir / "minimax_h3_fl2va_pruned-Q4_K.gguf")
+            cfg.ref2va_diffusion_model = str(mdir / "minimax_h3_ref2va_pruned-Q4_K.gguf")
+            cfg.text_encoder = str(mdir / "qwen3vl_32b_minimax_h3-Q4_K_M.gguf")
+            cfg.vae_model = str(mdir / "vae" / "minimax_h3_video_vae_fp16.safetensors")
+            cfg.audio_vae_model = str(mdir / "vae" / "minimax_h3_audio_vae_fp32.safetensors")
         while True:
             try:
                 tid = q.get_nowait()
