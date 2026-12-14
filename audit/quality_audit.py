@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static & diagnostic quality audit generator for CodeDiT-Bench (v0, v1 Core, v1_full).
+"""Static & diagnostic quality audit generator for CodeDiT-Bench (v1 Core & v1_full).
 
 Generates:
   - audit/audit_report.json
@@ -168,7 +168,6 @@ def write_taxonomy_svg(stats: dict[str, Any]) -> None:
 
 
 def write_latex_tables(
-    v0_stats: dict[str, Any],
     v1_stats: dict[str, Any],
     v1_full_stats: dict[str, Any],
 ) -> None:
@@ -187,24 +186,23 @@ def write_latex_tables(
     ]
     rows = []
     for key, label in sub_names:
-        c0 = v0_stats["subtasks"].get(key, 0)
         c1 = v1_stats["subtasks"].get(key, 0)
         cf = v1_full_stats["subtasks"].get(key, 0)
         pct = 100.0 * cf / max(1, v1_full_stats["n_tasks"])
-        rows.append(f"    {label} & {c0} & {c1} & {cf} & {pct:.1f}\\% \\\\")
+        rows.append(f"    {label} & {c1} & {cf} & {pct:.1f}\\% \\\\")
 
     stats_tex = "\n".join([
         r"\begin{table}[t]",
         r"  \centering",
         r"  \caption{CodeDiT-Bench split composition across all 3 regimes and 11 subtasks.}",
         r"  \label{tab:benchmark_stats}",
-        r"  \begin{tabular}{lrrrr}",
+        r"  \begin{tabular}{lrrr}",
         r"    \toprule",
-        r"    Subtask / Paradigm Regime & v0 Seed & v1 Core & v1\_full & Full Share \\",
+        r"    Subtask / Paradigm Regime & v1 Core & v1\_full & Full Share \\",
         r"    \midrule",
         *rows,
         r"    \midrule",
-        f"    Total Tasks (Total Rubrics) & {v0_stats['n_tasks']} ({v0_stats['n_rubrics']}) & {v1_stats['n_tasks']} ({v1_stats['n_rubrics']}) & {v1_full_stats['n_tasks']} ({v1_full_stats['n_rubrics']}) & 100.0\\% \\\\",
+        f"    Total Tasks (Total Rubrics) & {v1_stats['n_tasks']} ({v1_stats['n_rubrics']}) & {v1_full_stats['n_tasks']} ({v1_full_stats['n_rubrics']}) & 100.0\\% \\\\",
         r"    \bottomrule",
         r"  \end{tabular}",
         r"\end{table}",
@@ -246,7 +244,6 @@ def write_latex_tables(
 
 def main() -> int:
     AUDIT_DIR.mkdir(parents=True, exist_ok=True)
-    v0_stats = summarize_split("v0")
     v1_stats = summarize_split("v1")
     v1_full_stats = summarize_split("v1_full")
     assets_sum = verify_assets_summary()
@@ -258,30 +255,30 @@ def main() -> int:
 
     report = {
         "schema_version": "1.1",
-        "splits": {"v0": v0_stats, "v1": v1_stats, "v1_full": v1_full_stats},
+        "splits": {"v1": v1_stats, "v1_full": v1_full_stats},
         "assets": assets_sum,
         "contrast_pairs": cp_data.get("pairs", []),
         "diagnostic_validation": diag_sum,
     }
     (AUDIT_DIR / "audit_report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     write_taxonomy_svg(v1_full_stats)
-    write_latex_tables(v0_stats, v1_stats, v1_full_stats)
+    write_latex_tables(v1_stats, v1_full_stats)
 
     md_lines = [
         "# CodeDiT-Bench Quality Audit & Diagnostic Summary",
         "",
-        "## 1. Split Summary (v0 Seed vs. v1 Core vs. v1_full)",
+        "## 1. Split Summary (v1 Core vs. v1_full)",
         "",
-        "| Metric | v0 Seed | v1 Core | v1_full |",
-        "|---|---:|---:|---:|",
-        f"| Total Tasks | {v0_stats['n_tasks']} | {v1_stats['n_tasks']} | {v1_full_stats['n_tasks']} |",
-        f"| Total Prompt Turns | {v0_stats['n_turns_total']} | {v1_stats['n_turns_total']} | {v1_full_stats['n_turns_total']} |",
-        f"| Total Atomic Rubrics | {v0_stats['n_rubrics']} | {v1_stats['n_rubrics']} | {v1_full_stats['n_rubrics']} |",
-        f"| Contrast Flip Pairs | — | 8 | {len(cp_data.get('pairs', []))} |",
-        f"| Physics Simulator GT Tasks | {v0_stats['n_physics_ref_tasks']} | {v1_stats['n_physics_ref_tasks']} | {v1_full_stats['n_physics_ref_tasks']} |",
-        f"| Prompt Mean Words | {v0_stats['prompt_words_mean']} | {v1_stats['prompt_words_mean']} | {v1_full_stats['prompt_words_mean']} |",
-        f"| Lexical Diversity (TTR) | {v0_stats['lexical_ttr']} | {v1_stats['lexical_ttr']} | {v1_full_stats['lexical_ttr']} |",
-        f"| Max Turn-1 Jaccard | {v0_stats['max_turn1_jaccard']} ({v0_stats['max_jaccard_pair'][0]} vs {v0_stats['max_jaccard_pair'][1]}) | {v1_stats['max_turn1_jaccard']} ({v1_stats['max_jaccard_pair'][0]} vs {v1_stats['max_jaccard_pair'][1]}) | {v1_full_stats['max_turn1_jaccard']} ({v1_full_stats['max_jaccard_pair'][0]} vs {v1_full_stats['max_jaccard_pair'][1]}) |",
+        "| Metric | v1 Core | v1_full |",
+        "|---|---:|---:|",
+        f"| Total Tasks | {v1_stats['n_tasks']} | {v1_full_stats['n_tasks']} |",
+        f"| Total Prompt Turns | {v1_stats['n_turns_total']} | {v1_full_stats['n_turns_total']} |",
+        f"| Total Atomic Rubrics | {v1_stats['n_rubrics']} | {v1_full_stats['n_rubrics']} |",
+        f"| Contrast Flip Pairs | 8 | {len(cp_data.get('pairs', []))} |",
+        f"| Physics Simulator GT Tasks | {v1_stats['n_physics_ref_tasks']} | {v1_full_stats['n_physics_ref_tasks']} |",
+        f"| Prompt Mean Words | {v1_stats['prompt_words_mean']} | {v1_full_stats['prompt_words_mean']} |",
+        f"| Lexical Diversity (TTR) | {v1_stats['lexical_ttr']} | {v1_full_stats['lexical_ttr']} |",
+        f"| Max Turn-1 Jaccard | {v1_stats['max_turn1_jaccard']} ({v1_stats['max_jaccard_pair'][0]} vs {v1_stats['max_jaccard_pair'][1]}) | {v1_full_stats['max_turn1_jaccard']} ({v1_full_stats['max_jaccard_pair'][0]} vs {v1_full_stats['max_jaccard_pair'][1]}) |",
         "",
         "## 2. Procedural Assets Integrity",
         f"- Registered: **{assets_sum['n_registered']}** | SHA-256 verified: **{assets_sum['n_sha256_verified']}** | By type: `{assets_sum['by_type']}`",

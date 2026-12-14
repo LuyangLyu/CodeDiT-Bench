@@ -203,8 +203,8 @@ def test_end_to_end_eval_and_compare():
             "compute_proxy": {"dit_calls": 1, "dit_frames_generated": 36, "dit_pixel_fraction": 1.0}
         }), encoding="utf-8")
 
-        rep_a = run_eval.evaluate_submissions(root / "tasks" / "v0", sub_a, tmp_p / "rep_a", system_id="H5_Sim")
-        rep_b = run_eval.evaluate_submissions(root / "tasks" / "v0", sub_b, tmp_p / "rep_b", system_id="D_Naive")
+        rep_a = run_eval.evaluate_submissions(root / "tasks" / "v1", sub_a, tmp_p / "rep_a", system_id="H5_Sim")
+        rep_b = run_eval.evaluate_submissions(root / "tasks" / "v1", sub_b, tmp_p / "rep_b", system_id="D_Naive")
         assert rep_a["regime_summary"]["R3_hybrid"]["mean_track1_pass_rate"] == 1.0, rep_a
         assert rep_b["regime_summary"]["R3_hybrid"]["mean_track1_pass_rate"] == 0.0, rep_b
 

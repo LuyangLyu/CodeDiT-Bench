@@ -2,7 +2,7 @@
 """Export Deliverable 2: complete human-readable Benchmark Task Review Catalog (120 tasks).
 
 Generates `docs/BENCHMARK_TASK_REVIEW_FULL.md` summarizing:
-  - Dataset architecture (`v0=30` -> `v1=60 Core` -> `v1_full=120`) & scoring link
+  - Dataset architecture (`v1=60 Core` -> `v1_full=120`) & scoring link
   - All 16 Minimal-Contrast Capability-Flip Pairs
   - All 12 SHA-256 verified procedural multimodal assets
   - Full reviewable listing of all 120 tasks (instructions, constraints, physics GT,
@@ -17,16 +17,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def _split_tag(tid: str, v0_ids: set[str], v1_ids: set[str]) -> str:
-    if tid in v0_ids:
-        return "v0 + v1 + v1_full"
+def _split_tag(tid: str, v1_ids: set[str]) -> str:
     if tid in v1_ids:
         return "v1 (Core) + v1_full"
     return "v1_full"
 
 
 def main() -> int:
-    v0_ids = {p.stem for p in (ROOT / "tasks" / "v0").glob("R*.json")}
     v1_ids = {p.stem for p in (ROOT / "tasks" / "v1").glob("R*.json")}
     full_files = sorted((ROOT / "tasks" / "v1_full").glob("R*.json"))
     tasks = [json.loads(p.read_text(encoding="utf-8")) for p in full_files]
@@ -40,7 +37,7 @@ def main() -> int:
     n_turns = sum(len(t["turns"]) for t in tasks)
 
     lines: list[str] = [
-        "# CodeDiT-Bench 题目评审全文档（交付件 2：`v0` 30 题 · `v1 Core` 60 题 · `v1_full` 120 题）",
+        "# CodeDiT-Bench 题目评审全文档（交付件 2：`v1 Core` 60 题 · `v1_full` 120 题）",
         "",
         "> 配套交互评审看板：[benchmark_explorer.html](file:///d:/OneDrive/Studying/USTC/CodeDiT-Bench/audit/benchmark_explorer.html)（推荐浏览器打开第 4 页签直接勾选并导出 JSON）｜ 完整评分流程：[SCORING_WORKFLOW_GUIDE.md](file:///d:/OneDrive/Studying/USTC/CodeDiT-Bench/docs/SCORING_WORKFLOW_GUIDE.md) ｜ 文献定位：[07_benchmark_positioning_and_insights.md](file:///d:/OneDrive/Studying/USTC/CodeDiT-Bench/docs/07_benchmark_positioning_and_insights.md)",
         "",
@@ -107,7 +104,7 @@ def main() -> int:
         bucket.sort(key=lambda x: x["task_id"])
         for t in bucket:
             tid = t["task_id"]
-            tag = _split_tag(tid, v0_ids, v1_ids)
+            tag = _split_tag(tid, v1_ids)
             ax = t["axes"]
             assets_str = ", ".join(f"`{x}`" for x in t.get("asset_ids", [])) or "无外部资产 (`text_only`)"
             lines.extend([

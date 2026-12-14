@@ -1,7 +1,7 @@
 """Unified evaluation CLI for CodeDiT-Bench (aligned with schema/eval_report.schema.json).
 
 Usage:
-  python -m eval.run_eval --tasks tasks/v0 --submissions submissions/<sys> --out reports/<sys>
+  python -m eval.run_eval --tasks tasks/v1 --submissions submissions/<sys> --out reports/<sys>
 """
 import argparse
 import json
@@ -233,7 +233,7 @@ def evaluate_submissions(tasks_dir, submissions_dir, out_dir, vlm_backend="none"
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--tasks", default="tasks/v0")
+    ap.add_argument("--tasks", default="tasks/v1")
     ap.add_argument("--submissions", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--system-id", default=None)

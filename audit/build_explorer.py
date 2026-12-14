@@ -33,7 +33,6 @@ def _to_data_uri(path: Path) -> str | None:
 
 
 def collect_bundle() -> dict[str, Any]:
-    v0_ids = sorted(p.stem for p in (ROOT / "tasks" / "v0").glob("R*.json"))
     v1_ids = sorted(p.stem for p in (ROOT / "tasks" / "v1").glob("R*.json"))
     full_dir = ROOT / "tasks" / "v1_full"
     tasks_dir = full_dir if full_dir.exists() else (ROOT / "tasks" / "v1")
@@ -101,7 +100,6 @@ def collect_bundle() -> dict[str, Any]:
     zh_data = json.loads(zh_path.read_text(encoding="utf-8")) if zh_path.exists() else {"tasks": {}, "pairs": {}}
 
     return {
-        "v0_ids": v0_ids,
         "v1_ids": v1_ids,
         "tasks": all_tasks,
         "contrast_pairs": cp.get("pairs", []),
@@ -389,7 +387,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   <!-- TAB 1: Task Explorer -->
   <section id="tab-tasks" class="panel active">
     <div class="filters">
-      <div><label id="lbl-split">数据集版本 (Split)</label><select id="f-split"><option value="v1_full">v1_full (120 题)</option><option value="v1">v1 Core (60 题)</option><option value="v0">v0 Seed (30 题)</option></select></div>
+      <div><label id="lbl-split">数据集版本 (Split)</label><select id="f-split"><option value="v1_full">v1_full (120 题)</option><option value="v1">v1 Core (60 题)</option></select></div>
       <div><label id="lbl-regime">能力阵营 (Regime)</label><select id="f-regime"><option value="">全部阵营</option><option value="R1_pure_code">R1_pure_code (纯代码)</option><option value="R2_pure_dit">R2_pure_dit (纯 DiT)</option><option value="R3_hybrid">R3_hybrid (混合范式)</option></select></div>
       <div><label id="lbl-subtask">细分子类 (Subtask)</label><select id="f-subtask"><option value="">全部 11 个子类</option></select></div>
       <div><label id="lbl-asset">资产类型 (Asset)</label><select id="f-asset"><option value="">全部资产</option><option value="text_only">text_only (纯文本)</option><option value="ref_image">ref_image (参考图)</option><option value="svg">svg (矢量图)</option><option value="mesh_cc0">mesh_cc0 (3D 网格)</option></select></div>
@@ -445,7 +443,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 const DATA = __DATA_BUNDLE__;
 const ZH_TASKS = (DATA.zh && DATA.zh.tasks) || {};
 const ZH_PAIRS = (DATA.zh && DATA.zh.pairs) || {};
-const v0Set = new Set(DATA.v0_ids);
 const v1Set = new Set(DATA.v1_ids || []);
 const tasksById = Object.fromEntries(DATA.tasks.map(t => [t.task_id, t]));
 let selectedTaskId = DATA.tasks[0]?.task_id || "";
@@ -574,7 +571,6 @@ function filteredTasks() {
   const q = document.getElementById("f-search").value.trim().toLowerCase();
   return DATA.tasks.filter(t => {
     if (sp === "v1" && !v1Set.has(t.task_id)) return false;
-    if (sp === "v0" && !v0Set.has(t.task_id)) return false;
     if (reg && t.regime !== reg) return false;
     if (sub && t.subtask !== sub) return false;
     if (ast && t.axes.asset_type !== ast) return false;
@@ -724,9 +720,8 @@ function renderPairs() {
 function renderAuditTab() {
   const vFull = DATA.audit.splits.v1_full || DATA.audit.splits.v1;
   const v1 = DATA.audit.splits.v1;
-  const v0 = DATA.audit.splits.v0;
   document.getElementById("kpi-row").innerHTML = [
-    [T("题库规模 (v1_full / Core / v0)", "v1_full / Core / v0"), `${vFull.n_tasks} / ${v1.n_tasks} / ${v0.n_tasks}`],
+    [T("题库规模 (v1_full / Core)", "v1_full / Core"), `${vFull.n_tasks} / ${v1.n_tasks}`],
     [T("原子二值评分项 (Rubrics)", "Atomic Binary Rubrics"), `${vFull.n_rubrics} (${v1.n_rubrics} Core)`],
     [T("首轮最高 Jaccard 相似度", "Max Turn-1 Jaccard"), vFull.max_turn1_jaccard],
     [T("已校验程序化资产 (SHA-256)", "Verified Procedural Assets"), `${DATA.audit.assets.n_sha256_verified} / ${DATA.audit.assets.n_registered}`],

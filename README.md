@@ -14,20 +14,20 @@ docs/
   BENCHMARK_MASTER_SPEC.md              consolidated overview
 schema/                                 task, asset, submission, eval_report JSON Schemas (Draft-07)
 assets/                                 12 procedural SVG/PNG/OBJ assets + SHA-256 registry.json
-tasks/v0/                               30 frontier seed tasks (R1_01..R3d_04) + manifest.jsonl
-tasks/v1/                               60 hand-crafted frontier tasks + manifest.jsonl + 8 contrast_pairs.json
-scripts/                                build_assets.py, run_local_baselines.py (CPU diagnostic check)
+tasks/v1/                               60 Core hand-crafted frontier tasks + manifest.jsonl + 8 contrast_pairs.json
+tasks/v1_full/                          120 full frontier tasks + manifest.jsonl + 16 contrast_pairs.json
+scripts/                                build_assets.py, task_seed_defs.py, run_local_baselines.py, export_task_review_doc.py, generate_h3_report.py, run_h3_full_bench.py
 infra/                                  h3_sdcpp_runner.py (sd-cli wrapper & HTTP microservice)
-audit/                                  quality_audit.py, paper LaTeX tables, taxonomy_overview.svg, benchmark_explorer.html
+audit/                                  quality_audit.py, human_calibration.py, paper LaTeX tables, taxonomy_overview.svg, benchmark_explorer.html
 eval/                                   physics_gt, video_io, trackers, preservation (cumulative UCR), ocr_eval, vlm_judge, run_eval, compare_systems
 survey/                                 95-entry verified literature CSV + survey reports
-build_v0.py / build_v1.py / validate.py / test_eval.py
+build_v1.py / build_v1_full.py / validate.py / test_eval.py
 ```
 
 ## Quick Verification & Usage
 ```bash
 python scripts/build_assets.py
-python build_v0.py && python build_v1.py && python build_v1_full.py
+python build_v1.py && python build_v1_full.py
 python validate.py --split all
 python test_eval.py
 python scripts/run_local_baselines.py

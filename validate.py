@@ -210,9 +210,9 @@ def validate_split(split: str, task_schema: dict, known_assets: set[str], errors
 
 
 def main() -> int:
-    default_split = "all" if (ROOT / "tasks" / "v1").exists() else "v0"
+    default_split = "all"
     ap = argparse.ArgumentParser()
-    ap.add_argument("--split", default=default_split, choices=["v0", "v1", "v1_full", "all"])
+    ap.add_argument("--split", default=default_split, choices=["v1", "v1_full", "all"])
     args = ap.parse_args()
 
     task_schema = json.loads((ROOT / "schema" / "task.schema.json").read_text(encoding="utf-8"))
@@ -221,7 +221,7 @@ def main() -> int:
 
     known_assets = validate_assets(asset_schema, errors)
     if args.split == "all":
-        splits = [sp for sp in ("v0", "v1", "v1_full") if (ROOT / "tasks" / sp).exists()]
+        splits = [sp for sp in ("v1", "v1_full") if (ROOT / "tasks" / sp).exists()]
     else:
         splits = [args.split]
     for sp in splits:

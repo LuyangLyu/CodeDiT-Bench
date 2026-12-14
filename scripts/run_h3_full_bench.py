@@ -4,8 +4,7 @@
 Processes Turn 1 (and Turn 2/3 sequential I2V turns when `--all-turns` is enabled) across all 60
 `tasks/v1` tasks (reusing completed clips from persistent `work_dir` or seed dirs) prioritizing:
   1. 8 cross-paradigm pilot tasks (R1_01, R1_05, R2_01, R2_05, R3a_02, R3a_08, R3d_01, R3d_02)
-  2. Remaining 22 v0 seed tasks -> Milestone Checkpoint 30
-  3. Remaining 30 v1 core tasks -> Milestone Checkpoint 60
+  2. Remaining sorted `tasks/v1` tasks -> Milestone Checkpoints 30 and 60
 
 Defaults to `--gpus 1` (single RTX 3090) and persistent storage under `CodeDiT-Bench/runs/h3_full_v1`
 so multi-hour runs survive server reboots and avoid dual-GPU PSU trips.
@@ -44,14 +43,10 @@ from infra.h3_sdcpp_runner import (  # noqa: E402
 PRIORITY_8 = ["R1_01", "R1_05", "R2_01", "R2_05", "R3a_02", "R3a_08", "R3d_01", "R3d_02"]
 
 
-def build_task_queue(tasks_dir: Path, v0_dir: Path) -> list[str]:
+def build_task_queue(tasks_dir: Path) -> list[str]:
     v1_ids = sorted(p.stem for p in tasks_dir.glob("R*.json"))
-    v0_ids = sorted(p.stem for p in v0_dir.glob("R*.json"))
     ordered: list[str] = []
     for tid in PRIORITY_8:
-        if tid in v1_ids and tid not in ordered:
-            ordered.append(tid)
-    for tid in v0_ids:
         if tid in v1_ids and tid not in ordered:
             ordered.append(tid)
     for tid in v1_ids:
@@ -114,7 +109,6 @@ def _extract_frame0(mp4_path: Path, dst_png: Path) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--tasks-dir", type=Path, default=ROOT / "tasks" / "v1")
-    ap.add_argument("--v0-dir", type=Path, default=ROOT / "tasks" / "v0")
     ap.add_argument("--work-dir", type=Path, default=ROOT / "runs" / "h3_full_v1")
     ap.add_argument("--seed-dir", type=Path, action="append", default=[Path("/tmp/h3_pilot_v1/submissions")])
     ap.add_argument(
@@ -139,7 +133,7 @@ def main() -> int:
     sub_dir.mkdir(parents=True, exist_ok=True)
     runs_dir.mkdir(parents=True, exist_ok=True)
 
-    ordered = build_task_queue(args.tasks_dir, args.v0_dir)[: args.max_tasks]
+    ordered = build_task_queue(args.tasks_dir)[: args.max_tasks]
     done_pairs, done_tasks = seed_existing_clips(
         sub_dir, args.seed_dir, ordered, args.tasks_dir, args.all_turns
     )

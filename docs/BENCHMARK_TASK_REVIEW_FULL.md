@@ -1,4 +1,4 @@
-# CodeDiT-Bench 题目评审全文档（交付件 2：`v0` 30 题 · `v1 Core` 60 题 · `v1_full` 120 题）
+# CodeDiT-Bench 题目评审全文档（交付件 2：`v1 Core` 60 题 · `v1_full` 120 题）
 
 > 配套交互评审看板：[benchmark_explorer.html](file:///d:/OneDrive/Studying/USTC/CodeDiT-Bench/audit/benchmark_explorer.html)（推荐浏览器打开第 4 页签直接勾选并导出 JSON）｜ 完整评分流程：[SCORING_WORKFLOW_GUIDE.md](file:///d:/OneDrive/Studying/USTC/CodeDiT-Bench/docs/SCORING_WORKFLOW_GUIDE.md) ｜ 文献定位：[07_benchmark_positioning_and_insights.md](file:///d:/OneDrive/Studying/USTC/CodeDiT-Bench/docs/07_benchmark_positioning_and_insights.md)
 
@@ -71,7 +71,7 @@
 ### 4.1 R1 阵营：Pure-Code 优势区（24 题，`R1_01`–`R1_24`）
 
 #### `R1_01` — Fourier epicycles synthesizing a square wave with synchronized spectrum
-* **所属分层**：`v0 + v1 + v1_full` ｜ **子类**：`R1a_stem_derivation` ｜ **规格**：`12s @ 24fps` ｜ **耦合**：`none` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
+* **所属分层**：`v1 (Core) + v1_full` ｜ **子类**：`R1a_stem_derivation` ｜ **规格**：`12s @ 24fps` ｜ **耦合**：`none` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
 * **预期最佳路线**：`C` vs. 预期最差 `D` — Coupled harmonic kinematics + dense LaTeX over 12s breaks pure DiT.
 * **断裂原因分析**：Pure-Code 难点：None for frontier coding agents if phase math is verified. ｜ Pure-DiT 难点：Pure DiT cannot maintain coupled angular frequencies 1:3:5, continuous phase linkage, and crisp equations over 12s.
 * **Turn 1 指令**：On a dark slate canvas, show three rotating phasor circles on the left whose tip traces a vertical square wave toward the right while a live bar spectrum at the bottom updates harmonic amplitudes 'N=1: 1.27', 'N=3: 0.42', 'N=5: 0.25'. Display the exact top equation 'f(t) = 4/pi * sum sin(n*t)/n' throughout.
@@ -80,7 +80,7 @@
 * **盲审结论**：`[ ] Approve`  `[ ] Revise`  `[ ] Drop`  ｜ 审阅备注：`__________________`
 
 #### `R1_02` — Dijkstra shortest-path execution on a 6-node weighted directed graph
-* **所属分层**：`v0 + v1 + v1_full` ｜ **子类**：`R1a_stem_derivation` ｜ **规格**：`12s @ 24fps` ｜ **耦合**：`none` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
+* **所属分层**：`v1 (Core) + v1_full` ｜ **子类**：`R1a_stem_derivation` ｜ **规格**：`12s @ 24fps` ｜ **耦合**：`none` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
 * **预期最佳路线**：`C` vs. 预期最差 `D` — Stateful graph algorithm visualization over 12s requires symbolic execution.
 * **断裂原因分析**：Pure-Code 难点：Graph layout needs careful spacing to avoid label overlap. ｜ Pure-DiT 难点：Discrete algorithmic state transitions and persistent numeric table updates are impossible for pixel diffusion.
 * **Turn 1 指令**：Animate Dijkstra's shortest-path algorithm from source node 'A' on a 6-node directed graph (nodes A, B, C, D, E, F) with visible edge weights '4, 2, 5, 10, 3, 4, 11'. Highlight each settled node in green, update a synchronized right-hand distance table step by step, and conclude with final distances 'A:0 B:4 C:2 D:9 E:5 F:12'.
@@ -89,7 +89,7 @@
 * **盲审结论**：`[ ] Approve`  `[ ] Revise`  `[ ] Drop`  ｜ 审阅备注：`__________________`
 
 #### `R1_03` — Dual-panel synchronized training loss and accuracy dashboard
-* **所属分层**：`v0 + v1 + v1_full` ｜ **子类**：`R1b_data_infographic` ｜ **规格**：`10s @ 24fps` ｜ **耦合**：`none` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
+* **所属分层**：`v1 (Core) + v1_full` ｜ **子类**：`R1b_data_infographic` ｜ **规格**：`10s @ 24fps` ｜ **耦合**：`none` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
 * **预期最佳路线**：`C` vs. 预期最差 `D` — Synchronized multi-panel quantitative telemetry is pure-Code territory.
 * **断裂原因分析**：Pure-Code 难点：Minimal failure risk for frontier coding agents. ｜ Pure-DiT 难点：Pure DiT fails multi-panel cursor synchronization and exact numeric milestone callouts.
 * **Turn 1 指令**：On a clean light dashboard, render two side-by-side synchronized animated line charts from Epoch 0 to Epoch 50: left panel 'Validation Loss' dropping smoothly from '2.30' to '0.184', right panel 'Top-1 Accuracy' rising to '94.2%'. A vertical cursor sweeps across both charts simultaneously while a live top-right pill displays the synchronized epoch readout.
@@ -98,7 +98,7 @@
 * **盲审结论**：`[ ] Approve`  `[ ] Revise`  `[ ] Drop`  ｜ 审阅备注：`__________________`
 
 #### `R1_04` — Multi-state cloud deployment UI console workflow
-* **所属分层**：`v0 + v1 + v1_full` ｜ **子类**：`R1c_ui_motion_graphics` ｜ **规格**：`10s @ 24fps` ｜ **耦合**：`none` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
+* **所属分层**：`v1 (Core) + v1_full` ｜ **子类**：`R1c_ui_motion_graphics` ｜ **规格**：`10s @ 24fps` ｜ **耦合**：`none` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
 * **预期最佳路线**：`C, H1` vs. 预期最差 `D` — Interactive UI workflows require deterministic DOM/canvas state machines.
 * **断裂原因分析**：Pure-Code 难点：Long multi-state UI requires state coordination across components. ｜ Pure-DiT 难点：Pure DiT cannot maintain monospace editor text, cursor alignment, and sequential UI state transitions.
 * **Turn 1 指令**：A crisp dark-mode developer console UI with a left file tree ('main.py', 'config.yaml', 'schema.json') and a main editor pane. A pointer clicks 'config.yaml', types 'replicas: 4' into line 3, clicks a bright blue 'Deploy' button, and a progress bar fills smoothly from '0%' to '100%' before showing a green status pill 'LIVE v2.4.1'.
@@ -107,7 +107,7 @@
 * **盲审结论**：`[ ] Approve`  `[ ] Revise`  `[ ] Drop`  ｜ 审阅备注：`__________________`
 
 #### `R1_05` — Planetary gear train with exact 3:1 transmission ratio
-* **所属分层**：`v0 + v1 + v1_full` ｜ **子类**：`R1d_cad_kinematics` ｜ **规格**：`9s @ 24fps` ｜ **耦合**：`none` ｜ **轮次**：`1` ｜ **绑定资产**：`A_svg_planetary_gear`, `A_mesh_gear_3to1`
+* **所属分层**：`v1 (Core) + v1_full` ｜ **子类**：`R1d_cad_kinematics` ｜ **规格**：`9s @ 24fps` ｜ **耦合**：`none` ｜ **轮次**：`1` ｜ **绑定资产**：`A_svg_planetary_gear`, `A_mesh_gear_3to1`
 * **预期最佳路线**：`C, H4` vs. 预期最差 `D` — Exact tooth count meshing and 3:1 kinematic ratio break pure DiT.
 * **断裂原因分析**：Pure-Code 难点：Involute tooth geometry requires accurate angular phase offset formulas. ｜ Pure-DiT 难点：Pure DiT melts gear teeth on every rotation and cannot enforce an exact 3:1 angular velocity ratio.
 * **Turn 1 指令**：Orthographic front view of a precision 2D CAD planetary gear mechanism on a blueprint background: a central sun gear with 20 teeth drives three evenly spaced 10-tooth planet gears inside a stationary 40-tooth outer ring gear. While the sun gear completes exactly 3 clockwise rotations over 9 seconds, the planet carrier completes exactly 1 clockwise rotation, with a live label 'RATIO 3:1'.
@@ -116,7 +116,7 @@
 * **盲审结论**：`[ ] Approve`  `[ ] Revise`  `[ ] Drop`  ｜ 审阅备注：`__________________`
 
 #### `R1_06` — Grashof four-bar crank-rocker linkage tracing coupler curve
-* **所属分层**：`v0 + v1 + v1_full` ｜ **子类**：`R1d_cad_kinematics` ｜ **规格**：`8s @ 24fps` ｜ **耦合**：`none` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
+* **所属分层**：`v1 (Core) + v1_full` ｜ **子类**：`R1d_cad_kinematics` ｜ **规格**：`8s @ 24fps` ｜ **耦合**：`none` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
 * **预期最佳路线**：`C` vs. 预期最差 `D` — Rigid linkage kinematics and closed locus tracing are code-native.
 * **断裂原因分析**：Pure-Code 难点：Requires solving loop-closure trigonometry per frame. ｜ Pure-DiT 难点：Pure DiT violates rigid link lengths and fails to keep the traced coupler curve closed over two full cycles.
 * **Turn 1 指令**：Clean technical diagram of a planar four-bar crank-rocker mechanism (ground pivots fixed at bottom, short input crank rotating continuously 360 degrees clockwise twice over 8 seconds). As the mechanism moves, a glowing orange pen mounted at the midpoint of the coupler link traces its exact closed bean-shaped trajectory curve continuously with no broken segments.
@@ -289,7 +289,7 @@
 ### 4.2 R2 阵营：Pure-DiT 优势区（24 题，`R2_01`–`R2_24`）
 
 #### `R2_01` — Chef stir-frying over open wok flames with facial concentration
-* **所属分层**：`v0 + v1 + v1_full` ｜ **子类**：`R2a_human_acting` ｜ **规格**：`8s @ 24fps` ｜ **耦合**：`none` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
+* **所属分层**：`v1 (Core) + v1_full` ｜ **子类**：`R2a_human_acting` ｜ **规格**：`8s @ 24fps` ｜ **耦合**：`none` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
 * **预期最佳路线**：`D` vs. 预期最差 `C` — Expressive human acting with skin lighting and fire/steam breaks Pure-Code.
 * **断裂原因分析**：Pure-Code 难点：Procedural 3D human acting, cloth, facial skin, and coupled wok fire/steam look synthetic and require huge manual rigging. ｜ Pure-DiT 难点：Pure DiT's core strength: high visual density human acting + organic fire/steam.
 * **Turn 1 指令**：Medium close-up in a bustling restaurant kitchen: an experienced chef in a white coat tosses vegetables inside a seasoned carbon-steel wok over roaring orange gas flames. Show natural wrist-flick dexterity, subtle brow concentration, rising steam, and warm flickering firelight reflecting across the chef's face and stainless hood.
@@ -298,7 +298,7 @@
 * **盲审结论**：`[ ] Approve`  `[ ] Revise`  `[ ] Drop`  ｜ 审阅备注：`__________________`
 
 #### `R2_02` — Violinist performing vibrato passage under warm stage spotlight
-* **所属分层**：`v0 + v1 + v1_full` ｜ **子类**：`R2a_human_acting` ｜ **规格**：`8s @ 24fps` ｜ **耦合**：`none` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
+* **所属分层**：`v1 (Core) + v1_full` ｜ **子类**：`R2a_human_acting` ｜ **规格**：`8s @ 24fps` ｜ **耦合**：`none` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
 * **预期最佳路线**：`D, H4` vs. 预期最差 `C` — Fine human dexterity + silk/hair dynamics favor Pure DiT.
 * **断裂原因分析**：Pure-Code 难点：Fine finger micro-motion, hair strands, silk physics, and emotive face cannot be synthesized realistically via code alone. ｜ Pure-DiT 难点：Pure DiT excels at expressive musical performance.
 * **Turn 1 指令**：Cinematic medium shot of a concert violinist in a dark silk blouse playing an expressive passage under a warm overhead spotlight. Capture subtle left-hand finger vibrato on the fingerboard, smooth right-hand bow strokes across the strings, swaying hair strands, and gentle dust motes drifting in the light beam.
@@ -307,7 +307,7 @@
 * **盲审结论**：`[ ] Approve`  `[ ] Revise`  `[ ] Drop`  ｜ 审阅备注：`__________________`
 
 #### `R2_03` — Border collie sprinting through shallow sunset surf
-* **所属分层**：`v0 + v1 + v1_full` ｜ **子类**：`R2b_organic_fluid_nature` ｜ **规格**：`8s @ 24fps` ｜ **耦合**：`none` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
+* **所属分层**：`v1 (Core) + v1_full` ｜ **子类**：`R2b_organic_fluid_nature` ｜ **规格**：`8s @ 24fps` ｜ **耦合**：`none` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
 * **预期最佳路线**：`D` vs. 预期最差 `C` — Quadruped fur + turbulent surf spray is Pure DiT territory.
 * **断裂原因分析**：Pure-Code 难点：Simulating quadruped muscle/fur + turbulent ocean foam + wet sand shaders purely in code is prohibitively complex. ｜ Pure-DiT 难点：Pure DiT naturally generates rich fur, surf foam, and golden-hour lighting.
 * **Turn 1 指令**：Low tracking shot along a wet sandy beach at golden hour as a black-and-white border collie sprints joyfully through shallow foaming ocean waves, kicking up glistening spray droplets while wet fur ripples and mirrors of sunset light shimmer across the retreating surf.
@@ -316,7 +316,7 @@
 * **盲审结论**：`[ ] Approve`  `[ ] Revise`  `[ ] Drop`  ｜ 审阅备注：`__________________`
 
 #### `R2_04` — Gusty autumn wind over misty birch forest and mountain stream
-* **所属分层**：`v0 + v1 + v1_full` ｜ **子类**：`R2b_organic_fluid_nature` ｜ **规格**：`8s @ 24fps` ｜ **耦合**：`none` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
+* **所属分层**：`v1 (Core) + v1_full` ｜ **子类**：`R2b_organic_fluid_nature` ｜ **规格**：`8s @ 24fps` ｜ **耦合**：`none` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
 * **预期最佳路线**：`D` vs. 预期最差 `C` — High-entropy organic foliage, mist, and stream turbulence favor Pure DiT.
 * **断裂原因分析**：Pure-Code 难点：Thousands of chaotic deforming leaves, mist scattering, and whitewater cannot be coded cleanly without heavy production assets. ｜ Pure-DiT 难点：Pure DiT generates dense natural stochasticity effortlessly.
 * **Turn 1 指令**：Wide handheld-style nature shot of a misty mountain birch grove beside a rocky clear stream in autumn: sudden wind gusts sweep thousands of golden leaves into the air, tall grass ripples in waves, and turbulent water rushes over mossy stones under dappled morning sunbeams.
@@ -325,7 +325,7 @@
 * **盲审结论**：`[ ] Approve`  `[ ] Revise`  `[ ] Drop`  ｜ 审阅备注：`__________________`
 
 #### `R2_05` — Rain-slicked Tokyo back alley at night with neon puddle ripples
-* **所属分层**：`v0 + v1 + v1_full` ｜ **子类**：`R2c_cinematic_vfx` ｜ **规格**：`8s @ 24fps` ｜ **耦合**：`none` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
+* **所属分层**：`v1 (Core) + v1_full` ｜ **子类**：`R2c_cinematic_vfx` ｜ **规格**：`8s @ 24fps` ｜ **耦合**：`none` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
 * **预期最佳路线**：`D` vs. 预期最差 `C` — Photoreal night rain, refraction, and bokeh are classic Pure DiT strengths.
 * **断裂原因分析**：Pure-Code 难点：Coupled rain droplets, wet micro-surface BRDFs, umbrella refraction, and city clutter are infeasible for standalone code. ｜ Pure-DiT 难点：Pure DiT excels at wet night cinematography without strict alphanumeric text constraints.
 * **Turn 1 指令**：Slow-motion cinematic shot in a narrow rain-soaked alley at night: raindrops impact dark asphalt puddles creating overlapping concentric ripples that fracture glowing magenta and cyan neon reflections, while rain streams off a clear vinyl umbrella carried past steaming street vents.
@@ -334,7 +334,7 @@
 * **盲审结论**：`[ ] Approve`  `[ ] Revise`  `[ ] Drop`  ｜ 审阅备注：`__________________`
 
 #### `R2_06` — Macro crimson ink and gold pigment swirling inside backlit glass sphere
-* **所属分层**：`v0 + v1 + v1_full` ｜ **子类**：`R2c_cinematic_vfx` ｜ **规格**：`8s @ 24fps` ｜ **耦合**：`none` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
+* **所属分层**：`v1 (Core) + v1_full` ｜ **子类**：`R2c_cinematic_vfx` ｜ **规格**：`8s @ 24fps` ｜ **耦合**：`none` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
 * **预期最佳路线**：`D` vs. 预期最差 `C` — Macro fluid pigment and optical caustics strongly favor Pure DiT.
 * **断裂原因分析**：Pure-Code 难点：High-resolution Navier-Stokes multi-phase pearlescent fluid with glass refraction cannot be authored by general coding agents. ｜ Pure-DiT 难点：Pure DiT captures fluid ink aesthetics seamlessly.
 * **Turn 1 指令**：Extreme macro 100mm slow-motion shot against a dark studio backdrop: dense crimson ink and shimmering gold pearlescent pigment are injected into clear water inside a backlit glass sphere, blooming into intricate turbulent plumes and velvety vortex curls with luminous subsurface glow.
@@ -507,7 +507,7 @@
 ### 4.3 R3a 子类：弱耦合时空分层 · ≈ W3（18 题，`R3a_01`–`R3a_18`）
 
 #### `R3a_01` — Photoreal espresso extraction with live synced PID telemetry HUD
-* **所属分层**：`v0 + v1 + v1_full` ｜ **子类**：`R3a_weak_layer` ｜ **规格**：`8s @ 24fps` ｜ **耦合**：`weak` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
+* **所属分层**：`v1 (Core) + v1_full` ｜ **子类**：`R3a_weak_layer` ｜ **规格**：`8s @ 24fps` ｜ **耦合**：`weak` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
 * **预期最佳路线**：`H1` vs. 预期最差 `C, D` — Weak-coupling W3 showcase: photoreal macro fluid + exact sequential telemetry HUD.
 * **断裂原因分析**：Pure-Code 难点：Pure Code cannot synthesize photoreal espresso crema and brass portafilter reflections. ｜ Pure-DiT 难点：Pure DiT garbles decimal readouts ('93.5 C', '9.0 bar') and fails sequential 1-second timer counting.
 * **Turn 1 指令**：Macro photorealistic shot of rich tiger-striped espresso pouring from a naked portafilter into a warmed glass cup as thick golden crema swirls upward. Cleanly overlaid in the top-right corner is a crisp minimalist translucent HUD displaying exact live extraction telemetry: 'TEMP: 93.5 C', 'PRESS: 9.0 bar', and a timer ticking smoothly second-by-second from '00:00' to '00:08'.
@@ -516,7 +516,7 @@
 * **盲审结论**：`[ ] Approve`  `[ ] Revise`  `[ ] Drop`  ｜ 审阅备注：`__________________`
 
 #### `R3a_02` — Alpine FPV ridge fly-through with synchronized crisp flight HUD
-* **所属分层**：`v0 + v1 + v1_full` ｜ **子类**：`R3a_weak_layer` ｜ **规格**：`8s @ 24fps` ｜ **耦合**：`weak` ｜ **轮次**：`1` ｜ **绑定资产**：`A_svg_hud_reticle`
+* **所属分层**：`v1 (Core) + v1_full` ｜ **子类**：`R3a_weak_layer` ｜ **规格**：`8s @ 24fps` ｜ **耦合**：`weak` ｜ **轮次**：`1` ｜ **绑定资产**：`A_svg_hud_reticle`
 * **预期最佳路线**：`H1` vs. 预期最差 `C, D` — Aerial realism + crisp moving compass tape requires layered synthesis.
 * **断裂原因分析**：Pure-Code 难点：Pure Code struggles to produce photorealistic snowy alpine forests and volumetric haze. ｜ Pure-DiT 难点：Pure DiT warps cockpit HUD lines during banking and hallucinates unreadable altitude/heading numbers.
 * **Turn 1 指令**：Sweeping photorealistic aerial FPV drone flight skimming over sunlit snow-dusted alpine peaks and pine ridges, overlaid with a crisp cockpit HUD featuring a rotating top compass tape sweeping smoothly from '085' to '130', plus sharp numeric readouts 'ALT 1,420 m' and 'SPD 68 km/h'.
@@ -525,7 +525,7 @@
 * **盲审结论**：`[ ] Approve`  `[ ] Revise`  `[ ] Drop`  ｜ 审阅备注：`__________________`
 
 #### `R3a_03` — Photoreal robotic gripper pick-and-place with live synced torque waveform
-* **所属分层**：`v0 + v1 + v1_full` ｜ **子类**：`R3a_weak_layer` ｜ **规格**：`8s @ 24fps` ｜ **耦合**：`weak` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
+* **所属分层**：`v1 (Core) + v1_full` ｜ **子类**：`R3a_weak_layer` ｜ **规格**：`8s @ 24fps` ｜ **耦合**：`weak` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
 * **预期最佳路线**：`H1, H4` vs. 预期最差 `C, D` — Synchronized physical event + live telemetry chart needs Code+DiT.
 * **断裂原因分析**：Pure-Code 难点：Pure Code struggles with photoreal glass refraction and brushed metal lab lighting. ｜ Pure-DiT 难点：Pure DiT cannot draw a multi-channel synchronized waveform with exact '14.8 N*m' typography.
 * **Turn 1 指令**：Inside a realistic robotics laboratory, a brushed-aluminum robotic arm smoothly descends, grips a glass reagent vial, and lifts it onto a rack. In the bottom-left corner, a sharp translucent scientific plot renders a live 3-channel joint-torque waveform peaking sharply at the grip moment with the exact callout 'PEAK TORQUE: 14.8 N*m'.
@@ -534,7 +534,7 @@
 * **盲审结论**：`[ ] Approve`  `[ ] Revise`  `[ ] Drop`  ｜ 审阅备注：`__________________`
 
 #### `R3a_04` — Dusk pedestrian scramble timelapse with anchored infographic callouts
-* **所属分层**：`v0 + v1 + v1_full` ｜ **子类**：`R3a_weak_layer` ｜ **规格**：`8s @ 24fps` ｜ **耦合**：`weak` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
+* **所属分层**：`v1 (Core) + v1_full` ｜ **子类**：`R3a_weak_layer` ｜ **规格**：`8s @ 24fps` ｜ **耦合**：`weak` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
 * **预期最佳路线**：`H1` vs. 预期最差 `C, D` — Photoreal crowd timelapse + exact monotonic vector counter.
 * **断裂原因分析**：Pure-Code 难点：Pure Code cannot render hundreds of photoreal walking pedestrians and twilight car reflections. ｜ Pure-DiT 难点：Pure DiT cannot render a monotonically ticking '0 -> 2,400' counter alongside crisp multi-word banners.
 * **Turn 1 指令**：Elevated realistic timelapse view of a busy city scramble crosswalk at blue hour with glowing headlights and flowing crowds. Overlaid cleanly in the lower-left is a sharp modern broadcast banner reading 'SHIBUYA CROSSING' and 'FLOW: 2,400 / CYCLE', accompanied by a clean animated vector counter ticking smoothly from '0' up to '2,400'.
@@ -543,7 +543,7 @@
 * **盲审结论**：`[ ] Approve`  `[ ] Revise`  `[ ] Drop`  ｜ 审阅备注：`__________________`
 
 #### `R3a_05` — Macro mechanical watch movement with crisp technical callout lines
-* **所属分层**：`v0 + v1 + v1_full` ｜ **子类**：`R3a_weak_layer` ｜ **规格**：`8s @ 24fps` ｜ **耦合**：`weak` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
+* **所属分层**：`v1 (Core) + v1_full` ｜ **子类**：`R3a_weak_layer` ｜ **规格**：`8s @ 24fps` ｜ **耦合**：`weak` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
 * **预期最佳路线**：`H1, H3` vs. 预期最差 `C, D` — Macro horology realism + razor-sharp technical hairline callouts.
 * **断裂原因分析**：Pure-Code 难点：Photoreal micro-machined brass reflections and ruby translucency are extreme for Pure Code. ｜ Pure-DiT 难点：Pure DiT garbles technical typography ('28,800 vph') and causes thin leader lines to shimmer.
 * **Turn 1 指令**：Extreme macro photorealistic shot of an exposed Swiss mechanical watch caliber ticking under warm studio light: brass gears turn steadily, ruby jewels glint, and the balance wheel oscillates rapidly. Clean white hairline technical callouts with leader dots point cleanly to the components reading 'BALANCE WHEEL 28,800 vph' and 'SWISS ESCAPEMENT'.
@@ -671,7 +671,7 @@
 ### 4.4 R3b 子类：首尾帧精准锁定与中间有机演进 · ≈ W4（16 题，`R3b_01`–`R3b_16`）
 
 #### `R3b_01` — Four corner-locked seeds sprouting organically into blooming roses
-* **所属分层**：`v0 + v1 + v1_full` ｜ **子类**：`R3b_keyframe_interp` ｜ **规格**：`8s @ 24fps` ｜ **耦合**：`keyframe` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
+* **所属分层**：`v1 (Core) + v1_full` ｜ **子类**：`R3b_keyframe_interp` ｜ **规格**：`8s @ 24fps` ｜ **耦合**：`keyframe` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
 * **预期最佳路线**：`H2` vs. 预期最差 `C, D` — Exact spatial start/end keyframes (Code) + organic botanical growth (DiT = W4).
 * **断裂原因分析**：Pure-Code 难点：Procedural blooming rose petals and organic stem growth look stiff in code. ｜ Pure-DiT 难点：Pure DiT drifts off exact 2x2 symmetric coordinates and often merges or alters flower count mid-growth.
 * **Turn 1 指令**：Fixed overhead macro shot over rich dark soil. In the initial frame, four crimson seeds sit at the exact four corners of a centered square (top-left, top-right, bottom-left, bottom-right) with clean spacing. Over 8 seconds, each seed organically germinates, grows green stems and leaves, and opens in the final frame into four full blooming red roses centered at those exact same four square coordinates.
@@ -680,7 +680,7 @@
 * **盲审结论**：`[ ] Approve`  `[ ] Revise`  `[ ] Drop`  ｜ 审阅备注：`__________________`
 
 #### `R3b_02` — Engraved equilateral ice prism melting into circular pool
-* **所属分层**：`v0 + v1 + v1_full` ｜ **子类**：`R3b_keyframe_interp` ｜ **规格**：`8s @ 24fps` ｜ **耦合**：`keyframe` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
+* **所属分层**：`v1 (Core) + v1_full` ｜ **子类**：`R3b_keyframe_interp` ｜ **规格**：`8s @ 24fps` ｜ **耦合**：`keyframe` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
 * **预期最佳路线**：`H2, H4` vs. 预期最差 `C, D` — Locked geometric endpoints + complex thermodynamic melting transition.
 * **断裂原因分析**：Pure-Code 难点：Photoreal phase-change ice melting and optical caustics require expensive fluid solvers. ｜ Pure-DiT 难点：Pure DiT fails crisp 'H2O' / 'r = 0.5' geometry locking at start and end states.
 * **Turn 1 指令**：Fixed three-quarter studio shot on dark slate. At t=0, a crystal-clear ice prism shaped as a crisp equilateral triangle bears the clean top face marking 'H2O'. Under warm sunlight, the ice organically softens, beads with meltwater, and collapses into a glistening circular puddle whose outer rim cleanly aligns with a faint white engraved circle marked 'r = 0.5' on the slate at the end.
@@ -689,7 +689,7 @@
 * **盲审结论**：`[ ] Approve`  `[ ] Revise`  `[ ] Drop`  ｜ 审阅备注：`__________________`
 
 #### `R3b_03` — Centered architectural portal glide between two locked frames
-* **所属分层**：`v0 + v1 + v1_full` ｜ **子类**：`R3b_keyframe_interp` ｜ **规格**：`8s @ 24fps` ｜ **耦合**：`keyframe` ｜ **轮次**：`1` ｜ **绑定资产**：`A_img_start_blueprint`, `A_img_end_logo_lock`
+* **所属分层**：`v1 (Core) + v1_full` ｜ **子类**：`R3b_keyframe_interp` ｜ **规格**：`8s @ 24fps` ｜ **耦合**：`keyframe` ｜ **轮次**：`1` ｜ **绑定资产**：`A_img_start_blueprint`, `A_img_end_logo_lock`
 * **预期最佳路线**：`H2, H4` vs. 预期最差 `C, D` — Keyframe-locked architectural framing + seamless DiT traversal.
 * **断裂原因分析**：Pure-Code 难点：Two full photoreal interiors (library + botanical conservatory) require massive 3D asset modeling in Pure Code. ｜ Pure-DiT 难点：Pure DiT cannot lock exact start 'ARCHIVE 04' inscription and exact centered end framing simultaneously.
 * **Turn 1 指令**：The opening frame is strictly centered on a sunlit classical oak library archway bearing a crisp brass lintel plaque reading 'ARCHIVE 04'. The camera glides smoothly forward through the doorway past warm wooden bookshelves and steps into a sunlit glass conservatory, ending strictly centered on an ornate octagonal fountain.
@@ -698,7 +698,7 @@
 * **盲审结论**：`[ ] Approve`  `[ ] Revise`  `[ ] Drop`  ｜ 审阅备注：`__________________`
 
 #### `R3b_04` — Vector sailboat blueprint morphing into photoreal vessel in identical pose
-* **所属分层**：`v0 + v1 + v1_full` ｜ **子类**：`R3b_keyframe_interp` ｜ **规格**：`8s @ 24fps` ｜ **耦合**：`keyframe` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
+* **所属分层**：`v1 (Core) + v1_full` ｜ **子类**：`R3b_keyframe_interp` ｜ **规格**：`8s @ 24fps` ｜ **耦合**：`keyframe` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
 * **预期最佳路线**：`H2` vs. 预期最差 `C, D` — Code blueprint keyframe -> DiT photoreal transformation.
 * **断裂原因分析**：Pure-Code 难点：Pure Code cannot organically transition a CAD blueprint into photoreal ocean waves. ｜ Pure-DiT 难点：Pure DiT fails crisp technical blueprint dimensions ('LOA 12.0 m') and exact pose matching.
 * **Turn 1 指令**：Opening frame: a crisp black-and-white vector architectural blueprint of a sailing yacht seen in side profile on drafting paper, bearing the exact dimension label 'LOA 12.0 m'. Over 8 seconds, swirling ocean mist sweeps across the paper and organically transforms the blueprint in place into a photorealistic wooden-hulled sailboat cutting through real turquoise ocean waves at the exact same hull silhouette and scale.
@@ -817,7 +817,7 @@
 ### 4.5 R3c 子类：局部强耦合与多轮防漂移编辑 · ≈ W5（20 题，`R3c_01`–`R3c_20`）
 
 #### `R3c_01` — Two-turn: change steam to cold blue mist and dial reading 9->11 bar on brass gauge
-* **所属分层**：`v0 + v1 + v1_full` ｜ **子类**：`R3c_local_coupled_edit` ｜ **规格**：`5s @ 24fps` ｜ **耦合**：`local_strong` ｜ **轮次**：`2` ｜ **绑定资产**：`A_img_graduated_dial`
+* **所属分层**：`v1 (Core) + v1_full` ｜ **子类**：`R3c_local_coupled_edit` ｜ **规格**：`5s @ 24fps` ｜ **耦合**：`local_strong` ｜ **轮次**：`2` ｜ **绑定资产**：`A_img_graduated_dial`
 * **预期最佳路线**：`H3` vs. 预期最差 `D, C` — Local non-rigid steam/mist edit paired with rigid numeric dial update.
 * **断裂原因分析**：Pure-Code 难点：Pure Code struggles with photoreal turbulent steam lighting. ｜ Pure-DiT 难点：Pure DiT garbles gauge scale markings and drifts the entire brass/tile scene on Turn 2.
 * **Turn 1 指令**：Fixed macro shot of a brushed-brass espresso pressure gauge on a tiled bar wall. The dial face crisply displays 'PRESSURE 0-12 BAR' with tick marks and a needle pointing steadily to '9', while a jet of warm white steam vents softly from a chrome nozzle on the right.
@@ -830,7 +830,7 @@
 * **盲审结论**：`[ ] Approve`  `[ ] Revise`  `[ ] Drop`  ｜ 审阅备注：`__________________`
 
 #### `R3c_02` — Three-turn: aerial sunrise title edit then localized sun-flare addition
-* **所属分层**：`v0 + v1 + v1_full` ｜ **子类**：`R3c_local_coupled_edit` ｜ **规格**：`5s @ 24fps` ｜ **耦合**：`weak` ｜ **轮次**：`3` ｜ **绑定资产**：无外部资产 (`text_only`)
+* **所属分层**：`v1 (Core) + v1_full` ｜ **子类**：`R3c_local_coupled_edit` ｜ **规格**：`5s @ 24fps` ｜ **耦合**：`weak` ｜ **轮次**：`3` ｜ **绑定资产**：无外部资产 (`text_only`)
 * **预期最佳路线**：`H1, H3` vs. 预期最差 `D, C` — Demonstrates decoupled 0-DiT text edit (Turn 2) + localized DiT light edit (Turn 3).
 * **断裂原因分析**：Pure-Code 难点：Pure Code cannot synthesize photoreal alpine drone footage or realistic anamorphic sun flare. ｜ Pure-DiT 难点：Pure DiT re-renders the entire mountain scene every turn, destroying cross-turn preservation.
 * **Turn 1 指令**：Slow aerial drone glide over snow-dusted alpine peaks at golden sunrise, with crisp white centered typography reading 'EXPEDITION 2026'.
@@ -847,7 +847,7 @@
 * **盲审结论**：`[ ] Approve`  `[ ] Revise`  `[ ] Drop`  ｜ 审阅备注：`__________________`
 
 #### `R3c_03` — Three-turn: candle ignition next to crisp brass compass then needle rotation
-* **所属分层**：`v0 + v1 + v1_full` ｜ **子类**：`R3c_local_coupled_edit` ｜ **规格**：`5s @ 24fps` ｜ **耦合**：`local_strong` ｜ **轮次**：`3` ｜ **绑定资产**：无外部资产 (`text_only`)
+* **所属分层**：`v1 (Core) + v1_full` ｜ **子类**：`R3c_local_coupled_edit` ｜ **规格**：`5s @ 24fps` ｜ **耦合**：`local_strong` ｜ **轮次**：`3` ｜ **绑定资产**：无外部资产 (`text_only`)
 * **预期最佳路线**：`H3` vs. 预期最差 `D, C` — Flagship W5 test: local non-rigid flame (DiT) + rigid rotating needle & crisp dial (Code).
 * **断裂原因分析**：Pure-Code 难点：Pure Code struggles with photoreal flickering candle flame light transport onto aged brass. ｜ Pure-DiT 难点：Pure DiT corrupts engraved dial letters under flame lighting and cannot rotate only the needle on Turn 3.
 * **Turn 1 指令**：Fixed close-up on a dark oak table showing a brass mechanical compass on the left with crisp engraved cardinal letters 'N', 'E', 'S', 'W' and its red needle pointing straight to 'N', beside an unlit white beeswax candle on the right.
@@ -864,7 +864,7 @@
 * **盲审结论**：`[ ] Approve`  `[ ] Revise`  `[ ] Drop`  ｜ 审阅备注：`__________________`
 
 #### `R3c_04` — Two-turn: recolor poured liquid to cobalt blue while keeping beaker label crisp
-* **所属分层**：`v0 + v1 + v1_full` ｜ **子类**：`R3c_local_coupled_edit` ｜ **规格**：`5s @ 24fps` ｜ **耦合**：`local_strong` ｜ **轮次**：`2` ｜ **绑定资产**：无外部资产 (`text_only`)
+* **所属分层**：`v1 (Core) + v1_full` ｜ **子类**：`R3c_local_coupled_edit` ｜ **规格**：`5s @ 24fps` ｜ **耦合**：`local_strong` ｜ **轮次**：`2` ｜ **绑定资产**：无外部资产 (`text_only`)
 * **预期最佳路线**：`H3` vs. 预期最差 `D, C` — Coupled fluid refraction behind crisp printed text label.
 * **断裂原因分析**：Pure-Code 难点：Pure Code cannot easily match photoreal gloved hand pouring and fluid refraction inside glass. ｜ Pure-DiT 难点：Pure DiT smears the 'NaCl 1.0 M' label when recoloring the liquid behind curved glass.
 * **Turn 1 指令**：Fixed close-up inside a realistic lab fume hood: a gloved hand pours clear water from a glass Erlenmeyer flask into a cylindrical beaker featuring a crisp white printed label reading 'NaCl 1.0 M'.
@@ -877,7 +877,7 @@
 * **盲审结论**：`[ ] Approve`  `[ ] Revise`  `[ ] Drop`  ｜ 审阅备注：`__________________`
 
 #### `R3c_05` — Three-turn: 1.0m pendulum material swap then quantitative annotation update
-* **所属分层**：`v0 + v1 + v1_full` ｜ **子类**：`R3c_local_coupled_edit` ｜ **规格**：`7s @ 24fps` ｜ **耦合**：`weak` ｜ **轮次**：`3` ｜ **绑定资产**：`A_mesh_pendulum_rig`
+* **所属分层**：`v1 (Core) + v1_full` ｜ **子类**：`R3c_local_coupled_edit` ｜ **规格**：`7s @ 24fps` ｜ **耦合**：`weak` ｜ **轮次**：`3` ｜ **绑定资产**：`A_mesh_pendulum_rig`
 * **预期最佳路线**：`H3, H5` vs. 预期最差 `D` — Combines quantitative RK4 pendulum physics + local material swap + 0-DiT label edit.
 * **断裂原因分析**：Pure-Code 难点：Pure Code struggles with photoreal amber-glass refraction and warm studio wood grain. ｜ Pure-DiT 难点：Pure DiT ignores L=1.00m pendulum period (T=2.01s) and drifts across Turns 2 and 3.
 * **物理仿真真值参数（`physics_ref`）**：`{"model": "pendulum", "params": {"length_m": 1.0, "theta0_deg": 10, "g": 9.81}}`
@@ -1124,7 +1124,7 @@
 ### 4.6 R3d 子类：全局 3D 定量物理与跨视角一致 · ≈ W6（18 题，`R3d_01`–`R3d_18`）
 
 #### `R3d_01` — Photoreal 30-degree steel incline acceleration with wood reflections
-* **所属分层**：`v0 + v1 + v1_full` ｜ **子类**：`R3d_global_3d_physics` ｜ **规格**：`3s @ 24fps` ｜ **耦合**：`global_strong` ｜ **轮次**：`1` ｜ **绑定资产**：`A_mesh_incline_30deg`
+* **所属分层**：`v1 (Core) + v1_full` ｜ **子类**：`R3d_global_3d_physics` ｜ **规格**：`3s @ 24fps` ｜ **耦合**：`global_strong` ｜ **轮次**：`1` ｜ **绑定资产**：`A_mesh_incline_30deg`
 * **预期最佳路线**：`H5, H4` vs. 预期最差 `D` — RigidBench proves SSIM hides physics drift; requires simulator GT + photoreal rendering.
 * **断裂原因分析**：Pure-Code 难点：Pure Code struggles with photoreal workshop micro-scratches, global illumination, and metallic specular reflections. ｜ Pure-DiT 难点：Pure DiT slides objects at near-uniform speed and often violates contact/angle constraints.
 * **物理仿真真值参数（`physics_ref`）**：`{"model": "incline", "params": {"theta_deg": 30, "mu": 0.0, "g": 9.81, "length_m": 2.0}}`
@@ -1134,7 +1134,7 @@
 * **盲审结论**：`[ ] Approve`  `[ ] Revise`  `[ ] Drop`  ｜ 审阅备注：`__________________`
 
 #### `R3d_02` — Photoreal courtyard 45-degree projectile with moving sunlight shadow
-* **所属分层**：`v0 + v1 + v1_full` ｜ **子类**：`R3d_global_3d_physics` ｜ **规格**：`3s @ 24fps` ｜ **耦合**：`global_strong` ｜ **轮次**：`1` ｜ **绑定资产**：`A_img_courtyard_scale`
+* **所属分层**：`v1 (Core) + v1_full` ｜ **子类**：`R3d_global_3d_physics` ｜ **规格**：`3s @ 24fps` ｜ **耦合**：`global_strong` ｜ **轮次**：`1` ｜ **绑定资产**：`A_img_courtyard_scale`
 * **预期最佳路线**：`H5, H4` vs. 预期最差 `D` — Couples quantitative projectile kinematics with ground shadow realism.
 * **断裂原因分析**：Pure-Code 难点：Pure Code lacks photoreal weathered cobblestones, foliage, and natural atmospheric sunlight. ｜ Pure-DiT 难点：Pure DiT hallucinates non-parabolic arcs that violate v0=6.0 m/s and 45-deg gravity.
 * **物理仿真真值参数（`physics_ref`）**：`{"model": "projectile", "params": {"v0": 6.0, "angle_deg": 45, "g": 9.81, "h0": 0.0}}`
@@ -1144,7 +1144,7 @@
 * **盲审结论**：`[ ] Approve`  `[ ] Revise`  `[ ] Drop`  ｜ 审阅备注：`__________________`
 
 #### `R3d_03` — Photoreal billiard table head-on equal-mass elastic collision
-* **所属分层**：`v0 + v1 + v1_full` ｜ **子类**：`R3d_global_3d_physics` ｜ **规格**：`3s @ 24fps` ｜ **耦合**：`global_strong` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
+* **所属分层**：`v1 (Core) + v1_full` ｜ **子类**：`R3d_global_3d_physics` ｜ **规格**：`3s @ 24fps` ｜ **耦合**：`global_strong` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
 * **预期最佳路线**：`H5, H4` vs. 预期最差 `D` — Equal-mass momentum conservation in a photoreal billiard setting.
 * **断裂原因分析**：Pure-Code 难点：Photoreal billiard felt fibers and glossy environment reflections are hard for Pure Code. ｜ Pure-DiT 难点：Pure DiT frequently fails exact momentum exchange (both balls move or pass through each other).
 * **物理仿真真值参数（`physics_ref`）**：`{"model": "elastic_collision_1d", "params": {"m1": 0.17, "m2": 0.17, "v1": 2.0, "v2": 0.0, "x1": 0.2, "x2": 1.4, "radius": 0.03}}`
@@ -1154,7 +1154,7 @@
 * **盲审结论**：`[ ] Approve`  `[ ] Revise`  `[ ] Drop`  ｜ 审阅备注：`__________________`
 
 #### `R3d_04` — Three-shot persistent gallery room state under 180-deg viewpoint reversal
-* **所属分层**：`v0 + v1 + v1_full` ｜ **子类**：`R3d_global_3d_physics` ｜ **规格**：`12s @ 24fps` ｜ **耦合**：`global_strong` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
+* **所属分层**：`v1 (Core) + v1_full` ｜ **子类**：`R3d_global_3d_physics` ｜ **规格**：`12s @ 24fps` ｜ **耦合**：`global_strong` ｜ **轮次**：`1` ｜ **绑定资产**：无外部资产 (`text_only`)
 * **预期最佳路线**：`H4` vs. 预期最差 `D, C` — CodeVid-Bench style multi-shot persistent scene state + human interaction + 180-deg camera flip.
 * **断裂原因分析**：Pure-Code 难点：Pure Code cannot easily render photoreal human entrance and hand manipulation of the pocket watch. ｜ Pure-DiT 难点：Pure DiT forgets object state changes across camera reversals (watch reappears on the table or lid opens).
 * **Turn 1 指令**：A 12-second three-shot continuous scene inside a sunlit gallery room containing a white marble pedestal on the left, a folded emerald velvet cloth in the center, and an open brass pocket watch on a dark oak side table on the right. Shot 1 (0-4s): A person enters from the left, picks up the brass pocket watch, closes its lid, and places it atop the white pedestal. Shot 2 (4-8s): The camera smoothly orbits 180 degrees to the opposite wall while the person exits right. Shot 3 (8-12s): From the reversed viewpoint, the closed brass watch remains on the marble pedestal (now on the right side of the frame) and the oak side table sits empty on the left.

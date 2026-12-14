@@ -1,14 +1,10 @@
-"""Generate 30 frontier-grade CodeDiT-Bench v0 seed tasks across R1, R2, and R3a-R3d.
+"""Shared helper builders and 30 core foundational task definitions (`T`) for CodeDiT-Bench.
 
+Imported by `build_v1.py` (60 Core tasks) and `build_v1_full.py` (120 Full tasks).
 Zero toy tasks: every task targets real 2026 frontier failure modes of Pure-Code
 (Claude/GPT/Gemini + programmatic stacks) or Pure-DiT (MiniMax-H3 / Veo 3.1 / Seedance 2.5).
-Outputs tasks/v0/<task_id>.json + public tasks/v0/manifest.jsonl (GT/hypotheses stripped).
 """
-import json
-import pathlib
 
-OUT = pathlib.Path(__file__).parent / "tasks" / "v0"
-OUT.mkdir(parents=True, exist_ok=True)
 RES = [1280, 720]
 
 
@@ -964,33 +960,3 @@ T.append(task(
     (["H4"], ["D", "C"], "CodeVid-Bench style multi-shot persistent scene state + human interaction + 180-deg camera flip."),
     dur=12, fps=24,
 ))
-
-
-def main():
-    for old in OUT.glob("*"):
-        if old.is_file():
-            old.unlink()
-    manifest_lines = []
-    for t in T:
-        (OUT / f"{t['task_id']}.json").write_text(
-            json.dumps(t, ensure_ascii=False, indent=2), encoding="utf-8"
-        )
-        # Public manifest omits hypothesis, frontier_failure_analysis, and physics_ref
-        pub = {
-            "task_id": t["task_id"],
-            "regime": t["regime"],
-            "subtask": t["subtask"],
-            "axes": t["axes"],
-            "title": t["title"],
-            "video": t["video"],
-            "turns": [{"turn_id": tr["turn_id"], "instruction": tr["instruction"]} for tr in t["turns"]],
-        }
-        if "asset_ids" in t:
-            pub["asset_ids"] = t["asset_ids"]
-        manifest_lines.append(json.dumps(pub, ensure_ascii=False))
-    (OUT / "manifest.jsonl").write_text("\n".join(manifest_lines) + "\n", encoding="utf-8")
-    print(f"wrote {len(T)} frontier tasks + manifest.jsonl to {OUT}")
-
-
-if __name__ == "__main__":
-    main()

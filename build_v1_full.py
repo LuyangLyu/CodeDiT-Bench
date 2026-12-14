@@ -20,16 +20,16 @@ import sys
 ROOT = pathlib.Path(__file__).parent
 sys.path.insert(0, str(ROOT / "eval"))
 
-import build_v0  # noqa: E402
+from scripts import task_seed_defs  # noqa: E402
 import build_v1  # noqa: E402
 import physics_gt as P  # noqa: E402
 
-cons = build_v0.cons
-rub = build_v0.rub
-axes = build_v0.axes
-ffa = build_v0.ffa
-task = build_v0.task
-one = build_v0.one
+cons = task_seed_defs.cons
+rub = task_seed_defs.rub
+axes = task_seed_defs.axes
+ffa = task_seed_defs.ffa
+task = task_seed_defs.task
+one = task_seed_defs.one
 
 OUT_FULL = ROOT / "tasks" / "v1_full"
 OUT_FULL.mkdir(parents=True, exist_ok=True)
@@ -1835,7 +1835,7 @@ def main() -> int:
         if old.is_file():
             old.unlink()
 
-    base_v1 = list(build_v0.T) + list(build_v1.NEW_TASKS)
+    base_v1 = list(task_seed_defs.T) + list(build_v1.NEW_TASKS)
     all_tasks = base_v1 + list(V1_EXT)
     all_pairs = list(build_v1.CONTRAST_PAIRS) + list(EXTRA_PAIRS)
 

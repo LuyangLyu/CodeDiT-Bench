@@ -1,6 +1,6 @@
-"""Generate CodeDiT-Bench v1 (60 hand-crafted frontier tasks + 8 Minimal-Contrast Capability-Flip Pairs).
+"""Generate CodeDiT-Bench v1 (60 Core hand-crafted frontier tasks + 8 Minimal-Contrast Capability-Flip Pairs).
 
-Combines all 30 validated v0 seed tasks with 30 brand-new orthogonal frontier tasks
+Combines 30 base tasks from `scripts/task_seed_defs.py` with 30 brand-new orthogonal frontier tasks
 preserving the exact 20% / 20% / 60% regime ratio across all 11 subtasks:
   - R1_pure_code : 12 tasks (R1a:3, R1b:3, R1c:3, R1d:3)
   - R2_pure_dit  : 12 tasks (R2a:4, R2b:4, R2c:4)
@@ -20,15 +20,15 @@ import sys
 ROOT = pathlib.Path(__file__).parent
 sys.path.insert(0, str(ROOT / "eval"))
 
-import build_v0  # noqa: E402
+from scripts import task_seed_defs  # noqa: E402
 import physics_gt as P  # noqa: E402
 
-cons = build_v0.cons
-rub = build_v0.rub
-axes = build_v0.axes
-ffa = build_v0.ffa
-task = build_v0.task
-one = build_v0.one
+cons = task_seed_defs.cons
+rub = task_seed_defs.rub
+axes = task_seed_defs.axes
+ffa = task_seed_defs.ffa
+task = task_seed_defs.task
+one = task_seed_defs.one
 
 OUT_V1 = ROOT / "tasks" / "v1"
 OUT_V1.mkdir(parents=True, exist_ok=True)
@@ -995,7 +995,7 @@ def main() -> int:
         if old.is_file():
             old.unlink()
 
-    all_tasks = list(build_v0.T) + list(NEW_TASKS)
+    all_tasks = list(task_seed_defs.T) + list(NEW_TASKS)
     manifest_lines = []
     for t in all_tasks:
         (OUT_V1 / f"{t['task_id']}.json").write_text(

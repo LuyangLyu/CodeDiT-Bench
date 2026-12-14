@@ -1,17 +1,17 @@
 # CodeDiT-Bench Quality Audit & Diagnostic Summary
 
-## 1. Split Summary (v0 Seed vs. v1 Core vs. v1_full)
+## 1. Split Summary (v1 Core vs. v1_full)
 
-| Metric | v0 Seed | v1 Core | v1_full |
-|---|---:|---:|---:|
-| Total Tasks | 30 | 60 | 120 |
-| Total Prompt Turns | 38 | 76 | 151 |
-| Total Atomic Rubrics | 190 | 380 | 755 |
-| Contrast Flip Pairs | — | 8 | 16 |
-| Physics Simulator GT Tasks | 4 | 8 | 14 |
-| Prompt Mean Words | 47.8 | 47.4 | 45.4 |
-| Lexical Diversity (TTR) | 0.4452 | 0.3776 | 0.3085 |
-| Max Turn-1 Jaccard | 0.2174 (R3d_01 vs R3d_02) | 0.4026 (R3d_02 vs R3d_06) | 0.4189 (R3d_02 vs R3d_11) |
+| Metric | v1 Core | v1_full |
+|---|---:|---:|
+| Total Tasks | 60 | 120 |
+| Total Prompt Turns | 76 | 151 |
+| Total Atomic Rubrics | 380 | 755 |
+| Contrast Flip Pairs | 8 | 16 |
+| Physics Simulator GT Tasks | 8 | 14 |
+| Prompt Mean Words | 47.4 | 45.4 |
+| Lexical Diversity (TTR) | 0.3776 | 0.3085 |
+| Max Turn-1 Jaccard | 0.4026 (R3d_02 vs R3d_06) | 0.4189 (R3d_02 vs R3d_11) |
 
 ## 2. Procedural Assets Integrity
 - Registered: **12** | SHA-256 verified: **12** | By type: `{'image': 4, 'mesh': 4, 'svg': 4}`
