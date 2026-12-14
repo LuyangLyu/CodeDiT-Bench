@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.DS_Store
+Thumbs.db
+runs/
+reports/
+submissions/
+audit/diag_validation/submissions/
+*.mp4
+*.avi

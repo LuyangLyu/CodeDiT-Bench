@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CodeDiT-Bench Evaluation Report Schema",
+  "type": "object",
+  "required": ["schema_version", "system_id", "tasks_dir", "submissions_dir", "n_evaluated", "regime_summary", "subtask_summary", "results"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"type": "string"},
+    "system_id": {"type": "string"},
+    "tasks_dir": {"type": "string"},
+    "submissions_dir": {"type": "string"},
+    "n_evaluated": {"type": "integer", "minimum": 0},
+    "regime_summary": {"type": "object"},
+    "subtask_summary": {"type": "object"},
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["task_id", "regime", "subtask", "workflow", "system", "turn_id", "video_meta", "compute_proxy", "signal_diagnostics", "constraints", "track1_pass_rate", "vlm_judge", "joint_pass", "contact_sheet"],
+        "additionalProperties": false,
+        "properties": {
+          "task_id": {"type": "string"},
+          "regime": {"type": "string"},
+          "subtask": {"type": "string"},
+          "workflow": {"type": "string"},
+          "system": {"type": "string"},
+          "turn_id": {"type": "integer"},
+          "video_meta": {"type": "object"},
+          "compute_proxy": {"type": "object"},
+          "signal_diagnostics": {"type": "object"},
+          "constraints": {"type": "object"},
+          "track1_pass_rate": {"type": ["number", "null"]},
+          "vlm_judge": {"type": "object"},
+          "joint_pass": {"type": ["boolean", "null"]},
+          "contact_sheet": {"type": "string"}
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CodeDiT-Bench Asset Registry Schema",
+  "type": "object",
+  "required": ["schema_version", "assets"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"type": "string"},
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["asset_id", "type", "path", "license", "description"],
+        "additionalProperties": false,
+        "properties": {
+          "asset_id": {"type": "string", "pattern": "^A_[a-z0-9_]+$"},
+          "type": {"type": "string", "enum": ["image", "video", "mesh", "svg", "font", "audio"]},
+          "path": {"type": "string"},
+          "license": {"type": "string", "enum": ["CC0", "MIT", "Apache-2.0", "procedural"]},
+          "sha256": {"type": "string"},
+          "source_url": {"type": "string"},
+          "description": {"type": "string"}
+        }
+      }
+    }
+  }
+}

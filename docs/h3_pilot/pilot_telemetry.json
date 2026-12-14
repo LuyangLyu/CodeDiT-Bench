@@ -1,0 +1,122 @@
+[
+  {
+    "task_id": "R1_01",
+    "wall_seconds": 121.47,
+    "preflight": {
+      "vram_used_mib": 11,
+      "vram_free_mib": 24243,
+      "temp_c": 24,
+      "util_pct": 0,
+      "ram_used_mb": 1763,
+      "ram_avail_mb": 62291
+    },
+    "telemetry": {
+      "samples": 60,
+      "max_vram_used_mib": 13186,
+      "min_vram_free_mib": 11067,
+      "max_temp_c": 75,
+      "max_ram_used_mb": 2934,
+      "min_ram_avail_mb": 61120
+    },
+    "video_stats": {
+      "shape": [
+        56,
+        480,
+        864,
+        3
+      ],
+      "mean": 0.1348,
+      "std": 0.1137
+    }
+  },
+  {
+    "task_id": "R2_01",
+    "wall_seconds": 120.67,
+    "preflight": {
+      "vram_used_mib": 11,
+      "vram_free_mib": 24243,
+      "temp_c": 62,
+      "util_pct": 0,
+      "ram_used_mb": 1821,
+      "ram_avail_mb": 62233
+    },
+    "telemetry": {
+      "samples": 60,
+      "max_vram_used_mib": 13186,
+      "min_vram_free_mib": 11067,
+      "max_temp_c": 76,
+      "max_ram_used_mb": 2946,
+      "min_ram_avail_mb": 61108
+    },
+    "video_stats": {
+      "shape": [
+        56,
+        480,
+        864,
+        3
+      ],
+      "mean": 0.3501,
+      "std": 0.2219
+    }
+  },
+  {
+    "task_id": "R3a_02",
+    "wall_seconds": 122.69,
+    "preflight": {
+      "vram_used_mib": 11,
+      "vram_free_mib": 24243,
+      "temp_c": 65,
+      "util_pct": 0,
+      "ram_used_mb": 1800,
+      "ram_avail_mb": 62254
+    },
+    "telemetry": {
+      "samples": 61,
+      "max_vram_used_mib": 13186,
+      "min_vram_free_mib": 11067,
+      "max_temp_c": 77,
+      "max_ram_used_mb": 2974,
+      "min_ram_avail_mb": 61080
+    },
+    "video_stats": {
+      "shape": [
+        56,
+        480,
+        864,
+        3
+      ],
+      "mean": 0.4092,
+      "std": 0.2771
+    }
+  },
+  {
+    "task_id": "R3d_02",
+    "wall_seconds": 121.99,
+    "preflight": {
+      "vram_used_mib": 11,
+      "vram_free_mib": 24243,
+      "temp_c": 64,
+      "util_pct": 0,
+      "ram_used_mb": 1850,
+      "ram_avail_mb": 62204
+    },
+    "telemetry": {
+      "samples": 61,
+      "max_vram_used_mib": 13186,
+      "min_vram_free_mib": 11067,
+      "max_temp_c": 77,
+      "max_ram_used_mb": 2956,
+      "min_ram_avail_mb": 61098
+    },
+    "video_stats": {
+      "shape": [
+        56,
+        480,
+        864,
+        3
+      ],
+      "mean": 0.3974,
+      "std": 0.2635
+    }
+  }
+]

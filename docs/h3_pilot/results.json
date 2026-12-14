@@ -1,0 +1,257 @@
+{
+  "schema_version": "1.0",
+  "system_id": "MiniMax-H3-FL2VA-Q4_K",
+  "tasks_dir": "/home/kemove/projects/CodeDiT-Bench/tasks/v1",
+  "submissions_dir": "/tmp/h3_pilot_v1/submissions",
+  "n_evaluated": 4,
+  "regime_summary": {
+    "R1_pure_code": {
+      "n_records": 1,
+      "n_track1_scored": 0,
+      "mean_track1_pass_rate": null,
+      "mean_accuracy_aware_score": null,
+      "joint_pass_rate": null
+    },
+    "R2_pure_dit": {
+      "n_records": 1,
+      "n_track1_scored": 0,
+      "mean_track1_pass_rate": null,
+      "mean_accuracy_aware_score": null,
+      "joint_pass_rate": null
+    },
+    "R3_hybrid": {
+      "n_records": 2,
+      "n_track1_scored": 1,
+      "mean_track1_pass_rate": 0.0,
+      "mean_accuracy_aware_score": null,
+      "joint_pass_rate": null
+    }
+  },
+  "subtask_summary": {
+    "R1a_stem_derivation": {
+      "n_records": 1,
+      "n_track1_scored": 0,
+      "mean_track1_pass_rate": null,
+      "mean_accuracy_aware_score": null,
+      "joint_pass_rate": null
+    },
+    "R2a_human_acting": {
+      "n_records": 1,
+      "n_track1_scored": 0,
+      "mean_track1_pass_rate": null,
+      "mean_accuracy_aware_score": null,
+      "joint_pass_rate": null
+    },
+    "R3a_weak_layer": {
+      "n_records": 1,
+      "n_track1_scored": 0,
+      "mean_track1_pass_rate": null,
+      "mean_accuracy_aware_score": null,
+      "joint_pass_rate": null
+    },
+    "R3d_global_3d_physics": {
+      "n_records": 1,
+      "n_track1_scored": 1,
+      "mean_track1_pass_rate": 0.0,
+      "mean_accuracy_aware_score": null,
+      "joint_pass_rate": null
+    }
+  },
+  "results": [
+    {
+      "task_id": "R1_01",
+      "regime": "R1_pure_code",
+      "subtask": "R1a_stem_derivation",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.00805,
+        "motion_smoothness": 0.978,
+        "dynamic_pixel_fraction": 0.0358
+      },
+      "constraints": {
+        "c1": {
+          "status": "skipped_no_ocr_backend",
+          "targets": [
+            "f(t) = 4/pi * sum sin(n*t)/n",
+            "N=1: 1.27",
+            "N=3: 0.42",
+            "N=5: 0.25"
+          ],
+          "passed": null
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        },
+        "c3": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": null,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/tmp/h3_pilot_v1/report/contacts/R1_01_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/tmp/h3_pilot_v1/report/contacts/R1_01_t1_D.png"
+    },
+    {
+      "task_id": "R2_01",
+      "regime": "R2_pure_dit",
+      "subtask": "R2a_human_acting",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.02302,
+        "motion_smoothness": 0.9149,
+        "dynamic_pixel_fraction": 0.1244
+      },
+      "constraints": {
+        "c1": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": null,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/tmp/h3_pilot_v1/report/contacts/R2_01_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/tmp/h3_pilot_v1/report/contacts/R2_01_t1_D.png"
+    },
+    {
+      "task_id": "R3a_02",
+      "regime": "R3_hybrid",
+      "subtask": "R3a_weak_layer",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.03779,
+        "motion_smoothness": 0.9304,
+        "dynamic_pixel_fraction": 0.2306
+      },
+      "constraints": {
+        "c1": {
+          "status": "skipped_no_ocr_backend",
+          "targets": [
+            "ALT 1,420 m",
+            "SPD 68 km/h",
+            "085",
+            "130"
+          ],
+          "passed": null
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": null,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/tmp/h3_pilot_v1/report/contacts/R3a_02_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/tmp/h3_pilot_v1/report/contacts/R3a_02_t1_D.png"
+    },
+    {
+      "task_id": "R3d_02",
+      "regime": "R3_hybrid",
+      "subtask": "R3d_global_3d_physics",
+      "workflow": "D",
+      "system": "MiniMax-H3-FL2VA-Q4_K",
+      "turn_id": 1,
+      "video_meta": {
+        "fps": 24.0,
+        "width": 864,
+        "height": 480,
+        "frames": 56,
+        "duration_s": 2.3333333333333335
+      },
+      "compute_proxy": {
+        "dit_calls": 1,
+        "dit_frames_generated": 56,
+        "dit_pixel_fraction": 1.0
+      },
+      "signal_diagnostics": {
+        "temporal_flicker_l1": 0.00627,
+        "motion_smoothness": 0.974,
+        "dynamic_pixel_fraction": 0.0118
+      },
+      "constraints": {
+        "c1": {
+          "status": "ok",
+          "detection_rate": 0.5,
+          "concave_down": true,
+          "parabola_fit_rmse_norm": 0.0127,
+          "gt_shape_rmse_norm": 0.129,
+          "apex_range_ratio_meas": 0.2685,
+          "apex_range_ratio_gt": 0.25,
+          "apex_range_ratio_rel_err": 0.0741,
+          "passed": false
+        },
+        "c2": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        },
+        "c3": {
+          "status": "requires_vlm_or_custom_verifier",
+          "passed": null
+        }
+      },
+      "track1_pass_rate": 0.0,
+      "vlm_judge": {
+        "status": "pending_vlm_judge",
+        "contact_sheet": "/tmp/h3_pilot_v1/report/contacts/R3d_02_t1_D.png",
+        "n_rubrics": 5
+      },
+      "joint_pass": null,
+      "contact_sheet": "/tmp/h3_pilot_v1/report/contacts/R3d_02_t1_D.png"
+    }
+  ]
+}

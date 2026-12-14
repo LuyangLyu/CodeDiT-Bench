@@ -1,0 +1,200 @@
+{
+  "schema_version": "1.0",
+  "source_split": "v1_full",
+  "total_sampled": 24,
+  "fraction_of_v1_full": 0.2,
+  "tasks": [
+    {
+      "task_id": "R1_01",
+      "regime": "R1_pure_code",
+      "subtask": "R1a_stem_derivation",
+      "title": "Fourier epicycles synthesizing a square wave with synchronized spectrum",
+      "edit_turns": 1,
+      "asset_type": "text_only"
+    },
+    {
+      "task_id": "R1_02",
+      "regime": "R1_pure_code",
+      "subtask": "R1a_stem_derivation",
+      "title": "Dijkstra shortest-path execution on a 6-node weighted directed graph",
+      "edit_turns": 1,
+      "asset_type": "text_only"
+    },
+    {
+      "task_id": "R1_03",
+      "regime": "R1_pure_code",
+      "subtask": "R1b_data_infographic",
+      "title": "Dual-panel synchronized training loss and accuracy dashboard",
+      "edit_turns": 1,
+      "asset_type": "text_only"
+    },
+    {
+      "task_id": "R1_08",
+      "regime": "R1_pure_code",
+      "subtask": "R1b_data_infographic",
+      "title": "Horizontal racing bar chart of clean-grid solar capacity across 5 regions",
+      "edit_turns": 1,
+      "asset_type": "text_only"
+    },
+    {
+      "task_id": "R1_04",
+      "regime": "R1_pure_code",
+      "subtask": "R1c_ui_motion_graphics",
+      "title": "Multi-state cloud deployment UI console workflow",
+      "edit_turns": 1,
+      "asset_type": "text_only"
+    },
+    {
+      "task_id": "R1_10",
+      "regime": "R1_pure_code",
+      "subtask": "R1c_ui_motion_graphics",
+      "title": "Interactive SQL query plan stepper across SCAN, HASH JOIN, and LIMIT stages",
+      "edit_turns": 1,
+      "asset_type": "text_only"
+    },
+    {
+      "task_id": "R1_05",
+      "regime": "R1_pure_code",
+      "subtask": "R1d_cad_kinematics",
+      "title": "Planetary gear train with exact 3:1 transmission ratio",
+      "edit_turns": 1,
+      "asset_type": "svg"
+    },
+    {
+      "task_id": "R1_06",
+      "regime": "R1_pure_code",
+      "subtask": "R1d_cad_kinematics",
+      "title": "Grashof four-bar crank-rocker linkage tracing coupler curve",
+      "edit_turns": 1,
+      "asset_type": "text_only"
+    },
+    {
+      "task_id": "R2_01",
+      "regime": "R2_pure_dit",
+      "subtask": "R2a_human_acting",
+      "title": "Chef stir-frying over open wok flames with facial concentration",
+      "edit_turns": 1,
+      "asset_type": "text_only"
+    },
+    {
+      "task_id": "R2_02",
+      "regime": "R2_pure_dit",
+      "subtask": "R2a_human_acting",
+      "title": "Violinist performing vibrato passage under warm stage spotlight",
+      "edit_turns": 1,
+      "asset_type": "text_only"
+    },
+    {
+      "task_id": "R2_03",
+      "regime": "R2_pure_dit",
+      "subtask": "R2b_organic_fluid_nature",
+      "title": "Border collie sprinting through shallow sunset surf",
+      "edit_turns": 1,
+      "asset_type": "text_only"
+    },
+    {
+      "task_id": "R2_04",
+      "regime": "R2_pure_dit",
+      "subtask": "R2b_organic_fluid_nature",
+      "title": "Gusty autumn wind over misty birch forest and mountain stream",
+      "edit_turns": 1,
+      "asset_type": "text_only"
+    },
+    {
+      "task_id": "R2_05",
+      "regime": "R2_pure_dit",
+      "subtask": "R2c_cinematic_vfx",
+      "title": "Rain-slicked Tokyo back alley at night with neon puddle ripples",
+      "edit_turns": 1,
+      "asset_type": "text_only"
+    },
+    {
+      "task_id": "R2_06",
+      "regime": "R2_pure_dit",
+      "subtask": "R2c_cinematic_vfx",
+      "title": "Macro crimson ink and gold pigment swirling inside backlit glass sphere",
+      "edit_turns": 1,
+      "asset_type": "text_only"
+    },
+    {
+      "task_id": "R3a_01",
+      "regime": "R3_hybrid",
+      "subtask": "R3a_weak_layer",
+      "title": "Photoreal espresso extraction with live synced PID telemetry HUD",
+      "edit_turns": 1,
+      "asset_type": "text_only"
+    },
+    {
+      "task_id": "R3a_02",
+      "regime": "R3_hybrid",
+      "subtask": "R3a_weak_layer",
+      "title": "Alpine FPV ridge fly-through with synchronized crisp flight HUD",
+      "edit_turns": 1,
+      "asset_type": "svg"
+    },
+    {
+      "task_id": "R3b_01",
+      "regime": "R3_hybrid",
+      "subtask": "R3b_keyframe_interp",
+      "title": "Four corner-locked seeds sprouting organically into blooming roses",
+      "edit_turns": 1,
+      "asset_type": "text_only"
+    },
+    {
+      "task_id": "R3b_02",
+      "regime": "R3_hybrid",
+      "subtask": "R3b_keyframe_interp",
+      "title": "Engraved equilateral ice prism melting into circular pool",
+      "edit_turns": 1,
+      "asset_type": "text_only"
+    },
+    {
+      "task_id": "R3c_01",
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "title": "Two-turn: change steam to cold blue mist and dial reading 9->11 bar on brass gauge",
+      "edit_turns": 2,
+      "asset_type": "ref_image"
+    },
+    {
+      "task_id": "R3c_02",
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "title": "Three-turn: aerial sunrise title edit then localized sun-flare addition",
+      "edit_turns": 3,
+      "asset_type": "text_only"
+    },
+    {
+      "task_id": "R3c_03",
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "title": "Three-turn: candle ignition next to crisp brass compass then needle rotation",
+      "edit_turns": 3,
+      "asset_type": "text_only"
+    },
+    {
+      "task_id": "R3d_01",
+      "regime": "R3_hybrid",
+      "subtask": "R3d_global_3d_physics",
+      "title": "Photoreal 30-degree steel incline acceleration with wood reflections",
+      "edit_turns": 1,
+      "asset_type": "mesh_cc0"
+    },
+    {
+      "task_id": "R3d_02",
+      "regime": "R3_hybrid",
+      "subtask": "R3d_global_3d_physics",
+      "title": "Photoreal courtyard 45-degree projectile with moving sunlight shadow",
+      "edit_turns": 1,
+      "asset_type": "ref_image"
+    },
+    {
+      "task_id": "R3d_03",
+      "regime": "R3_hybrid",
+      "subtask": "R3d_global_3d_physics",
+      "title": "Photoreal billiard table head-on equal-mass elastic collision",
+      "edit_turns": 1,
+      "asset_type": "text_only"
+    }
+  ]
+}

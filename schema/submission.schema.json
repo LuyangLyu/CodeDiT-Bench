@@ -1,0 +1,51 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CodeDiT-Bench Submission Schema",
+  "type": "object",
+  "required": ["task_id", "workflow", "system", "turn_id", "video_path", "compute_proxy"],
+  "additionalProperties": false,
+  "properties": {
+    "task_id": {"type": "string", "pattern": "^R(1|2|3[a-d])_[0-9]{2}$"},
+    "workflow": {"type": "string", "enum": ["C", "D", "H1", "H2", "H3", "H4", "H5", "H6"]},
+    "system": {"type": "string"},
+    "seed": {"type": "integer"},
+    "turn_id": {"type": "integer", "minimum": 1},
+    "video_path": {"type": "string"},
+    "source_project": {"type": "string"},
+    "video_meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "width": {"type": "integer", "minimum": 1},
+        "height": {"type": "integer", "minimum": 1},
+        "frames": {"type": "integer", "minimum": 1},
+        "fps": {"type": "number", "minimum": 1}
+      }
+    },
+    "infra_meta": {
+      "type": "object",
+      "description": "Aligned with Feishu Infra HTTP response fields (excluded from primary capability score)",
+      "additionalProperties": false,
+      "properties": {
+        "model": {"type": "string"},
+        "gpu_seconds": {"type": "number", "minimum": 0},
+        "wall_seconds": {"type": "number", "minimum": 0}
+      }
+    },
+    "compute_proxy": {
+      "type": "object",
+      "required": ["dit_calls", "dit_frames_generated", "dit_pixel_fraction"],
+      "additionalProperties": false,
+      "properties": {
+        "dit_calls": {"type": "integer", "minimum": 0},
+        "dit_frames_generated": {"type": "integer", "minimum": 0},
+        "dit_pixel_fraction": {"type": "number", "minimum": 0, "maximum": 1},
+        "code_iterations": {"type": "integer", "minimum": 0},
+        "code_lines": {"type": "integer", "minimum": 0},
+        "llm_tokens_in": {"type": "integer", "minimum": 0},
+        "llm_tokens_out": {"type": "integer", "minimum": 0},
+        "frames_reused_from_prev_turn": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    }
+  }
+}

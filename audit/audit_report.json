@@ -1,0 +1,383 @@
+{
+  "schema_version": "1.1",
+  "splits": {
+    "v0": {
+      "split": "v0",
+      "n_tasks": 30,
+      "n_turns_total": 38,
+      "n_rubrics": 190,
+      "n_physics_ref_tasks": 4,
+      "prompt_words_min": 19,
+      "prompt_words_mean": 47.8,
+      "prompt_words_max": 118,
+      "lexical_ttr": 0.4452,
+      "max_turn1_jaccard": 0.2174,
+      "max_jaccard_pair": [
+        "R3d_01",
+        "R3d_02"
+      ],
+      "regimes": {
+        "R1_pure_code": 6,
+        "R2_pure_dit": 6,
+        "R3_hybrid": 18
+      },
+      "subtasks": {
+        "R1a_stem_derivation": 2,
+        "R1b_data_infographic": 1,
+        "R1c_ui_motion_graphics": 1,
+        "R1d_cad_kinematics": 2,
+        "R2a_human_acting": 2,
+        "R2b_organic_fluid_nature": 2,
+        "R2c_cinematic_vfx": 2,
+        "R3a_weak_layer": 5,
+        "R3b_keyframe_interp": 4,
+        "R3c_local_coupled_edit": 5,
+        "R3d_global_3d_physics": 4
+      },
+      "coupling_level": {
+        "global_strong": 4,
+        "keyframe": 4,
+        "local_strong": 3,
+        "none": 12,
+        "weak": 7
+      },
+      "duration_tier": {
+        "12-15s": 3,
+        "5s": 7,
+        "8-10s": 20
+      },
+      "asset_type": {
+        "mesh_cc0": 2,
+        "ref_image": 3,
+        "svg": 2,
+        "text_only": 23
+      },
+      "edit_turns": {
+        "1": 25,
+        "2": 2,
+        "3": 3
+      },
+      "verifier_mix": {
+        "ocr": 27,
+        "program": 14,
+        "tracker": 10,
+        "vlm": 25
+      },
+      "rubric_dimensions": {
+        "controllability": 67,
+        "physics": 21,
+        "preservation": 28,
+        "realism": 59,
+        "seam": 15
+      }
+    },
+    "v1": {
+      "split": "v1",
+      "n_tasks": 60,
+      "n_turns_total": 76,
+      "n_rubrics": 380,
+      "n_physics_ref_tasks": 8,
+      "prompt_words_min": 19,
+      "prompt_words_mean": 47.4,
+      "prompt_words_max": 118,
+      "lexical_ttr": 0.3776,
+      "max_turn1_jaccard": 0.4026,
+      "max_jaccard_pair": [
+        "R3d_02",
+        "R3d_06"
+      ],
+      "regimes": {
+        "R1_pure_code": 12,
+        "R2_pure_dit": 12,
+        "R3_hybrid": 36
+      },
+      "subtasks": {
+        "R1a_stem_derivation": 3,
+        "R1b_data_infographic": 3,
+        "R1c_ui_motion_graphics": 3,
+        "R1d_cad_kinematics": 3,
+        "R2a_human_acting": 4,
+        "R2b_organic_fluid_nature": 4,
+        "R2c_cinematic_vfx": 4,
+        "R3a_weak_layer": 9,
+        "R3b_keyframe_interp": 8,
+        "R3c_local_coupled_edit": 10,
+        "R3d_global_3d_physics": 9
+      },
+      "coupling_level": {
+        "global_strong": 9,
+        "keyframe": 8,
+        "local_strong": 8,
+        "none": 24,
+        "weak": 11
+      },
+      "duration_tier": {
+        "12-15s": 6,
+        "5s": 18,
+        "8-10s": 36
+      },
+      "asset_type": {
+        "mesh_cc0": 4,
+        "ref_image": 7,
+        "svg": 5,
+        "text_only": 44
+      },
+      "edit_turns": {
+        "1": 50,
+        "2": 4,
+        "3": 6
+      },
+      "verifier_mix": {
+        "ocr": 53,
+        "program": 27,
+        "tracker": 17,
+        "vlm": 47
+      },
+      "rubric_dimensions": {
+        "controllability": 132,
+        "physics": 37,
+        "preservation": 57,
+        "realism": 119,
+        "seam": 35
+      }
+    },
+    "v1_full": {
+      "split": "v1_full",
+      "n_tasks": 120,
+      "n_turns_total": 151,
+      "n_rubrics": 755,
+      "n_physics_ref_tasks": 14,
+      "prompt_words_min": 19,
+      "prompt_words_mean": 45.4,
+      "prompt_words_max": 118,
+      "lexical_ttr": 0.3085,
+      "max_turn1_jaccard": 0.4189,
+      "max_jaccard_pair": [
+        "R3d_02",
+        "R3d_11"
+      ],
+      "regimes": {
+        "R1_pure_code": 24,
+        "R2_pure_dit": 24,
+        "R3_hybrid": 72
+      },
+      "subtasks": {
+        "R1a_stem_derivation": 6,
+        "R1b_data_infographic": 6,
+        "R1c_ui_motion_graphics": 6,
+        "R1d_cad_kinematics": 6,
+        "R2a_human_acting": 8,
+        "R2b_organic_fluid_nature": 8,
+        "R2c_cinematic_vfx": 8,
+        "R3a_weak_layer": 18,
+        "R3b_keyframe_interp": 16,
+        "R3c_local_coupled_edit": 20,
+        "R3d_global_3d_physics": 18
+      },
+      "coupling_level": {
+        "global_strong": 18,
+        "keyframe": 16,
+        "local_strong": 18,
+        "none": 48,
+        "weak": 20
+      },
+      "duration_tier": {
+        "12-15s": 10,
+        "5s": 33,
+        "8-10s": 77
+      },
+      "asset_type": {
+        "mesh_cc0": 9,
+        "ref_image": 12,
+        "svg": 8,
+        "text_only": 91
+      },
+      "edit_turns": {
+        "1": 100,
+        "2": 9,
+        "3": 11
+      },
+      "verifier_mix": {
+        "ocr": 104,
+        "program": 53,
+        "tracker": 26,
+        "vlm": 90
+      },
+      "rubric_dimensions": {
+        "controllability": 253,
+        "physics": 67,
+        "preservation": 115,
+        "realism": 245,
+        "seam": 75
+      }
+    }
+  },
+  "assets": {
+    "n_registered": 12,
+    "n_sha256_verified": 12,
+    "by_type": {
+      "image": 4,
+      "mesh": 4,
+      "svg": 4
+    }
+  },
+  "contrast_pairs": [
+    {
+      "pair_id": "CP_01",
+      "task_a": "R1_05",
+      "task_b": "R3a_09",
+      "flip_axis": "realism_axis (symbolic CAD -> espresso fluid seam)",
+      "expected_flip": "C (Pure Code) -> H1 (W3 Layered)",
+      "insight": "Adding photoreal steamed-milk fluid while retaining sharp geometric badge & numeric specs breaks Pure Code and forces layered Hybrid W3."
+    },
+    {
+      "pair_id": "CP_02",
+      "task_a": "R2_05",
+      "task_b": "R3a_08",
+      "flip_axis": "precision_axis (pure Tokyo rain scene -> + live vector bar chart)",
+      "expected_flip": "D (Pure DiT) -> H1 (W3 Layered)",
+      "insight": "Superimposing proportional numeric bars ('NORTH 142', 'EAST 98') onto an otherwise Pure-DiT rain crosswalk breaks Pure DiT OCR/proportionality."
+    },
+    {
+      "pair_id": "CP_03",
+      "task_a": "R1_09",
+      "task_b": "R3b_05",
+      "flip_axis": "realism + keyframe_lock (pure vector logo -> blueprint-to-concrete morph)",
+      "expected_flip": "C (Pure Code) -> H2/H4 (W4 Keyframe)",
+      "insight": "Replacing vector-only spline transitions with photoreal architectural materialization between identical vector endpoints flips optimal route to W4 Keyframe."
+    },
+    {
+      "pair_id": "CP_04",
+      "task_a": "R3a_01",
+      "task_b": "R3c_01",
+      "flip_axis": "coupling + edit_turns (1-turn espresso HUD -> 2-turn steam + dial edit)",
+      "expected_flip": "H1 (W3) -> H3 (W5 Local Edit)",
+      "insight": "Demonstrates intra-Hybrid specialization: W3 excels at static-HUD + live video, whereas multi-turn local fluid/dial editing without background drift requires W5."
+    },
+    {
+      "pair_id": "CP_05",
+      "task_a": "R3b_01",
+      "task_b": "R3c_09",
+      "flip_axis": "edit_locality (1-turn keyframe morph -> 2-turn mist around bonsai & LCD)",
+      "expected_flip": "H2 (W4) -> H3 (W5 Local Edit)",
+      "insight": "Moves from global keyframe interpolation (W4) to localized volumetric mist insertion preserving botanical branches and hygrometer digits (W5)."
+    },
+    {
+      "pair_id": "CP_06",
+      "task_a": "R2_04",
+      "task_b": "R3d_02",
+      "flip_axis": "numeric_physics (windy outdoor realism -> calibrated 45-deg ballistic arc)",
+      "expected_flip": "D (Pure DiT) -> H5 (W6 3D Physics)",
+      "insight": "Adding strict v0=6.0 m/s, 45-deg gravity kinematics in an outdoor courtyard flips Pure DiT failure (RigidBench r=0.89 trap) into W6 3D-guided synthesis."
+    },
+    {
+      "pair_id": "CP_07",
+      "task_a": "R3d_01",
+      "task_b": "R3d_07",
+      "flip_axis": "physics_parameter (frictionless mu=0.0 a=4.905 -> oak mu=0.15 a=3.631)",
+      "expected_flip": "Simulator Sensitivity Check (H5 param delta)",
+      "insight": "Minimal physical parameter shift under identical 30-deg incline geometry isolates whether a system solves quantitative mechanics or memorizes rough falling motion."
+    },
+    {
+      "pair_id": "CP_08",
+      "task_a": "R3c_04",
+      "task_b": "R3c_05",
+      "flip_axis": "cumulative_turn_complexity (2-turn dye swap -> 3-turn RK4 pendulum + 0-DiT edit)",
+      "expected_flip": "H3 (2-turn W5) -> H3/H5 (3-turn W5+Physics)",
+      "insight": "Tests both Turn-3 cumulative background drift (UCR Turn 1->3) and whether a Code edit on Turn 3 avoids redundant DiT pixel recomputation."
+    },
+    {
+      "pair_id": "CP_09",
+      "task_a": "R1_15",
+      "task_b": "R3d_08",
+      "flip_axis": "realism_axis (2D vector Snell diagram -> misty 3D glass prism refraction)",
+      "expected_flip": "C (Pure Code) -> H5/H3 (W6 Optics + Clean Label)",
+      "insight": "Tests identical Snell dispersion physics (n=1.52, D_min=38.9 deg) in symbolic SVG vs. volumetric foggy glass studio."
+    },
+    {
+      "pair_id": "CP_10",
+      "task_a": "R2_08",
+      "task_b": "R1_20",
+      "flip_axis": "domain_precision (live jazz club performance -> crisp dB studio DAW mixer UI)",
+      "expected_flip": "D (Pure DiT) -> C (Pure Code)",
+      "insight": "Swapping organic human performance for calibrated multi-channel faders & dB text flips advantage cleanly from D to C."
+    },
+    {
+      "pair_id": "CP_11",
+      "task_a": "R1_24",
+      "task_b": "R3c_11",
+      "flip_axis": "realism + multi_turn_fluid (orthographic 3:1 gear CAD -> greased rig + oil spray + RPM swap)",
+      "expected_flip": "C (Pure Code) -> H3/H5 (W5 Local Edit + 3:1 Kinematics)",
+      "insight": "Same A_mesh_gear_3to1 asset: pure blueprint favors Code; adding photoreal oil spray near brass nameplate + Turn-3 RPM edit breaks both C and D."
+    },
+    {
+      "pair_id": "CP_12",
+      "task_a": "R2_15",
+      "task_b": "R3a_10",
+      "flip_axis": "precision_axis (watchmaker loupe realism -> macro escapement + beat-rate HUD)",
+      "expected_flip": "D (Pure DiT) -> H1 (W3 Layered)",
+      "insight": "Both share horology workbench realism; superimposing screen-locked '28,800 VPH' callouts flips Pure DiT failure into W3."
+    },
+    {
+      "pair_id": "CP_13",
+      "task_a": "R3c_05",
+      "task_b": "R3d_12",
+      "flip_axis": "physics_parameter (L=1.00m T=2.01s -> L=0.64m T=1.61s)",
+      "expected_flip": "Pendulum Length-Period Sensitivity Check",
+      "insight": "Tests whether generators obey T = 2*pi*sqrt(L/g) scaling (2.01s vs 1.61s) instead of memorizing generic slow swinging."
+    },
+    {
+      "pair_id": "CP_14",
+      "task_a": "R3d_05",
+      "task_b": "R3d_13",
+      "flip_axis": "physics_parameter (e=0.75 ratio=0.5625 -> e=0.80 ratio=0.6400)",
+      "expected_flip": "Restitution Coefficient Sensitivity Check",
+      "insight": "Uses same courtyard scale asset to verify deterministic tracker separation of restitution decay rates."
+    },
+    {
+      "pair_id": "CP_15",
+      "task_a": "R3d_03",
+      "task_b": "R3d_14",
+      "flip_axis": "mass_ratio (1:1 stop/swap -> 1:3 light striker backward rebound)",
+      "expected_flip": "Momentum Conservation Regime Check (H5)",
+      "insight": "Equal-mass exchange vs. 1:3 rebound direction flip reveals whether DiT hallucinates identical bounce visuals regardless of mass ratio."
+    },
+    {
+      "pair_id": "CP_16",
+      "task_a": "R3b_05",
+      "task_b": "R3b_09",
+      "flip_axis": "keyframe_topology (one-way blueprint->crest -> round-trip blueprint->courtyard->wireframe)",
+      "expected_flip": "H2/H4 One-Way vs. Round-Trip Endpoint Lock",
+      "insight": "Evaluates whether keyframe interpolators preserve geometric consistency when returning to opening elevation lines."
+    }
+  ],
+  "diagnostic_validation": [
+    {
+      "system_id": "Diag_Drifted_Physics",
+      "n_records": 7,
+      "r3_hybrid_track1": 0.0,
+      "subtasks": {
+        "R3c_local_coupled_edit": 0.0,
+        "R3d_global_3d_physics": 0.0
+      }
+    },
+    {
+      "system_id": "Diag_Exact_Code",
+      "n_records": 7,
+      "r3_hybrid_track1": 0.8571,
+      "subtasks": {
+        "R3c_local_coupled_edit": 1.0,
+        "R3d_global_3d_physics": 0.75
+      }
+    },
+    {
+      "system_id": "Diag_Hybrid_Textured",
+      "n_records": 7,
+      "r3_hybrid_track1": 0.8571,
+      "subtasks": {
+        "R3c_local_coupled_edit": 1.0,
+        "R3d_global_3d_physics": 0.75
+      }
+    }
+  ]
+}

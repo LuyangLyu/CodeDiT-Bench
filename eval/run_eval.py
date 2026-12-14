@@ -1,0 +1,249 @@
+"""Unified evaluation CLI for CodeDiT-Bench (aligned with schema/eval_report.schema.json).
+
+Usage:
+  python -m eval.run_eval --tasks tasks/v0 --submissions submissions/<sys> --out reports/<sys>
+"""
+import argparse
+import json
+from pathlib import Path
+
+import jsonschema
+import numpy as np
+
+from . import ocr_eval, preservation, trackers, video_io, vlm_judge
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def _eval_constraint(task, turn, constraint, frames, meta, prev_frames, turn1_frames=None):
+    ctype = constraint["type"]
+    spec = constraint["spec"]
+    fps = meta["fps"]
+
+    # Physics tasks with analytic/RK4 ground truth
+    if "physics_ref" in task:
+        pref = task["physics_ref"]
+        model, params = pref["model"], pref["params"]
+        if model == "incline" and ctype == "physics_quantity":
+            return trackers.eval_incline(frames, params, color=spec.get("color", "red"), fps=fps)
+        if model == "projectile" and ctype == "trajectory":
+            return trackers.eval_projectile(frames, params, color=spec.get("color", "red"), fps=fps)
+        if model == "pendulum" and ctype == "physics_quantity":
+            return trackers.eval_pendulum(frames, params, color=spec.get("color", "dark_on_light"), fps=fps)
+        if model == "elastic_collision_1d" and ctype == "trajectory":
+            return trackers.eval_collision_1d(frames, params, colors=tuple(spec.get("colors", ["red", "blue"])), fps=fps)
+        if model == "bounce" and ctype == "physics_quantity" and spec.get("quantity") == "rebound_height_ratio":
+            return trackers.eval_bounce(frames, params, color=spec.get("color", "green"), fps=fps)
+
+    # Generic count/order/timing if colors & onsets_s provided
+    if ctype == "timing" and "colors" in spec and "onsets_s" in spec:
+        return trackers.eval_count_order_timing(
+            frames,
+            spec["colors"],
+            spec["onsets_s"],
+            fps=fps,
+            abs_tol_s=constraint.get("tolerance", {}).get("abs_s", 0.45),
+        )
+
+    if ctype == "trajectory" and "waypoints_px" in spec:
+        return trackers.eval_waypoint_path(
+            frames, spec, fps=fps, rmse_tol_px=constraint.get("tolerance", {}).get("rmse_px", 25.0)
+        )
+
+    if ctype == "trajectory" and "direction" in spec and "color" in spec:
+        tr = trackers.track_colors(frames, [spec["color"]])[spec["color"]]
+        valid = tr["present"]
+        if valid.sum() < 4:
+            return {"status": "no_object_detected", "detection_rate": tr["detection_rate"], "passed": False}
+        dx = float(tr["xy"][valid, 0][-1] - tr["xy"][valid, 0][0])
+        ok = (dx > 0.08) if spec["direction"] == "left_to_right" else (dx < -0.08)
+        return {"status": "ok", "dx_norm": round(dx, 4), "detection_rate": round(tr["detection_rate"], 4), "passed": ok}
+
+    # Text / OCR constraints
+    if constraint["verifier"] == "ocr" and ("strings" in spec or "lines" in spec):
+        targets = spec.get("strings") or spec.get("lines")
+        cer_max = constraint.get("tolerance", {}).get("cer_max", 0.05)
+        return ocr_eval.eval_text_targets(frames, targets, cer_max=cer_max)
+
+    # Multi-turn preservation outside edit mask
+    if ctype == "preserve_region":
+        if prev_frames is None:
+            return {"status": "missing_prev_turn_video", "passed": None}
+        if turn1_frames is not None and turn["turn_id"] >= 3:
+            return preservation.eval_cumulative_drift(
+                turn1_frames,
+                prev_frames,
+                frames,
+                psnr_min=spec.get("psnr_min", 28.0),
+                ucr_max=spec.get("ucr_max", 0.08),
+            )
+        return preservation.eval_preservation(
+            prev_frames,
+            frames,
+            psnr_min=spec.get("psnr_min", 28.0),
+            ucr_max=spec.get("ucr_max", 0.08),
+        )
+
+    return {"status": "requires_vlm_or_custom_verifier", "passed": None}
+
+
+def _aggregate(results, key):
+    grouped = {}
+    for r in results:
+        grouped.setdefault(r[key], []).append(r)
+    out = {}
+    for k, items in sorted(grouped.items()):
+        t1 = [x["track1_pass_rate"] for x in items if x["track1_pass_rate"] is not None]
+        jp = [1.0 if x["joint_pass"] else 0.0 for x in items if x["joint_pass"] is not None]
+        aa = [
+            x["vlm_judge"]["accuracy_aware_score"]
+            for x in items
+            if x["vlm_judge"].get("status") == "ok" and x["vlm_judge"].get("accuracy_aware_score") is not None
+        ]
+        out[k] = {
+            "n_records": len(items),
+            "n_track1_scored": len(t1),
+            "mean_track1_pass_rate": round(float(np.mean(t1)), 4) if t1 else None,
+            "mean_accuracy_aware_score": round(float(np.mean(aa)), 4) if aa else None,
+            "joint_pass_rate": round(float(np.mean(jp)), 4) if jp else None,
+        }
+    return out
+
+
+def evaluate_submissions(tasks_dir, submissions_dir, out_dir, vlm_backend="none", system_id=None):
+    tasks_dir, submissions_dir, out_dir = Path(tasks_dir), Path(submissions_dir), Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    contacts_dir = out_dir / "contacts"
+    contacts_dir.mkdir(exist_ok=True)
+
+    sub_schema = json.loads((ROOT / "schema" / "submission.schema.json").read_text(encoding="utf-8"))
+    rep_schema = json.loads((ROOT / "schema" / "eval_report.schema.json").read_text(encoding="utf-8"))
+    tasks = {
+        json.loads(p.read_text(encoding="utf-8"))["task_id"]: json.loads(p.read_text(encoding="utf-8"))
+        for p in sorted(tasks_dir.glob("R*.json"))
+    }
+
+    records, schema_errors = [], []
+    for sub_json in sorted(submissions_dir.glob("*.json")):
+        rec = json.loads(sub_json.read_text(encoding="utf-8"))
+        for e in jsonschema.Draft7Validator(sub_schema).iter_errors(rec):
+            schema_errors.append(f"{sub_json.name}: {'/'.join(map(str, e.absolute_path))}: {e.message}")
+        records.append(rec)
+
+    if schema_errors:
+        raise ValueError("Submission schema validation failed:\n" + "\n".join(schema_errors))
+
+    loaded_videos = {}
+    results = []
+    for rec in sorted(records, key=lambda r: (r["task_id"], r["turn_id"])):
+        tid, turn_id = rec["task_id"], rec["turn_id"]
+        if tid not in tasks:
+            raise KeyError(f"Unknown task_id '{tid}' in {submissions_dir}")
+        task = tasks[tid]
+        turn = next(tr for tr in task["turns"] if tr["turn_id"] == turn_id)
+        vpath = Path(rec["video_path"])
+        if not vpath.is_absolute():
+            vpath = submissions_dir / vpath
+        frames, meta = video_io.load_video(vpath)
+        loaded_videos[(tid, turn_id)] = frames
+        prev_frames = loaded_videos.get((tid, turn_id - 1)) if turn_id > 1 else None
+        turn1_frames = loaded_videos.get((tid, 1)) if turn_id > 2 else None
+
+        cs_path = contacts_dir / f"{tid}_t{turn_id}_{rec['workflow']}.png"
+        video_io.save_contact_sheet(
+            frames, cs_path, title=f"{tid} t{turn_id} | {rec['workflow']} ({rec['system']})"
+        )
+
+        constraint_evals = {
+            c["id"]: _eval_constraint(task, turn, c, frames, meta, prev_frames, turn1_frames=turn1_frames)
+            for c in turn["constraints"]
+        }
+        t1_bools = [v["passed"] for v in constraint_evals.values() if isinstance(v.get("passed"), bool)]
+        track1_pass_rate = round(sum(t1_bools) / len(t1_bools), 4) if t1_bools else None
+
+        vlm_res = vlm_judge.score_with_vlm(task, turn, cs_path, backend=vlm_backend)
+        vlm_clean = {k: v for k, v in vlm_res.items() if k != "prompt"}
+
+        joint_pass = None
+        if vlm_clean.get("status") == "ok":
+            t1_ok = True if track1_pass_rate is None else (track1_pass_rate >= 0.75)
+            vlm_ok = (vlm_clean.get("completion_rate", 0.0) >= 0.75) and (
+                vlm_clean.get("accuracy_aware_score", 0.0) >= 0.65
+            )
+            joint_pass = bool(t1_ok and vlm_ok)
+
+        results.append({
+            "task_id": tid,
+            "regime": task["regime"],
+            "subtask": task["subtask"],
+            "workflow": rec["workflow"],
+            "system": rec["system"],
+            "turn_id": turn_id,
+            "video_meta": meta,
+            "compute_proxy": rec["compute_proxy"],
+            "signal_diagnostics": trackers.eval_video_basic(frames),
+            "constraints": constraint_evals,
+            "track1_pass_rate": track1_pass_rate,
+            "vlm_judge": vlm_clean,
+            "joint_pass": joint_pass,
+            "contact_sheet": str(cs_path),
+        })
+
+    report = {
+        "schema_version": "1.0",
+        "system_id": system_id or submissions_dir.name,
+        "tasks_dir": str(tasks_dir),
+        "submissions_dir": str(submissions_dir),
+        "n_evaluated": len(results),
+        "regime_summary": _aggregate(results, "regime"),
+        "subtask_summary": _aggregate(results, "subtask"),
+        "results": results,
+    }
+    jsonschema.validate(instance=report, schema=rep_schema)
+    (out_dir / "results.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    lines = [
+        f"# Evaluation Report: {report['system_id']}",
+        "",
+        f"Evaluated records: **{len(results)}**",
+        "",
+        "## Regime Summary",
+        "",
+        "| Regime | Records | Track-1 Scored | Mean Track-1 Pass | Joint Pass Rate |",
+        "|---|---:|---:|---:|---:|",
+    ]
+    for reg, s in report["regime_summary"].items():
+        mr = f"{s['mean_track1_pass_rate']:.2%}" if s["mean_track1_pass_rate"] is not None else "N/A"
+        jp = f"{s['joint_pass_rate']:.2%}" if s["joint_pass_rate"] is not None else "pending VLM"
+        lines.append(f"| {reg} | {s['n_records']} | {s['n_track1_scored']} | {mr} | {jp} |")
+
+    lines.extend(["", "## Per-Record Details", "", "| Task | Turn | Subtask | Workflow | Track-1 Pass | Details |", "|---|---:|---|---|---:|---|"])
+    for r in results:
+        pr = f"{r['track1_pass_rate']:.2%}" if r["track1_pass_rate"] is not None else "—"
+        bits = [
+            f"{cid}:{'pass=' + str(cv.get('passed')) if cv.get('status') == 'ok' else cv.get('status')}"
+            for cid, cv in r["constraints"].items()
+            if cv.get("status") != "requires_vlm_or_custom_verifier"
+        ]
+        lines.append(f"| {r['task_id']} | {r['turn_id']} | {r['subtask']} | {r['workflow']} | {pr} | {'; '.join(bits) or 'VLM rubric ready'} |")
+
+    (out_dir / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return report
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tasks", default="tasks/v0")
+    ap.add_argument("--submissions", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--system-id", default=None)
+    ap.add_argument("--vlm-backend", default="none", choices=["none", "openai_compat"])
+    args = ap.parse_args()
+    rep = evaluate_submissions(
+        args.tasks, args.submissions, args.out, vlm_backend=args.vlm_backend, system_id=args.system_id
+    )
+    print(f"Evaluated {rep['n_evaluated']} records -> {args.out}")
+
+
+if __name__ == "__main__":
+    main()

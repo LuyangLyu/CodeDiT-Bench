@@ -1,0 +1,96 @@
+﻿name,year,venue,link,track,task_types,size,input,metrics,eval_method,multi_turn_edit,cost_measured,limitation_vs_our_goal
+VBench,2023-24,CVPR 2024,https://arxiv.org/abs/2311.17982,A,开放域T2V,16维度/约946-1746 prompts,Text,画质+条件一致性16维,auto expert models,N,N,单轮T2V;无代码/多轮/成本
+VBench++,2024,arXiv,https://arxiv.org/abs/2411.13503,A,T2V+I2V+可信度,I2V子集1118 prompts,Text+Image,16维+可信度,auto,N,N,同VBench
+VBench-2.0,2025,arXiv,https://arxiv.org/abs/2503.21755,A,内在忠实度(物理/常识/可控),1330 prompts/18维,Text,5类18项,auto VLM+LLM+专家模型,N,N,单轮文本;无程序化约束
+EvalCrafter,2023-24,CVPR 2024,https://arxiv.org/abs/2310.11440,A,T2V综合评测,700 prompts,Text,17客观指标,auto+human回归,N,N,无细粒度控制/多轮/成本
+FETV,2023,NeurIPS 2023 D&B,https://arxiv.org/abs/2311.01813,A,细粒度分类T2V,619 prompts,Text,正交属性分类+指标诊断,human+auto,N,N,早期单轮
+T2V-CompBench,2024-25,CVPR 2025,https://arxiv.org/abs/2407.14505,A,组合式T2V,1400 prompts/7类,Text,属性绑定/空间/数量/运动绑定,auto MLLM+detector+tracker,N,N,暴露纯DiT组合短板;无混合管线
+DEVIL,2024,NeurIPS 2024,https://arxiv.org/abs/2407.01094,A,视频动态性,600 prompts,Text,动态范围/可控/质量/自然度,auto+MLLM,N,N,仅运动幅度
+ChronoMagic-Bench,2024,NeurIPS 2024 D&B,https://arxiv.org/abs/2406.18522,A,延时摄影/状态演化,1649 prompts,Text,MTScore/CHScore/GPT4o-MTScore,auto+VLM,N,N,无代码时间轴
+PhyGenBench,2024,ICML,https://arxiv.org/abs/2410.05363,A,物理常识T2V,160 prompts/27定律,Text,PhyGenEval分层,auto VLM,N,N,只测纯DiT隐式物理
+VideoPhy,2024,arXiv/会议未确认,https://arxiv.org/abs/2406.03520,A,物理常识,688 prompts,Text,语义遵从+物理常识,human+auto judge,N,N,单轮
+VideoPhy-2,2025,ICLR(届次未确认),https://arxiv.org/abs/2503.06800,A,动作中心物理,约4000 prompts/200动作,Text,SA/PC/规则+联合通过率,human+auto judge,N,N,单轮;联合通过率低
+Physics-IQ,2025,WACV,https://arxiv.org/abs/2501.09038,A,真实物理实验续写,396视频(66场景x3视角),Image/Video+Text,Spatial IoU/MSE,auto reference,N,N,固定机位单次预测
+WorldScore,2025,ICCV 2025,https://arxiv.org/abs/2504.00983,A,相机轨迹式世界生成,3000样本,Text/Image+相机轨迹,可控/质量/动态,auto geometry pipeline,N(next-scene非编辑),N,无代码语义控制
+WorldModelBench,2025,CVPR Workshops,https://arxiv.org/abs/2502.20694,A,领域世界模型,350 prompts+67K人类标签,Text+首帧,指令遵从+物理,human+VLM judge,N,N,单步预测
+T2VSafetyBench,2024,NeurIPS(届次未确认),https://arxiv.org/abs/2407.05965,A,T2V安全,4400+ prompts,Text,违规率,VLM+human,N,N,与可控性无关
+VideoScore,2024,EMNLP 2024,https://arxiv.org/abs/2406.15252,A,视频评估器,VideoFeedback 37.6K,Text+Video,与人类相关性,learned judge,N,N,评估器非benchmark
+VideoScore2,2025,arXiv,https://arxiv.org/abs/2509.22799,A,CoT视频评估器,27168标注+500 bench,Text+Video,视觉/对齐/物理常识,VLM judge,N,N,评估器可复用
+Video-Bench,2025,CVPR 2025,https://arxiv.org/abs/2504.04907,A,MLLM-judge T2V,419 prompts,Text,对齐+质量,MLLM-as-judge,N,N,纯文本单轮
+Movie Gen Bench,2024,arXiv,https://arxiv.org/abs/2410.13720,A,T2V人类A/B,1003 prompts,Text,A/B净胜率,human,N,N,不可自动化
+AIGVE-Bench,2025,VISAPP 2026,https://arxiv.org/abs/2503.14064,A,AIGC视频评估,500 prompts/2430视频,Text,9维打分,human+auto,N,N,单轮
+LOVE/AIGVE-60K,2025,arXiv,https://arxiv.org/abs/2505.12098,A,T2V评测+视频转文本,未确认,Text+Video,感知/对齐,human+model,N,N,单轮
+FilmBench,2026,arXiv,https://arxiv.org/abs/2607.24241,A,电影级多镜头,1169 prompts/20类型,Text/Ref,3级分类法30+子指标,auto FilmOps+human,N,N,无代码/成本
+CameraBench,2025,arXiv,https://arxiv.org/abs/2504.15376,B,相机运动理解,约3000视频,Video+Text,F1/mAP,expert labels,N,N,理解而非生成
+CameraCtrl,2024,arXiv,https://arxiv.org/abs/2404.02101,B,相机位姿控制(方法+评测协议),RealEstate10K,Text+Camera pose,RotErr/TransErr/FVD,auto COLMAP,N,N,仅相机
+MotionCtrl,2023,SIGGRAPH 2024,https://arxiv.org/abs/2312.03641,B,相机+物体运动控制,自建,Text+traj/pose,FID/FVD/位姿误差,auto,N,N,方法论文
+Tora,2024,arXiv,https://arxiv.org/abs/2407.21705,B,轨迹控制DiT,185测试视频,Text+trajectory,TrajError/FVD/CLIPSIM,auto+human,N,N,仅轨迹
+Boximator,2024,arXiv,https://arxiv.org/abs/2402.01566,B,框控运动,UCF-101等,Text+boxes,FVD+框对齐,auto+human,N,N,仅框控
+TrackGo,2024,arXiv,https://arxiv.org/abs/2408.11475,B,掩码+箭头运动,未确认,Image+mask+arrow,FVD/FID/ObjMC,auto,N,N,仅运动
+Ctrl-V,2024,arXiv,https://arxiv.org/abs/2406.05630,B,bbox控制驾驶视频,BDD100K/KITTI等,bbox轨迹,FVD/AP,auto,N,N,驾驶域
+MoveBench(Wan-Move),2025,arXiv,https://arxiv.org/abs/2512.08765,B,点轨迹运动控制,1000+视频/54类,Image+traj,FID/FVD/EPE,auto,N,N,仅运动
+VTR-Bench,2026,arXiv,https://arxiv.org/abs/2610.01499,B,视频文字渲染,300 prompts/5场景,Text,WER+运动query链,auto+human对齐,N,N,仅文字;可借鉴OCR评测
+TextVBench,2026,arXiv,https://arxiv.org/abs/2610.13412,B,视频文字渲染与保持,300 T2V+200 Ref2V,Text/Image,TextVScore,auto OCR对应,N,N,仅文字
+T2VTextBench,2025,arXiv,https://arxiv.org/abs/2505.04946,B,屏幕文字可控,未确认,Text,人评,human,N,N,不可自动化
+KeyFrame-Compass,2026,arXiv,https://arxiv.org/abs/2607.14202,B,关键帧条件生成,386样本,多关键帧+Text,presence/fidelity/order/loc/persist/unique,auto+MLLM,N,N,对应W4可借鉴
+UI2V-Bench,2025,arXiv,https://arxiv.org/abs/2509.24427,B,I2V理解,未确认,Image+Text,MLLM instance/feedback pipeline,MLLM,N,N,I2V语义
+I2V-Bench(ConsistI2V),2024,arXiv,https://arxiv.org/abs/2402.04324,B,I2V一致性,2951 YouTube视频/16类,Image+Text,一致性类指标,auto,N,N,单轮
+TGVE(LOVEU),2023,CVPR 2023 Competition,https://arxiv.org/abs/2310.16003,C,文本引导视频编辑,76视频,Video+Text,CLIP/PickScore+human,auto+human,N,N,早期;无局部锁定指标
+EditBoard,2024,arXiv,https://arxiv.org/abs/2409.09668,C,文本视频编辑,4任务类/9指标,Video+Text,4维9自动指标,auto,N,N,单轮
+FiVE,2025,ICCV 2025,https://arxiv.org/abs/2503.13684,C,细粒度对象编辑,100视频/420 prompt对+mask,Video+Text+mask,mask外PSNR/LPIPS/SSIM+FiVE-Acc+Runtime,auto+VLM,N,Y(Runtime效率),最接近"框外锁死"评测;单轮
+V2V-Bench,2026,arXiv,https://arxiv.org/abs/2606.05665,C,视频到视频,11维5类,Video+Text,时序对齐/结构保真/变换质量,auto,N,N,规模未确认
+IVEBench,2025,arXiv,https://arxiv.org/abs/2510.11647,C,指令式视频编辑,600源视频/8类35子类,Video+Instruction,质量/指令遵从/保真,auto+MLLM,N,N,单轮
+VEditBench,未确认,ICLR(OpenReview),https://openreview.net/forum?id=6325Jzc9eR,C,文本视频编辑,420视频/6任务,Video+Text,9维,auto+human,N,N,无独立arXiv
+EditVerseBench,2025,arXiv,https://arxiv.org/abs/2509.20360,C,指令式编辑,100视频/20类,Video+Instruction,VLM+用户研究,VLM+human,N,N,单轮
+OmniEdit-Bench,2026,arXiv,https://arxiv.org/abs/2608.05049,C,空间/时间/音频/参考/推理编辑,规模未确认,Video+Instruction,准确/保持/真实/一致+准确惩罚,human+VLM,N,N,accuracy-aware penalty可借鉴
+VPBench(VideoPainter),2025,arXiv,https://arxiv.org/abs/2503.05639,C,视频修复/编辑,VPData 390K clips,Video+mask+Text,PSNR/SSIM/LPIPS/CLIP/FVID,auto,N,N,修复评测协议(W5)
+BeyondMasks,2026,ECCV 2026,https://arxiv.org/abs/2608.20107,C,物体移除因果一致,paired bench,Video+mask,CORE VLM协议,VLM,N,N,物理后效评测
+VOID,2026,arXiv,https://arxiv.org/abs/2604.02296,C,物理合理视频删除,Kubric/HUMOTO合成,Video+quadmask,VLM引导,auto,N,N,方法为主
+ChatVE-Bench (VideoBanana),2026,arXiv,https://arxiv.org/abs/2611.35928,C,多轮对话视频编辑,144会话x5-8轮,Video+多轮指令,逐轮检查清单/保持度/漂移,auto checklist,Y,N,唯一多轮视频编辑bench;无Code+DiT/成本
+Sora100K,2026,arXiv,https://arxiv.org/abs/2610.11770,C,创作轨迹数据集,100K级,Video+多轮编辑记录,未确认,dataset,Y,N,数据集非评测
+Memory-V2V,2026,ECCV 2026,https://arxiv.org/abs/2601.16296,C,多轮一致编辑方法,未确认,Video,跨轮一致性,auto,Y,N,方法论文
+CutCraft,2026,arXiv,https://arxiv.org/abs/2609.08275,C,多镜头剪辑技法,未确认,Text,分层混合评测,auto+MLLM,N,N,剪辑语法
+MagicBrush,2023,NeurIPS 2023,https://arxiv.org/abs/2306.10012,C,多轮图像编辑(类比),未确认,Image+Text,CLIP/SSIM/PSNR,auto,Y,N,图像域
+ImgEdit-Bench,2025,arXiv,https://arxiv.org/abs/2505.20275,C,图像编辑含多轮suite,未确认,Image+Text,指令遵从/质量/细节保持,VLM,Y,N,图像域;三维度可借鉴
+GEdit-Bench,2025,arXiv,https://arxiv.org/abs/2504.17761,C,通用图像编辑,11类,Image+Text,SQ/PQ/O VLM,VLM,N,N,图像域
+GEditBench v2,2026,arXiv,https://arxiv.org/abs/2603.28547,C,通用图像编辑,23任务,Image+Text,PVC-Judge,VLM,N,N,图像域
+MSE-Bench (VINCIE),2025,arXiv,https://arxiv.org/abs/2506.10941,C,多轮会话图像编辑,5轮,Image,未确认,VLM,Y,N,图像域
+MTEdit-Bench,2026,arXiv,https://arxiv.org/abs/2610.23751,C,多轮图像编辑漂移,最多8轮,Image,漂移,auto,Y,N,图像域
+TheoremExplainBench,2025,ACL 2025,https://arxiv.org/abs/2502.19400,D,Manim定理讲解视频,240 theorems,Text,5指标,auto+VLM+human,Y(自动修复循环),Y(约1500美元总API),仅Manim STEM
+Code2Video (MMMC),2025-26,ICML 2026,https://arxiv.org/abs/2510.01174,D,Manim教学视频,117主题/456片段,Text,TeachQuiz/执行成功/布局,VLM+auto,Y,未确认,教学域
+ManimCode,2026,arXiv,https://arxiv.org/abs/2611.08294,D,Manim自我修正,24034轨迹,Text,渲染成功率/VLM,auto+VLM,Y,未确认,专用小模型
+FrontierVideo,2026,arXiv,https://arxiv.org/abs/2611.39988,D,编码agent做专业视频,100任务/5类,Text+素材,object-grounded contract+VLM,auto+VLM,Y(agent循环),N(时间预算),需交付可编辑工程;高延迟
+Code2Video-Compass,2026,arXiv,https://arxiv.org/abs/2610.28416,D,通用代码视频T2V/I2V/V2V,2104任务/10类24子类,Text/Image/Video,12客观(含token)+5主观,auto+MLLM,N,Y(token与API成本),单轮;纯代码无DiT
+CodingVBench,2026,arXiv,https://arxiv.org/abs/2611.36927,D,代码渲染vs像素视频评估,360配对+60对照,Text+Video,任务完成一致性/偏好胜率,VLM+human,N,N,评估评估器
+MotionGraphicsBench,2026,arXiv,https://arxiv.org/abs/2611.10592,D,SVG动效编辑,100实例,SVG+Prompt,Pass@k确定性验证,auto programmatic,N,N,2D;确定性验证器范式可借鉴
+CodeV (CodeVid-Bench),2026,arXiv,https://arxiv.org/abs/2612.07890,D/E,agentic coding代理+扩散渲染,60请求(5-18s),Text+1-9参考图,动作/相机/场景状态10项,auto+MLLM,Y(自适应精修),Y(约4.5美元29.3分钟/视频),方法论文;仅60题;≈W6;无用户多轮局部改稿
+Video-Coder,2026,arXiv,https://arxiv.org/abs/2611.09894,D/E,Blender代码草稿视频+下游DiT,训练集6k-10k,Text,PhyGenBench/VBench-2.0,auto+VLM,Y(agent harness),未确认,依赖下游DiT;已用MiniMax-H3
+ChartMimic,2024-25,ICLR 2025,https://arxiv.org/abs/2406.09961,D,图表转代码,4800三元组,Image+Text,执行率/文本相似/布局/颜色/GPT-4o,auto+VLM,N,N,静态
+Plot2Code,2024,NAACL 2025 Findings,https://arxiv.org/abs/2405.07990,D,绘图转代码,368图,Image+Text,pass率/text-match/GPT-4V,auto+VLM,N,N,静态
+SVGenius,2025,ACM MM 2025,https://arxiv.org/abs/2506.03139,D,SVG理解/编辑/生成,2377查询,Text/Image/SVG,18指标含token开销,auto,N,Y(代码token),静态
+Vector-Bench,2026,arXiv,https://arxiv.org/abs/2607.19056,D,SVG精确修复+保持,40任务,SVG+指令,Specification Pass/UCR,auto deterministic,N,N,UCR(非预期改动率)可借鉴
+BlenderGym,2025,CVPR 2025,https://arxiv.org/abs/2504.01786,D,Blender图形编辑,245场景对,Code+目标图,PL/N-CLIP/VLM胜率,auto+VLM,Y(迭代循环),Y(约0.45美元/100查询),静态3D
+BlenderAlchemy,2024,ECCV 2024,https://arxiv.org/abs/2404.17672,D,Blender VLM编辑,案例,Text/Image,定性,VLM loop,Y,未确认,非benchmark
+SceneCraft,2024,ICML 2024,https://arxiv.org/abs/2403.01248,D,LLM→Blender场景,40查询,Text,约束/CLIP/成功率,auto+VLM,Y,未确认,静态场景
+BlenderWorld,2026,arXiv,https://arxiv.org/abs/2610.23986,D,Blender 3D创作agent,223任务/9类,Text/Image/Video,2651条二值rubric,rubric VLM,N,未确认,静态3D;rubric范式可借鉴
+BlenderFORGE,2026,arXiv,https://arxiv.org/abs/2611.10768,D,Blender状态可验证编辑,9000训练+800测试,Text,状态可验证,auto,Y,未确认,4类编辑
+MeshCoder,2025,NeurIPS 2025,https://arxiv.org/abs/2508.14879,D,点云转Blender代码,1M对,Point cloud,Chamfer,auto,N,N,单物体
+3DCodeBench,2026,arXiv,https://arxiv.org/abs/2606.01057,D,Infinigen程序化3D代码,未确认,Text/Image,未确认,auto,Y(agentic),未确认,静态3D
+PhySimCode,2026,arXiv,https://arxiv.org/abs/2610.15722,D,物理视频转代码,2430视频评测子集,Video,物理定律/仿真等价/参数恢复,auto,N,N,反向任务
+Animation2Code,2026,arXiv,https://arxiv.org/abs/2606.28593,D,动画视频转网页代码,未确认,Video,appearance/temporal similarity,auto,N,N,反向任务;时序相似度可借鉴
+FilmAgent,2025,arXiv,https://arxiv.org/abs/2501.12909,D,3D虚拟空间多agent影片,15个想法,Text,人评+agent,human,Y,未确认,非benchmark
+MovieAgent,2025,arXiv,https://arxiv.org/abs/2503.07314,D,多agent CoT电影生成,未确认,Text,未确认,auto,N,未确认,pipeline
+AniMaker,2025,SIGGRAPH Asia 2025,https://arxiv.org/abs/2506.10540,D,MCTS动画叙事,未确认,Text,AniEval,auto,N,未确认,pipeline
+CoDeR,2026,arXiv,https://arxiv.org/abs/2609.26458,E,代码规划+扩散渲染世界模型,未确认,Text,WorldScore等,auto+user study,Y(持久状态修改),未确认,开放世界交互;非题库
+VidRouteBench,2026,arXiv,https://arxiv.org/abs/2611.28099,E,预算式T2V路由,1625 prompts/27110 clips/16 arms,Text,9质量维度+成本(0.0025-0.298美元/clip),auto+人偏好校准,N,Y,仅T2V模型路由;无代码/编辑
+RouterBench,2024,arXiv,https://arxiv.org/abs/2403.12031,E,多LLM路由,405k推理结果,Text,成本-性能,auto,N,Y,文本LLM
+VL-RouterBench,2025,arXiv,https://arxiv.org/abs/2512.23562,E,VLM路由,17模型x14数据集,Image+Text,性能-成本,auto,N,Y,VLM
+Lights Camera Carbon,2026,arXiv,https://arxiv.org/abs/2607.04553,E,视频生成能耗模型,8.3B-27B模型,—,kWh/MAPE<3%,analytic,N,Y,成本建模可借鉴
+Diffusion as Shader,2025,SIGGRAPH,https://arxiv.org/abs/2501.03847,E,3D tracking控制视频,MiraData+Mixamo,3D track,FID/FVD/CLIP/动作准确率,auto,N,N,方法
+GEN3C,2025,CVPR,https://arxiv.org/abs/2503.03751,E,3D cache相机控制,RE10K/DL3DV等,Image+camera,PSNR/SSIM/LPIPS,auto,N,N,方法
+PhysGen,2024,ECCV 2024,https://arxiv.org/abs/2409.18964,E,刚体物理仿真+扩散I2V,未确认,Image+force,FID/Motion-FID/人评,auto+human,N,N,混合先例(W4/W5类)
+VideoFrom3D,2025,SIGGRAPH Asia,https://arxiv.org/abs/2509.17985,E,粗3D几何→场景视频,16场景,3D+camera,PSNR-D/CLIP-A/MUSIQ/SC/BC,auto,N,N,方法
+3DProxyImg,2025,arXiv,https://arxiv.org/abs/2512.15126,E,2D-3D代理动画,未确认,Image,几何/保真/时序,auto,N,N,方法
+SpatialCrafter,2026,arXiv,https://arxiv.org/abs/2608.27073,E,生成式3D代理世界建模,81帧,Image,FVD/PSNR/LPIPS/RPE,auto,N,N,方法
+ProgGen,2025,arXiv,https://arxiv.org/abs/2505.14948,E,程序化视频预测,PhyWorld/CartPole,Video,未确认,auto,N,N,神经符号先例
+VideoCoCo,2026,GitHub/项目发布,https://github.com/micky-li-hd/VideoCoCo,D/E,代码作为物理CoT(Blender灰模代理→OmniWeaving重绘),8 toy cases(浮力/应力/熔化/表面张力/升华/弹性/沸腾),Text+Blender proxy,VLM/定性+代理校验,auto+VLM,N,N,物理混合基线(≈W6);8个公开toy case可直接复用对比

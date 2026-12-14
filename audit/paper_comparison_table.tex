@@ -1,0 +1,26 @@
+\begin{table*}[t]
+  \centering
+  \caption{Positioning of CodeDiT-Bench against 12 representative video generation, editing, and code-video benchmarks.}
+  \label{tab:literature_comparison}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{llcccccc}
+    \toprule
+    Benchmark & Venue/Year & Pure Code & Pure DiT & Hybrid (W3--W6) & Analytic Physics GT & Multi-Turn UCR & Re-Compute Proxy \\
+    \midrule
+    VBench-2.0 & arXiv 2025 & $\times$ & \checkmark & $\times$ & Partial & $\times$ & $\times$ \\
+    T2V-CompBench & CVPR 2025 & $\times$ & \checkmark & $\times$ & $\times$ & $\times$ & $\times$ \\
+    PhyGenBench & ICML 2024 & $\times$ & \checkmark & $\times$ & VLM-only & $\times$ & $\times$ \\
+    VideoPhy-2 & ICLR 2025 & $\times$ & \checkmark & $\times$ & Rule+Human & $\times$ & $\times$ \\
+    RigidBench & arXiv 2026 & $\times$ & \checkmark & $\times$ & 3D Track & $\times$ & $\times$ \\
+    VTR-Bench & arXiv 2026 & $\times$ & \checkmark & $\times$ & OCR-only & $\times$ & $\times$ \\
+    FiVE & ICCV 2025 & $\times$ & $\times$ & V2V & $\times$ & 1-turn & Runtime \\
+    ChatVE-Bench & arXiv 2026 & $\times$ & $\times$ & Pixel-edit & $\times$ & \checkmark & $\times$ \\
+    Code2Video-Compass & arXiv 2026 & \checkmark & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ \\
+    FrontierVideo & arXiv 2026 & \checkmark & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ \\
+    CodeVid-Bench (CodeV) & arXiv 2026 & Ref & Ref & W6-only & $\times$ & $\times$ & $\times$ \\
+    CodingVBench & arXiv 2026 & Judge & Judge & $\times$ & $\times$ & $\times$ & $\times$ \\
+    \midrule
+    \textbf{CodeDiT-Bench (Ours, v1\_full)} & \textbf{2026} & \textbf{\checkmark} & \textbf{\checkmark} & \textbf{\checkmark\ (W3--W6 + 16 Flip Pairs)} & \textbf{\checkmark\ (<1\% GT)} & \textbf{\checkmark\ (Turn 1$\to$3)} & \textbf{\checkmark\ (Net-Free)} \\
+    \bottomrule
+  \end{tabular}}
+\end{table*}
