@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -76,7 +77,12 @@ def _load_tasks(tasks_dir: Path) -> dict[str, dict[str, Any]]:
     return tasks
 
 
-def _to_file_uri(p: Path) -> str:
+def _link_target(p: Path, out_path: Path, relative: bool = True) -> str:
+    if relative:
+        try:
+            return os.path.relpath(p.resolve(), out_path.resolve().parent).replace("\\", "/")
+        except ValueError:
+            pass
     return "file:///" + str(p.resolve()).replace("\\", "/")
 
 
@@ -102,6 +108,8 @@ def _constraint_summary_line(val: dict[str, Any]) -> str:
         "rel_err",
         "outside_mask_psnr",
         "outside_mask_ucr",
+        "cumulative_psnr",
+        "cumulative_ucr",
         "cum_outside_psnr",
         "cum_outside_ucr",
     ):
@@ -166,7 +174,7 @@ def generate_report(
         f"| **实际完成覆盖** | **{len(unique_tasks)} / {total_split_tasks} 题**（共 **{n_records}** 条视频记录） |",
         f"| **视频规格（实测）** | 分辨率 `{' / '.join(resolutions) or 'N/A'}` · 帧数 `{frame_counts}` · 帧率 `{fps_vals}` |",
         f"| **Track-2 VLM 状态** | 已评分 `{vlm_ok}` 条 · Pending `{vlm_pending}` 条 |",
-        f"| **结果源文件** | [{results_path.name}]({_to_file_uri(results_path)}) |",
+        f"| **结果源文件** | [{results_path.name}]({_link_target(results_path, out_path)}) |",
         "",
     ]
 
@@ -253,14 +261,16 @@ def generate_report(
                     f"| `{tid}` (t{turn_id}) | `{cid}` | `{st}` | {_fmt(cval.get('mean_cer'), 4)} | "
                     f"{_fmt(cval.get('target_hit_rate'), 2, pct=True)} | {_fmt(passed)} |"
                 )
-            elif "outside_mask_psnr" in cval or "cum_outside_psnr" in cval:
+            elif "outside_mask_psnr" in cval or "cumulative_psnr" in cval or "cum_outside_psnr" in cval:
                 passed = cval.get("passed")
                 if isinstance(passed, bool):
                     pres_passes.append(passed)
+                cum_p = cval.get("cumulative_psnr") if cval.get("cumulative_psnr") is not None else cval.get("cum_outside_psnr")
+                cum_u = cval.get("cumulative_ucr") if cval.get("cumulative_ucr") is not None else cval.get("cum_outside_ucr")
                 pres_rows.append(
                     f"| `{tid}` (t{turn_id}) | `{cid}` | {_fmt(cval.get('outside_mask_psnr'), 2)} dB | "
-                    f"{_fmt(cval.get('outside_mask_ucr'), 4)} | {_fmt(cval.get('cum_outside_psnr'), 2)} dB | "
-                    f"{_fmt(cval.get('cum_outside_ucr'), 4)} | {_fmt(passed)} |"
+                    f"{_fmt(cval.get('outside_mask_ucr'), 4)} | {_fmt(cum_p, 2)} dB | "
+                    f"{_fmt(cum_u, 4)} | {_fmt(passed)} |"
                 )
             elif has_phys and cid == "c1":
                 passed = cval.get("passed")
@@ -360,7 +370,7 @@ def generate_report(
             t1_str = _fmt_rate(r.get("track1_pass_rate"))
             lines.extend([
                 f"### `{tid}` (Turn {turn_id}, `{r['subtask']}`, Track-1: `{t1_str}`)",
-                f"![{tid} 接触表]({_to_file_uri(sheet)})",
+                f"![{tid} 接触表]({_link_target(sheet, out_path)})",
                 "",
             ])
 

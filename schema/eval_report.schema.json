@@ -12,6 +12,7 @@
     "n_evaluated": {"type": "integer", "minimum": 0},
     "regime_summary": {"type": "object"},
     "subtask_summary": {"type": "object"},
+    "video_metrics_summary": {"type": "object"},
     "results": {
       "type": "array",
       "items": {
@@ -28,9 +29,13 @@
           "video_meta": {"type": "object"},
           "compute_proxy": {"type": "object"},
           "signal_diagnostics": {"type": "object"},
+          "video_metrics": {"type": "object"},
           "constraints": {"type": "object"},
           "track1_pass_rate": {"type": ["number", "null"]},
           "vlm_judge": {"type": "object"},
+          "axis_scores": {"type": "object"},
+          "constraint_violations": {"type": "array", "items": {"type": "string"}},
+          "rsi_feedback": {"type": "object"},
           "joint_pass": {"type": ["boolean", "null"]},
           "contact_sheet": {"type": "string"}
         }

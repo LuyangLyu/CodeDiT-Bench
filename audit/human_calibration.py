@@ -170,6 +170,26 @@ def evaluate_annotations(ann_paths: list[Path]) -> dict[str, Any]:
     }
 
 
+def pairwise_agreement(human_votes: dict[str, str], auto_votes: dict[str, str]) -> dict[str, Any]:
+    """Compute exact & non-tie agreement between human and VLM/auto pairwise labels."""
+    keys = sorted(set(human_votes.keys()) & set(auto_votes.keys()))
+    if not keys:
+        return {"n_pairs": 0, "exact_agreement": None, "non_tie_agreement": None}
+    exact = sum(1 for k in keys if str(human_votes[k]).lower() == str(auto_votes[k]).lower()) / len(keys)
+    non_tie_keys = [k for k in keys if str(human_votes[k]).lower() != "tie" and str(auto_votes[k]).lower() != "tie"]
+    non_tie = (
+        sum(1 for k in non_tie_keys if str(human_votes[k]).lower() == str(auto_votes[k]).lower()) / len(non_tie_keys)
+        if non_tie_keys
+        else None
+    )
+    return {
+        "n_pairs": len(keys),
+        "n_non_tie": len(non_tie_keys),
+        "exact_agreement": round(float(exact), 4),
+        "non_tie_agreement": round(float(non_tie), 4) if non_tie is not None else None,
+    }
+
+
 def self_test() -> None:
     perfect = [[2, 1, 0, 2, 1], [2, 1, 0, 2, 1], [2, 1, 0, 2, 1]]
     assert abs(krippendorffs_alpha(perfect, "nominal") - 1.0) < 1e-6
@@ -179,6 +199,8 @@ def self_test() -> None:
     assert 0.5 < a_val < 1.0, a_val
     rho = spearman_rho([0.1, 0.4, 0.7, 0.9], [0.2, 0.5, 0.8, 1.0])
     assert abs(rho - 1.0) < 1e-6
+    pw = pairwise_agreement({"p1": "a", "p2": "b", "p3": "tie"}, {"p1": "a", "p2": "b", "p3": "a"})
+    assert pw["non_tie_agreement"] == 1.0 and abs(pw["exact_agreement"] - 2 / 3) < 1e-3
     print(f"CALIBRATION_SELF_TEST_OK (sample_alpha={a_val:.4f}, rho={rho:.4f})")
 
 

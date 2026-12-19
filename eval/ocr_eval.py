@@ -13,7 +13,11 @@ _READER = None
 
 
 def _norm_text(s):
-    return re.sub(r"\s+", " ", str(s).strip().lower())
+    txt = re.sub(r"\s+", " ", str(s).strip().lower())
+    # OCR engines routinely omit spaces around math/delimiter symbols and between value+unit
+    txt = re.sub(r"\s*([=|:+\-*/(),])\s*", r"\1", txt)
+    txt = re.sub(r"(\d)\s+([a-z]+)\b", r"\1\2", txt)
+    return txt
 
 
 def _cer(ref, hyp):
@@ -109,25 +113,35 @@ def eval_text_targets(frames, target_strings, cer_max=0.05, n_sample_frames=8):
     per_target = {}
     cers = []
     exact_hits = 0
-    for target in target_strings:
-        t_clean = _norm_text(target)
+
+    def _best_sub_match(sub_target):
+        t_clean = _norm_text(sub_target)
         best_cer = 1.0
         best_match = ""
         best_frame = -1
         for fi, joined, items in recognized_per_frame:
-            candidates = items + [joined]
-            for cand in candidates:
+            for cand in items + [joined]:
                 c_norm = _norm_text(cand)
                 if not c_norm:
                     continue
-                if t_clean in c_norm:
-                    c_val = 0.0
-                else:
-                    c_val = _cer(t_clean, c_norm)
+                c_val = 0.0 if t_clean in c_norm else _cer(t_clean, c_norm)
                 if c_val < best_cer:
                     best_cer = c_val
                     best_match = cand
                     best_frame = fi
+        return best_cer, best_match, best_frame
+
+    for target in target_strings:
+        best_cer, best_match, best_frame = _best_sub_match(target)
+        if " | " in str(target) and best_cer > cer_max:
+            parts = [p.strip() for p in str(target).split("|") if p.strip()]
+            if len(parts) >= 2:
+                sub_res = [_best_sub_match(p) for p in parts]
+                worst_sub = max(r[0] for r in sub_res)
+                if worst_sub < best_cer:
+                    best_cer = worst_sub
+                    best_match = " | ".join(r[1] for r in sub_res)
+                    best_frame = sub_res[0][2]
         if best_cer <= cer_max:
             exact_hits += 1
         cers.append(best_cer)
@@ -145,4 +159,75 @@ def eval_text_targets(frames, target_strings, cer_max=0.05, n_sample_frames=8):
         "target_hit_rate": round(exact_hits / max(1, len(target_strings)), 4),
         "per_target": per_target,
         "passed": bool(mean_cer <= cer_max and exact_hits == len(target_strings)),
+    }
+
+
+def eval_text_order(frames, events, cer_max=0.08, n_sample_frames=12):
+    """Verify ordered text milestones (e.g. '00:00', '00:02', ...) appear monotonically in time."""
+    if not has_ocr_backend():
+        return {
+            "status": "skipped_no_ocr_backend",
+            "events": list(events),
+            "passed": None,
+        }
+    backend, reader = _get_reader()
+    n = len(frames)
+    idxs = np.unique(np.linspace(0, n - 1, min(n_sample_frames, n), dtype=int))
+    recognized_per_frame = []
+    for fi in idxs:
+        img = np.clip(frames[int(fi)] * 255.0 + 0.5, 0, 255).astype(np.uint8)
+        texts = _extract_frame_texts(backend, reader, img)
+        recognized_per_frame.append((int(fi), " ".join(texts), texts))
+
+    per_event = {}
+    found_frames = []
+    for ev in events:
+        ev_clean = _norm_text(ev)
+        best_cer = 1.0
+        best_match = ""
+        first_frame = None
+        best_frame = -1
+        for fi, joined, items in recognized_per_frame:
+            best_in_frame = 1.0
+            match_in_frame = ""
+            for cand in items + [joined]:
+                c_norm = _norm_text(cand)
+                if not c_norm:
+                    continue
+                c_val = 0.0 if ev_clean in c_norm else _cer(ev_clean, c_norm)
+                if c_val < best_in_frame:
+                    best_in_frame = c_val
+                    match_in_frame = cand
+            if best_in_frame < best_cer:
+                best_cer = best_in_frame
+                best_match = match_in_frame
+                best_frame = fi
+            if first_frame is None and best_in_frame <= cer_max:
+                first_frame = fi
+        per_event[ev] = {
+            "best_cer": round(float(best_cer), 4),
+            "best_match": best_match,
+            "best_frame": best_frame,
+            "first_frame": first_frame,
+        }
+        if first_frame is not None:
+            found_frames.append(first_frame)
+
+    found_rate = len(found_frames) / max(1, len(events))
+    if len(found_frames) >= 2:
+        mono_pairs = sum(1 for i in range(len(found_frames) - 1) if found_frames[i] <= found_frames[i + 1])
+        order_acc = mono_pairs / (len(found_frames) - 1)
+    elif len(found_frames) == 1 and len(events) == 1:
+        order_acc = 1.0
+    else:
+        order_acc = 0.0
+
+    passed = bool(found_rate >= 0.8 and order_acc == 1.0)
+    return {
+        "status": "ok",
+        "backend": backend,
+        "found_rate": round(float(found_rate), 4),
+        "order_acc": round(float(order_acc), 4),
+        "per_event": per_event,
+        "passed": passed,
     }

@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.0",
+  "backend": "none",
+  "systems": [
+    "MiniMax_H3_PureDiT",
+    "MiniMax_H3_Phase2_Hybrid"
+  ],
+  "n_pairs": 3,
+  "elo_summary": {
+    "ctrl": {
+      "overall": {
+        "rankings": [],
+        "n_matches": 0
+      },
+      "by_regime": {}
+    },
+    "real": {
+      "overall": {
+        "rankings": [],
+        "n_matches": 0
+      },
+      "by_regime": {}
+    },
+    "overall": {
+      "overall": {
+        "rankings": [],
+        "n_matches": 0
+      },
+      "by_regime": {}
+    }
+  },
+  "pairs": [
+    {
+      "pair_key": "R1_05_t1__MiniMax_H3_PureDiT__vs__MiniMax_H3_Phase2_Hybrid",
+      "task_id": "R1_05",
+      "turn_id": 1,
+      "regime": "R1_pure_code",
+      "subtask": "R1d_cad_kinematics",
+      "system_a": "MiniMax_H3_PureDiT",
+      "system_b": "MiniMax_H3_Phase2_Hybrid",
+      "plate_ab": "D:\\OneDrive\\Studying\\USTC\\CodeDiT-Bench\\audit\\real_samples_eval\\arena\\plates\\R1_05_t1__MiniMax_H3_PureDiT__vs__MiniMax_H3_Phase2_Hybrid__AB.png",
+      "plate_ba": "D:\\OneDrive\\Studying\\USTC\\CodeDiT-Bench\\audit\\real_samples_eval\\arena\\plates\\R1_05_t1__MiniMax_H3_PureDiT__vs__MiniMax_H3_Phase2_Hybrid__BA.png",
+      "evidence_a": [
+        "Track1=100%",
+        "c1:OCR_CER=0.0,hit=100%"
+      ],
+      "evidence_b": [
+        "Track1=0%",
+        "c1:OCR_CER=1.0,hit=0%"
+      ],
+      "status": "pending_judgement"
+    },
+    {
+      "pair_key": "R3c_01_t1__MiniMax_H3_PureDiT__vs__MiniMax_H3_Phase2_Hybrid",
+      "task_id": "R3c_01",
+      "turn_id": 1,
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "system_a": "MiniMax_H3_PureDiT",
+      "system_b": "MiniMax_H3_Phase2_Hybrid",
+      "plate_ab": "D:\\OneDrive\\Studying\\USTC\\CodeDiT-Bench\\audit\\real_samples_eval\\arena\\plates\\R3c_01_t1__MiniMax_H3_PureDiT__vs__MiniMax_H3_Phase2_Hybrid__AB.png",
+      "plate_ba": "D:\\OneDrive\\Studying\\USTC\\CodeDiT-Bench\\audit\\real_samples_eval\\arena\\plates\\R3c_01_t1__MiniMax_H3_PureDiT__vs__MiniMax_H3_Phase2_Hybrid__BA.png",
+      "evidence_a": [
+        "Track1=0%",
+        "c1:OCR_CER=0.1875,hit=75%"
+      ],
+      "evidence_b": [
+        "Track1=0%",
+        "c1:OCR_CER=0.1875,hit=75%"
+      ],
+      "status": "pending_judgement"
+    },
+    {
+      "pair_key": "R3c_01_t2__MiniMax_H3_PureDiT__vs__MiniMax_H3_Phase2_Hybrid",
+      "task_id": "R3c_01",
+      "turn_id": 2,
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "system_a": "MiniMax_H3_PureDiT",
+      "system_b": "MiniMax_H3_Phase2_Hybrid",
+      "plate_ab": "D:\\OneDrive\\Studying\\USTC\\CodeDiT-Bench\\audit\\real_samples_eval\\arena\\plates\\R3c_01_t2__MiniMax_H3_PureDiT__vs__MiniMax_H3_Phase2_Hybrid__AB.png",
+      "plate_ba": "D:\\OneDrive\\Studying\\USTC\\CodeDiT-Bench\\audit\\real_samples_eval\\arena\\plates\\R3c_01_t2__MiniMax_H3_PureDiT__vs__MiniMax_H3_Phase2_Hybrid__BA.png",
+      "evidence_a": [
+        "Track1=0%",
+        "c3:OCR_CER=0.375,hit=50%",
+        "c4:PSNR=23.12dB,UCR=0.3015"
+      ],
+      "evidence_b": [
+        "Track1=0%",
+        "c3:OCR_CER=0.75,hit=25%",
+        "c4:PSNR=18.07dB,UCR=0.4446"
+      ],
+      "status": "pending_judgement"
+    }
+  ]
+}

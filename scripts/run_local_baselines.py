@@ -143,13 +143,31 @@ def _render_bounce(exact: bool, textured: bool) -> np.ndarray:
     return arr
 
 
+def _draw_plaque(frames: np.ndarray, text: str, bg_color: list[float]) -> None:
+    from PIL import ImageFont
+
+    fnt = ImageFont.load_default()
+    for p in ("C:/Windows/Fonts/arial.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"):
+        if Path(p).exists():
+            try:
+                fnt = ImageFont.truetype(p, size=18)
+                break
+            except OSError:
+                pass
+    _draw_rect(frames, 10, 10, 310, 44, bg_color)
+    im = Image.fromarray((np.clip(frames[0], 0, 1) * 255).astype(np.uint8))
+    ImageDraw.Draw(im).text((16, 17), text, fill=(18, 22, 28), font=fnt)
+    patch = np.asarray(im, dtype=np.float32)[10:44, 10:310] / 255.0
+    frames[:, 10:44, 10:310] = patch
+
+
 def _render_pendulum_turns(exact: bool, textured: bool) -> dict[int, np.ndarray]:
     n = 168  # 7.0s @ 24fps -> >3 full oscillations
     rng = np.random.default_rng(123)
     gt = P.pendulum(1.0, 10.0, 9.81, t_end=7.2)
     base = _make_bg(n, textured=textured)
     # Turn 1 plaque rectangle top-left (keep lum > 0.22 so 'dark_on_light' tracks only the bob)
-    _draw_rect(base, 14, 14, 150, 42, [0.54, 0.58, 0.66])
+    _draw_plaque(base, "L = 1.00 m | T = 2.01 s" if exact else "L = 9.99 m | ??", [0.84, 0.87, 0.92])
 
     def _draw_swing(bg: np.ndarray, bob_color: list[float], period_scale: float) -> np.ndarray:
         out = bg.copy()
@@ -166,7 +184,7 @@ def _render_pendulum_turns(exact: bool, textured: bool) -> dict[int, np.ndarray]
         t1 = _draw_swing(base, [0.06, 0.06, 0.08], 1.0)  # dark_on_light
         t2 = _draw_swing(base, [0.95, 0.45, 0.06], 1.0)  # orange amber bob
         bg_t3 = base.copy()
-        _draw_rect(bg_t3, 14, 14, 150, 42, [0.85, 0.78, 0.25])  # Turn 3 local plaque edit
+        _draw_plaque(bg_t3, "E = const | theta0 = 10 deg", [0.90, 0.85, 0.48])  # Turn 3 local plaque edit
         t3 = _draw_swing(bg_t3, [0.95, 0.45, 0.06], 1.0)
     else:
         # Wrong swing period (1.65x too fast) + global background drift on Turn 2 & Turn 3

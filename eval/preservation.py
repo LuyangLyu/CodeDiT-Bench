@@ -67,6 +67,25 @@ def eval_preservation(prev_frames, curr_frames, edit_mask=None, delta=0.05, psnr
     n = min(len(prev_frames), len(curr_frames))
     a = np.asarray(prev_frames[:n], dtype=np.float32)
     b = np.asarray(curr_frames[:n], dtype=np.float32)
+    resized_from = None
+    if a.shape[1:] != b.shape[1:]:
+        from PIL import Image
+
+        hb, wb = b.shape[1], b.shape[2]
+        resized_from = [int(a.shape[1]), int(a.shape[2])]
+        a = np.stack(
+            [
+                np.asarray(
+                    Image.fromarray(np.clip(a[i] * 255.0 + 0.5, 0, 255).astype(np.uint8)).resize(
+                        (wb, hb), Image.Resampling.BILINEAR
+                    ),
+                    dtype=np.float32,
+                )
+                / 255.0
+                for i in range(n)
+            ],
+            axis=0,
+        )
     if a.shape != b.shape:
         return {"status": "shape_mismatch", "passed": False}
 
@@ -90,7 +109,7 @@ def eval_preservation(prev_frames, curr_frames, edit_mask=None, delta=0.05, psnr
         out_ucr = float((diff_rgb[keep_mask] > delta).mean())
 
     edited_frac = float(edit_mask.mean())
-    return {
+    out_dict = {
         "status": "ok",
         "mask_source": mask_source,
         "edited_pixel_fraction": round(edited_frac, 4),
@@ -101,6 +120,9 @@ def eval_preservation(prev_frames, curr_frames, edit_mask=None, delta=0.05, psnr
         "outside_mask_ucr": round(out_ucr, 4),
         "passed": bool(out_psnr >= psnr_min and out_ucr <= ucr_max and edited_frac <= 0.45),
     }
+    if resized_from is not None:
+        out_dict["resized_from"] = resized_from
+    return out_dict
 
 
 def eval_cumulative_drift(

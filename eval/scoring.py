@@ -1,0 +1,289 @@
+"""Decoupled multi-axis profile, symmetric bottleneck AND-gate & structured RSI feedback.
+
+Fuses zihan's `boundary_bench` Law 2 / Law 3 with the 261216 Feishu AND-gate consensus:
+  - One unified blind scoring standard for Pure-Code, Pure-DiT, Hybrid & RSI candidates.
+  - Reports orthogonal axes (`precision`, `presentation`, `temporal`, `seam`, `preservation`)
+    plus both raw visual scores (`graphic_clarity_raw`, `photorealism_raw`).
+  - Symmetric bottleneck gate: `J_soft = min(active_axes) * sum(w_i * s_i)`.
+    High precision + 0 photorealism on a Hybrid (`mixed`) task => `joint_score = 0.0`, `joint_pass = False`.
+  - Emits actionable `rsi_feedback` (`bottleneck_axis`, `axis_gaps`, `score_sensitivity`,
+    `failed_rubrics`, `failed_track1_checks`, `actionable_diagnosis`) for RSI optimization loops.
+"""
+from __future__ import annotations
+
+from typing import Any
+
+AXES = ("precision", "presentation", "temporal", "seam", "preservation")
+
+
+def infer_presentation_target(task: dict[str, Any]) -> str:
+    explicit = task.get("presentation_target")
+    if explicit in ("graphic_clarity", "photoreal_organic", "mixed"):
+        return explicit
+    reg = task.get("regime", "")
+    if reg == "R1_pure_code":
+        return "graphic_clarity"
+    if reg == "R2_pure_dit":
+        return "photoreal_organic"
+    return "mixed"
+
+
+def axis_weights_for_task(task: dict[str, Any], turn_id: int) -> dict[str, float]:
+    if isinstance(task.get("axis_weights"), dict):
+        key = "single_turn" if turn_id == 1 else "edit_turn"
+        if key in task["axis_weights"]:
+            return dict(task["axis_weights"][key])
+    if turn_id >= 2:
+        return {"precision": 0.25, "presentation": 0.20, "temporal": 0.15, "seam": 0.15, "preservation": 0.25}
+    reg = task.get("regime", "")
+    if reg == "R1_pure_code":
+        return {"precision": 0.45, "presentation": 0.35, "temporal": 0.20, "seam": 0.0, "preservation": 0.0}
+    if reg == "R2_pure_dit":
+        return {"precision": 0.20, "presentation": 0.50, "temporal": 0.30, "seam": 0.0, "preservation": 0.0}
+    return {"precision": 0.35, "presentation": 0.30, "temporal": 0.15, "seam": 0.20, "preservation": 0.0}
+
+
+def _mean(vals: list[float]) -> float | None:
+    return float(sum(vals) / len(vals)) if vals else None
+
+
+def score_turn_decoupled(
+    task: dict[str, Any],
+    turn: dict[str, Any],
+    constraint_evals: dict[str, dict[str, Any]],
+    vlm_res: dict[str, Any] | None,
+    video_metrics: dict[str, Any] | None = None,
+    prev_turn_passed: bool = True,
+) -> dict[str, Any]:
+    """Compute decoupled axes, symmetric bottleneck AND-gate, violations, and RSI feedback."""
+    turn_id = int(turn["turn_id"])
+    weights = axis_weights_for_task(task, turn_id)
+    active = [k for k in AXES if weights.get(k, 0.0) > 0]
+    target = infer_presentation_target(task)
+    vlm = vlm_res or {}
+    vlm_ok = vlm.get("status") == "ok"
+    vmetrics = video_metrics or {}
+    temporal_diag = vmetrics.get("temporal") or {}
+
+    violations: list[str] = []
+    failed_t1: list[str] = []
+    t1_precision_bools: list[bool] = []
+    pres_ok_vals: list[float] = []
+
+    for cid, cval in sorted(constraint_evals.items()):
+        passed = cval.get("passed")
+        is_pres = ("outside_mask_psnr" in cval) or ("cumulative_psnr" in cval) or ("cum_outside_psnr" in cval)
+        if is_pres:
+            if isinstance(passed, bool):
+                ucr = cval.get("outside_mask_ucr")
+                cum_ucr = cval.get("cumulative_ucr")
+                eff_ucr = max(float(ucr or 0.0), float(cum_ucr or 0.0))
+                pres_ok_vals.append(max(0.0, min(1.0, 1.0 - eff_ucr)))
+                if not passed:
+                    failed_t1.append(cid)
+                    if cum_ucr is not None and not cval.get("passed", True):
+                        violations.append("cumulative_drift")
+                    else:
+                        violations.append(f"preservation:{cid}")
+        else:
+            if isinstance(passed, bool):
+                t1_precision_bools.append(passed)
+                if not passed:
+                    failed_t1.append(cid)
+                    violations.append(cid)
+
+    # Anti-reward-hacking temporal checks (always deterministic)
+    for flag in ("is_blank_or_corrupt", "is_frozen_static"):
+        if temporal_diag.get(flag):
+            violations.append(flag)
+    if vlm.get("injection_suspected"):
+        violations.append("injection_suspected")
+
+    # Temporal coherence blends pixel smoothness + optional CLIP/DINO temporal consistency
+    t_parts: list[float] = []
+    if "motion_smoothness" in temporal_diag:
+        t_parts.append(float(temporal_diag["motion_smoothness"]))
+    clip_t = (vmetrics.get("clip") or {}).get("clip_temporal_consistency")
+    if isinstance(clip_t, (int, float)):
+        t_parts.append(max(0.0, min(1.0, float(clip_t))))
+    dino_s = (vmetrics.get("dino") or {}).get("dino_subject_consistency")
+    if isinstance(dino_s, (int, float)):
+        t_parts.append(max(0.0, min(1.0, float(dino_s))))
+    temporal_score = _mean(t_parts) if t_parts else 0.0
+    if temporal_diag.get("is_blank_or_corrupt") or temporal_diag.get("is_frozen_static"):
+        temporal_score = 0.0
+    elif temporal_diag.get("has_abrupt_jump"):
+        temporal_score *= 0.5
+
+    # Extract rubric scores by dimension when VLM ran (supports 0/1/2 normalized OR legacy bool)
+    dim_scores: dict[str, list[float]] = {}
+    failed_rubrics: list[str] = []
+    if vlm_ok:
+        rub_map = vlm.get("rubrics", {})
+        for rb in turn.get("rubrics", []):
+            rid = rb["id"]
+            if rid not in rub_map:
+                continue
+            raw_v = rub_map[rid]
+            if isinstance(raw_v, bool):
+                val = 1.0 if raw_v else 0.0
+            elif isinstance(raw_v, (int, float)):
+                val = max(0.0, min(1.0, float(raw_v) / 2.0 if float(raw_v) > 1.0 or isinstance(raw_v, int) else float(raw_v)))
+            else:
+                val = 0.0
+            dim_scores.setdefault(rb["dimension"], []).append(val)
+            if val < 1.0 - 1e-9:
+                failed_rubrics.append(rid)
+
+    # Precision axis: blend Track-1 objective pass rate + VLM controllability/physics rubrics
+    prec_parts: list[float] = []
+    if t1_precision_bools:
+        prec_parts.append(sum(t1_precision_bools) / len(t1_precision_bools))
+    vlm_prec = dim_scores.get("controllability", []) + dim_scores.get("physics", []) + dim_scores.get("precision", [])
+    if vlm_ok and vlm_prec:
+        prec_parts.append(float(sum(vlm_prec) / len(vlm_prec)))
+    precision_score = round(_mean(prec_parts), 4) if prec_parts else None
+
+    # Preservation axis (multi-turn edits)
+    preservation_score: float | None = None
+    if turn_id >= 2:
+        if not prev_turn_passed:
+            violations.append("invalid_baseline")
+        cands: list[float] = list(pres_ok_vals)
+        if vlm_ok and dim_scores.get("preservation"):
+            cands.append(float(sum(dim_scores["preservation"]) / len(dim_scores["preservation"])))
+        preservation_score = round(min(cands), 4) if cands else 0.0
+
+    # Raw visual presentation axes & decoupled presentation fitness (strict AND on mixed tasks!)
+    g_raw = vlm.get("graphic_clarity_raw") if vlm_ok else None
+    r_raw = vlm.get("photorealism_raw") if vlm_ok else None
+    if vlm_ok and r_raw is None and vlm.get("realism_0_1") is not None:
+        r_raw = float(vlm["realism_0_1"])
+    if vlm_ok and g_raw is None:
+        ctrl_pool = dim_scores.get("controllability", []) + dim_scores.get("precision", [])
+        g_raw = _mean(ctrl_pool) if ctrl_pool else r_raw
+
+    presentation_fitness: float | None = None
+    if g_raw is not None and r_raw is not None:
+        g_raw = max(0.0, min(1.0, float(g_raw)))
+        r_raw = max(0.0, min(1.0, float(r_raw)))
+        if target == "graphic_clarity":
+            presentation_fitness = g_raw
+        elif target == "photoreal_organic":
+            presentation_fitness = r_raw
+        else:
+            presentation_fitness = min(g_raw, r_raw)
+        presentation_fitness = round(presentation_fitness, 4)
+
+    # Seam axis (only active when weight > 0)
+    seam_score: float | None = None
+    if weights.get("seam", 0.0) > 0:
+        if vlm_ok:
+            s_cands: list[float] = []
+            if dim_scores.get("seam"):
+                s_cands.append(float(sum(dim_scores["seam"]) / len(dim_scores["seam"])))
+            if vlm.get("seam_0_10") is not None:
+                s_cands.append(max(0.0, min(1.0, float(vlm["seam_0_10"]) / 10.0)))
+            seam_score = round(_mean(s_cands), 4) if s_cands else (round(presentation_fitness, 4) if presentation_fitness is not None else 0.0)
+
+    # Deduplicate violations preserving order
+    violations = list(dict.fromkeys(violations))
+
+    axis_scores: dict[str, Any] = {
+        "presentation_target": target,
+        "precision": precision_score,
+        "presentation": presentation_fitness,
+        "graphic_clarity_raw": round(float(g_raw), 4) if g_raw is not None else None,
+        "photorealism_raw": round(float(r_raw), 4) if r_raw is not None else None,
+        "temporal": round(float(temporal_score), 4),
+        "seam": seam_score,
+        "preservation": preservation_score,
+        "bottleneck_axis": None,
+        "bottleneck_score": None,
+        "joint_score": None,
+    }
+
+    # Build active-axis map for bottleneck gate & RSI feedback
+    active_vals: dict[str, float] = {}
+    for k in active:
+        v = axis_scores.get(k)
+        if isinstance(v, (int, float)):
+            active_vals[k] = float(v)
+
+    if active_vals:
+        bottleneck = min(active_vals, key=lambda k: (active_vals[k], AXES.index(k)))
+        axis_scores["bottleneck_axis"] = bottleneck
+        axis_scores["bottleneck_score"] = round(active_vals[bottleneck], 4)
+    else:
+        bottleneck = "precision"
+
+    axis_gaps = {k: round(1.0 - active_vals[k], 4) if k in active_vals else 0.0 for k in AXES}
+    sensitivity: dict[str, float] = {k: 0.0 for k in AXES}
+    joint_score: float | None = None
+    joint_pass: bool | None = None
+
+    if vlm_ok and all(k in active_vals for k in active):
+        def _soft(vals: dict[str, float]) -> float:
+            return min(vals[k] for k in active) * sum(weights[k] * vals[k] for k in active)
+
+        base = _soft(active_vals)
+        m_val = active_vals[bottleneck]
+        for k in active:
+            boosted = {**active_vals, k: min(1.0, active_vals[k] + 0.05)}
+            sensitivity[k] = round(max(0.0, _soft(boosted) - base), 4)
+        joint_score = 0.0 if violations else round(base, 4)
+        joint_pass = bool((not violations) and (m_val >= 0.70 - 1e-9) and (joint_score >= 0.64 - 1e-9))
+        axis_scores["joint_score"] = joint_score
+
+    diag_parts = [f"Bottleneck={bottleneck} (gap={axis_gaps[bottleneck]:.3f})."]
+    if violations:
+        diag_parts.append(f"Violations: {', '.join(violations[:5])}.")
+    if failed_t1:
+        diag_parts.append(f"Failed Track-1: {', '.join(failed_t1[:5])}.")
+    if failed_rubrics:
+        diag_parts.append(f"Failed rubrics: {', '.join(failed_rubrics[:6])}.")
+    if not vlm_ok:
+        diag_parts.append("VLM pending — partial deterministic diagnostics only.")
+
+    rsi_feedback = {
+        "bottleneck_axis": bottleneck,
+        "axis_gaps": axis_gaps,
+        "score_sensitivity": sensitivity,
+        "failed_rubrics": failed_rubrics,
+        "failed_track1_checks": failed_t1,
+        "visual_style_detected": vlm.get("visual_style_detected", "unobserved") if vlm_ok else "unobserved",
+        "actionable_diagnosis": " ".join(diag_parts),
+    }
+
+    return {
+        "axis_scores": axis_scores,
+        "constraint_violations": violations,
+        "rsi_feedback": rsi_feedback,
+        "joint_score": joint_score,
+        "joint_pass": joint_pass,
+    }
+
+
+def lexicographic_rank_key(result_item: dict[str, Any]) -> tuple[Any, ...]:
+    """RSI candidate ranking tuple (higher is better).
+
+    Enforces zero reward hacking: passes & fewer hard violations strictly beat high visual scores.
+    """
+    violations = result_item.get("constraint_violations") or []
+    rsi = result_item.get("rsi_feedback") or {}
+    gaps = rsi.get("axis_gaps") or {}
+    m_val = 1.0 - max(gaps.values()) if gaps else 0.0
+    asc = result_item.get("axis_scores") or {}
+    j_score = asc.get("joint_score")
+    if j_score is None:
+        j_score = result_item.get("track1_pass_rate") or 0.0
+    proxy = result_item.get("compute_proxy") or {}
+    return (
+        bool(result_item.get("joint_pass") is True),
+        len(violations) == 0,
+        -len(violations),
+        round(float(m_val), 6),
+        round(float(j_score), 6),
+        -float(proxy.get("dit_pixel_fraction", 1.0)),
+        -float(proxy.get("dit_calls", 1.0)),
+    )

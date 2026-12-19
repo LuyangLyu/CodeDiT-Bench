@@ -1,0 +1,449 @@
+{
+  "schema_version": "1.0",
+  "backend": "none",
+  "systems": [
+    "Diag_Exact_Code",
+    "Diag_Drifted_Physics",
+    "Diag_Hybrid_Textured"
+  ],
+  "n_pairs": 21,
+  "elo_summary": {
+    "ctrl": {
+      "overall": {
+        "rankings": [],
+        "n_matches": 0
+      },
+      "by_regime": {}
+    },
+    "real": {
+      "overall": {
+        "rankings": [],
+        "n_matches": 0
+      },
+      "by_regime": {}
+    },
+    "overall": {
+      "overall": {
+        "rankings": [],
+        "n_matches": 0
+      },
+      "by_regime": {}
+    }
+  },
+  "pairs": [
+    {
+      "pair_key": "R3c_05_t1__Diag_Exact_Code__vs__Diag_Drifted_Physics",
+      "task_id": "R3c_05",
+      "turn_id": 1,
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "system_a": "Diag_Exact_Code",
+      "system_b": "Diag_Drifted_Physics",
+      "plate_ab": "audit\\diag_validation\\arena\\plates\\R3c_05_t1__Diag_Exact_Code__vs__Diag_Drifted_Physics__AB.png",
+      "plate_ba": "audit\\diag_validation\\arena\\plates\\R3c_05_t1__Diag_Exact_Code__vs__Diag_Drifted_Physics__BA.png",
+      "evidence_a": [
+        "Track1=100%",
+        "c1:OCR_CER=0.0,hit=100%"
+      ],
+      "evidence_b": [
+        "Track1=0%",
+        "c1:OCR_CER=0.7333,hit=0%"
+      ],
+      "status": "pending_judgement"
+    },
+    {
+      "pair_key": "R3c_05_t2__Diag_Exact_Code__vs__Diag_Drifted_Physics",
+      "task_id": "R3c_05",
+      "turn_id": 2,
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "system_a": "Diag_Exact_Code",
+      "system_b": "Diag_Drifted_Physics",
+      "plate_ab": "audit\\diag_validation\\arena\\plates\\R3c_05_t2__Diag_Exact_Code__vs__Diag_Drifted_Physics__AB.png",
+      "plate_ba": "audit\\diag_validation\\arena\\plates\\R3c_05_t2__Diag_Exact_Code__vs__Diag_Drifted_Physics__BA.png",
+      "evidence_a": [
+        "Track1=100%",
+        "c3:OCR_CER=0.0,hit=100%",
+        "c5:PSNR=62.79dB,UCR=0.0"
+      ],
+      "evidence_b": [
+        "Track1=0%",
+        "c3:OCR_CER=0.7333,hit=0%",
+        "c5:PSNR=23.93dB,UCR=0.229"
+      ],
+      "status": "pending_judgement"
+    },
+    {
+      "pair_key": "R3c_05_t3__Diag_Exact_Code__vs__Diag_Drifted_Physics",
+      "task_id": "R3c_05",
+      "turn_id": 3,
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "system_a": "Diag_Exact_Code",
+      "system_b": "Diag_Drifted_Physics",
+      "plate_ab": "audit\\diag_validation\\arena\\plates\\R3c_05_t3__Diag_Exact_Code__vs__Diag_Drifted_Physics__AB.png",
+      "plate_ba": "audit\\diag_validation\\arena\\plates\\R3c_05_t3__Diag_Exact_Code__vs__Diag_Drifted_Physics__BA.png",
+      "evidence_a": [
+        "Track1=100%",
+        "c6:OCR_CER=0.0,hit=100%",
+        "c7:PSNR=78.42dB,UCR=0.0"
+      ],
+      "evidence_b": [
+        "Track1=0%",
+        "c6:OCR_CER=0.95,hit=0%",
+        "c7:PSNR=32.14dB,UCR=0.0"
+      ],
+      "status": "pending_judgement"
+    },
+    {
+      "pair_key": "R3d_01_t1__Diag_Exact_Code__vs__Diag_Drifted_Physics",
+      "task_id": "R3d_01",
+      "turn_id": 1,
+      "regime": "R3_hybrid",
+      "subtask": "R3d_global_3d_physics",
+      "system_a": "Diag_Exact_Code",
+      "system_b": "Diag_Drifted_Physics",
+      "plate_ab": "audit\\diag_validation\\arena\\plates\\R3d_01_t1__Diag_Exact_Code__vs__Diag_Drifted_Physics__AB.png",
+      "plate_ba": "audit\\diag_validation\\arena\\plates\\R3d_01_t1__Diag_Exact_Code__vs__Diag_Drifted_Physics__BA.png",
+      "evidence_a": [
+        "Track1=100%"
+      ],
+      "evidence_b": [
+        "Track1=0%"
+      ],
+      "status": "pending_judgement"
+    },
+    {
+      "pair_key": "R3d_02_t1__Diag_Exact_Code__vs__Diag_Drifted_Physics",
+      "task_id": "R3d_02",
+      "turn_id": 1,
+      "regime": "R3_hybrid",
+      "subtask": "R3d_global_3d_physics",
+      "system_a": "Diag_Exact_Code",
+      "system_b": "Diag_Drifted_Physics",
+      "plate_ab": "audit\\diag_validation\\arena\\plates\\R3d_02_t1__Diag_Exact_Code__vs__Diag_Drifted_Physics__AB.png",
+      "plate_ba": "audit\\diag_validation\\arena\\plates\\R3d_02_t1__Diag_Exact_Code__vs__Diag_Drifted_Physics__BA.png",
+      "evidence_a": [
+        "Track1=100%",
+        "c1:RMSE=0.002"
+      ],
+      "evidence_b": [
+        "Track1=0%",
+        "c1:RMSE=0.1422"
+      ],
+      "status": "pending_judgement"
+    },
+    {
+      "pair_key": "R3d_03_t1__Diag_Exact_Code__vs__Diag_Drifted_Physics",
+      "task_id": "R3d_03",
+      "turn_id": 1,
+      "regime": "R3_hybrid",
+      "subtask": "R3d_global_3d_physics",
+      "system_a": "Diag_Exact_Code",
+      "system_b": "Diag_Drifted_Physics",
+      "plate_ab": "audit\\diag_validation\\arena\\plates\\R3d_03_t1__Diag_Exact_Code__vs__Diag_Drifted_Physics__AB.png",
+      "plate_ba": "audit\\diag_validation\\arena\\plates\\R3d_03_t1__Diag_Exact_Code__vs__Diag_Drifted_Physics__BA.png",
+      "evidence_a": [
+        "Track1=100%"
+      ],
+      "evidence_b": [
+        "Track1=0%"
+      ],
+      "status": "pending_judgement"
+    },
+    {
+      "pair_key": "R3d_05_t1__Diag_Exact_Code__vs__Diag_Drifted_Physics",
+      "task_id": "R3d_05",
+      "turn_id": 1,
+      "regime": "R3_hybrid",
+      "subtask": "R3d_global_3d_physics",
+      "system_a": "Diag_Exact_Code",
+      "system_b": "Diag_Drifted_Physics",
+      "plate_ab": "audit\\diag_validation\\arena\\plates\\R3d_05_t1__Diag_Exact_Code__vs__Diag_Drifted_Physics__AB.png",
+      "plate_ba": "audit\\diag_validation\\arena\\plates\\R3d_05_t1__Diag_Exact_Code__vs__Diag_Drifted_Physics__BA.png",
+      "evidence_a": [
+        "Track1=100%"
+      ],
+      "evidence_b": [
+        "Track1=0%"
+      ],
+      "status": "pending_judgement"
+    },
+    {
+      "pair_key": "R3c_05_t1__Diag_Exact_Code__vs__Diag_Hybrid_Textured",
+      "task_id": "R3c_05",
+      "turn_id": 1,
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "system_a": "Diag_Exact_Code",
+      "system_b": "Diag_Hybrid_Textured",
+      "plate_ab": "audit\\diag_validation\\arena\\plates\\R3c_05_t1__Diag_Exact_Code__vs__Diag_Hybrid_Textured__AB.png",
+      "plate_ba": "audit\\diag_validation\\arena\\plates\\R3c_05_t1__Diag_Exact_Code__vs__Diag_Hybrid_Textured__BA.png",
+      "evidence_a": [
+        "Track1=100%",
+        "c1:OCR_CER=0.0,hit=100%"
+      ],
+      "evidence_b": [
+        "Track1=100%",
+        "c1:OCR_CER=0.0,hit=100%"
+      ],
+      "status": "pending_judgement"
+    },
+    {
+      "pair_key": "R3c_05_t2__Diag_Exact_Code__vs__Diag_Hybrid_Textured",
+      "task_id": "R3c_05",
+      "turn_id": 2,
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "system_a": "Diag_Exact_Code",
+      "system_b": "Diag_Hybrid_Textured",
+      "plate_ab": "audit\\diag_validation\\arena\\plates\\R3c_05_t2__Diag_Exact_Code__vs__Diag_Hybrid_Textured__AB.png",
+      "plate_ba": "audit\\diag_validation\\arena\\plates\\R3c_05_t2__Diag_Exact_Code__vs__Diag_Hybrid_Textured__BA.png",
+      "evidence_a": [
+        "Track1=100%",
+        "c3:OCR_CER=0.0,hit=100%",
+        "c5:PSNR=62.79dB,UCR=0.0"
+      ],
+      "evidence_b": [
+        "Track1=100%",
+        "c3:OCR_CER=0.0,hit=100%",
+        "c5:PSNR=59.46dB,UCR=0.0"
+      ],
+      "status": "pending_judgement"
+    },
+    {
+      "pair_key": "R3c_05_t3__Diag_Exact_Code__vs__Diag_Hybrid_Textured",
+      "task_id": "R3c_05",
+      "turn_id": 3,
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "system_a": "Diag_Exact_Code",
+      "system_b": "Diag_Hybrid_Textured",
+      "plate_ab": "audit\\diag_validation\\arena\\plates\\R3c_05_t3__Diag_Exact_Code__vs__Diag_Hybrid_Textured__AB.png",
+      "plate_ba": "audit\\diag_validation\\arena\\plates\\R3c_05_t3__Diag_Exact_Code__vs__Diag_Hybrid_Textured__BA.png",
+      "evidence_a": [
+        "Track1=100%",
+        "c6:OCR_CER=0.0,hit=100%",
+        "c7:PSNR=78.42dB,UCR=0.0"
+      ],
+      "evidence_b": [
+        "Track1=100%",
+        "c6:OCR_CER=0.0,hit=100%",
+        "c7:PSNR=71.41dB,UCR=0.0"
+      ],
+      "status": "pending_judgement"
+    },
+    {
+      "pair_key": "R3d_01_t1__Diag_Exact_Code__vs__Diag_Hybrid_Textured",
+      "task_id": "R3d_01",
+      "turn_id": 1,
+      "regime": "R3_hybrid",
+      "subtask": "R3d_global_3d_physics",
+      "system_a": "Diag_Exact_Code",
+      "system_b": "Diag_Hybrid_Textured",
+      "plate_ab": "audit\\diag_validation\\arena\\plates\\R3d_01_t1__Diag_Exact_Code__vs__Diag_Hybrid_Textured__AB.png",
+      "plate_ba": "audit\\diag_validation\\arena\\plates\\R3d_01_t1__Diag_Exact_Code__vs__Diag_Hybrid_Textured__BA.png",
+      "evidence_a": [
+        "Track1=100%"
+      ],
+      "evidence_b": [
+        "Track1=100%"
+      ],
+      "status": "pending_judgement"
+    },
+    {
+      "pair_key": "R3d_02_t1__Diag_Exact_Code__vs__Diag_Hybrid_Textured",
+      "task_id": "R3d_02",
+      "turn_id": 1,
+      "regime": "R3_hybrid",
+      "subtask": "R3d_global_3d_physics",
+      "system_a": "Diag_Exact_Code",
+      "system_b": "Diag_Hybrid_Textured",
+      "plate_ab": "audit\\diag_validation\\arena\\plates\\R3d_02_t1__Diag_Exact_Code__vs__Diag_Hybrid_Textured__AB.png",
+      "plate_ba": "audit\\diag_validation\\arena\\plates\\R3d_02_t1__Diag_Exact_Code__vs__Diag_Hybrid_Textured__BA.png",
+      "evidence_a": [
+        "Track1=100%",
+        "c1:RMSE=0.002"
+      ],
+      "evidence_b": [
+        "Track1=100%",
+        "c1:RMSE=0.0021"
+      ],
+      "status": "pending_judgement"
+    },
+    {
+      "pair_key": "R3d_03_t1__Diag_Exact_Code__vs__Diag_Hybrid_Textured",
+      "task_id": "R3d_03",
+      "turn_id": 1,
+      "regime": "R3_hybrid",
+      "subtask": "R3d_global_3d_physics",
+      "system_a": "Diag_Exact_Code",
+      "system_b": "Diag_Hybrid_Textured",
+      "plate_ab": "audit\\diag_validation\\arena\\plates\\R3d_03_t1__Diag_Exact_Code__vs__Diag_Hybrid_Textured__AB.png",
+      "plate_ba": "audit\\diag_validation\\arena\\plates\\R3d_03_t1__Diag_Exact_Code__vs__Diag_Hybrid_Textured__BA.png",
+      "evidence_a": [
+        "Track1=100%"
+      ],
+      "evidence_b": [
+        "Track1=100%"
+      ],
+      "status": "pending_judgement"
+    },
+    {
+      "pair_key": "R3d_05_t1__Diag_Exact_Code__vs__Diag_Hybrid_Textured",
+      "task_id": "R3d_05",
+      "turn_id": 1,
+      "regime": "R3_hybrid",
+      "subtask": "R3d_global_3d_physics",
+      "system_a": "Diag_Exact_Code",
+      "system_b": "Diag_Hybrid_Textured",
+      "plate_ab": "audit\\diag_validation\\arena\\plates\\R3d_05_t1__Diag_Exact_Code__vs__Diag_Hybrid_Textured__AB.png",
+      "plate_ba": "audit\\diag_validation\\arena\\plates\\R3d_05_t1__Diag_Exact_Code__vs__Diag_Hybrid_Textured__BA.png",
+      "evidence_a": [
+        "Track1=100%"
+      ],
+      "evidence_b": [
+        "Track1=100%"
+      ],
+      "status": "pending_judgement"
+    },
+    {
+      "pair_key": "R3c_05_t1__Diag_Drifted_Physics__vs__Diag_Hybrid_Textured",
+      "task_id": "R3c_05",
+      "turn_id": 1,
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "system_a": "Diag_Drifted_Physics",
+      "system_b": "Diag_Hybrid_Textured",
+      "plate_ab": "audit\\diag_validation\\arena\\plates\\R3c_05_t1__Diag_Drifted_Physics__vs__Diag_Hybrid_Textured__AB.png",
+      "plate_ba": "audit\\diag_validation\\arena\\plates\\R3c_05_t1__Diag_Drifted_Physics__vs__Diag_Hybrid_Textured__BA.png",
+      "evidence_a": [
+        "Track1=0%",
+        "c1:OCR_CER=0.7333,hit=0%"
+      ],
+      "evidence_b": [
+        "Track1=100%",
+        "c1:OCR_CER=0.0,hit=100%"
+      ],
+      "status": "pending_judgement"
+    },
+    {
+      "pair_key": "R3c_05_t2__Diag_Drifted_Physics__vs__Diag_Hybrid_Textured",
+      "task_id": "R3c_05",
+      "turn_id": 2,
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "system_a": "Diag_Drifted_Physics",
+      "system_b": "Diag_Hybrid_Textured",
+      "plate_ab": "audit\\diag_validation\\arena\\plates\\R3c_05_t2__Diag_Drifted_Physics__vs__Diag_Hybrid_Textured__AB.png",
+      "plate_ba": "audit\\diag_validation\\arena\\plates\\R3c_05_t2__Diag_Drifted_Physics__vs__Diag_Hybrid_Textured__BA.png",
+      "evidence_a": [
+        "Track1=0%",
+        "c3:OCR_CER=0.7333,hit=0%",
+        "c5:PSNR=23.93dB,UCR=0.229"
+      ],
+      "evidence_b": [
+        "Track1=100%",
+        "c3:OCR_CER=0.0,hit=100%",
+        "c5:PSNR=59.46dB,UCR=0.0"
+      ],
+      "status": "pending_judgement"
+    },
+    {
+      "pair_key": "R3c_05_t3__Diag_Drifted_Physics__vs__Diag_Hybrid_Textured",
+      "task_id": "R3c_05",
+      "turn_id": 3,
+      "regime": "R3_hybrid",
+      "subtask": "R3c_local_coupled_edit",
+      "system_a": "Diag_Drifted_Physics",
+      "system_b": "Diag_Hybrid_Textured",
+      "plate_ab": "audit\\diag_validation\\arena\\plates\\R3c_05_t3__Diag_Drifted_Physics__vs__Diag_Hybrid_Textured__AB.png",
+      "plate_ba": "audit\\diag_validation\\arena\\plates\\R3c_05_t3__Diag_Drifted_Physics__vs__Diag_Hybrid_Textured__BA.png",
+      "evidence_a": [
+        "Track1=0%",
+        "c6:OCR_CER=0.95,hit=0%",
+        "c7:PSNR=32.14dB,UCR=0.0"
+      ],
+      "evidence_b": [
+        "Track1=100%",
+        "c6:OCR_CER=0.0,hit=100%",
+        "c7:PSNR=71.41dB,UCR=0.0"
+      ],
+      "status": "pending_judgement"
+    },
+    {
+      "pair_key": "R3d_01_t1__Diag_Drifted_Physics__vs__Diag_Hybrid_Textured",
+      "task_id": "R3d_01",
+      "turn_id": 1,
+      "regime": "R3_hybrid",
+      "subtask": "R3d_global_3d_physics",
+      "system_a": "Diag_Drifted_Physics",
+      "system_b": "Diag_Hybrid_Textured",
+      "plate_ab": "audit\\diag_validation\\arena\\plates\\R3d_01_t1__Diag_Drifted_Physics__vs__Diag_Hybrid_Textured__AB.png",
+      "plate_ba": "audit\\diag_validation\\arena\\plates\\R3d_01_t1__Diag_Drifted_Physics__vs__Diag_Hybrid_Textured__BA.png",
+      "evidence_a": [
+        "Track1=0%"
+      ],
+      "evidence_b": [
+        "Track1=100%"
+      ],
+      "status": "pending_judgement"
+    },
+    {
+      "pair_key": "R3d_02_t1__Diag_Drifted_Physics__vs__Diag_Hybrid_Textured",
+      "task_id": "R3d_02",
+      "turn_id": 1,
+      "regime": "R3_hybrid",
+      "subtask": "R3d_global_3d_physics",
+      "system_a": "Diag_Drifted_Physics",
+      "system_b": "Diag_Hybrid_Textured",
+      "plate_ab": "audit\\diag_validation\\arena\\plates\\R3d_02_t1__Diag_Drifted_Physics__vs__Diag_Hybrid_Textured__AB.png",
+      "plate_ba": "audit\\diag_validation\\arena\\plates\\R3d_02_t1__Diag_Drifted_Physics__vs__Diag_Hybrid_Textured__BA.png",
+      "evidence_a": [
+        "Track1=0%",
+        "c1:RMSE=0.1422"
+      ],
+      "evidence_b": [
+        "Track1=100%",
+        "c1:RMSE=0.0021"
+      ],
+      "status": "pending_judgement"
+    },
+    {
+      "pair_key": "R3d_03_t1__Diag_Drifted_Physics__vs__Diag_Hybrid_Textured",
+      "task_id": "R3d_03",
+      "turn_id": 1,
+      "regime": "R3_hybrid",
+      "subtask": "R3d_global_3d_physics",
+      "system_a": "Diag_Drifted_Physics",
+      "system_b": "Diag_Hybrid_Textured",
+      "plate_ab": "audit\\diag_validation\\arena\\plates\\R3d_03_t1__Diag_Drifted_Physics__vs__Diag_Hybrid_Textured__AB.png",
+      "plate_ba": "audit\\diag_validation\\arena\\plates\\R3d_03_t1__Diag_Drifted_Physics__vs__Diag_Hybrid_Textured__BA.png",
+      "evidence_a": [
+        "Track1=0%"
+      ],
+      "evidence_b": [
+        "Track1=100%"
+      ],
+      "status": "pending_judgement"
+    },
+    {
+      "pair_key": "R3d_05_t1__Diag_Drifted_Physics__vs__Diag_Hybrid_Textured",
+      "task_id": "R3d_05",
+      "turn_id": 1,
+      "regime": "R3_hybrid",
+      "subtask": "R3d_global_3d_physics",
+      "system_a": "Diag_Drifted_Physics",
+      "system_b": "Diag_Hybrid_Textured",
+      "plate_ab": "audit\\diag_validation\\arena\\plates\\R3d_05_t1__Diag_Drifted_Physics__vs__Diag_Hybrid_Textured__AB.png",
+      "plate_ba": "audit\\diag_validation\\arena\\plates\\R3d_05_t1__Diag_Drifted_Physics__vs__Diag_Hybrid_Textured__BA.png",
+      "evidence_a": [
+        "Track1=0%"
+      ],
+      "evidence_b": [
+        "Track1=100%"
+      ],
+      "status": "pending_judgement"
+    }
+  ]
+}

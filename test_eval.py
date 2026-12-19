@@ -127,9 +127,78 @@ def test_cumulative_drift_multi_turn():
 
 
 def test_accuracy_aware_score():
+    from eval import pairwise_elo, roi_crops
+
     high_real_wrong = vlm_judge.accuracy_aware_score(1.0, [False, False, False, False, True])
     high_real_right = vlm_judge.accuracy_aware_score(1.0, [True, True, True, True, True])
     assert high_real_wrong == 0.4 and high_real_right == 1.0
+
+    parsed_010 = vlm_judge._finalize_parsed(
+        {"rubrics": [{"id": "r1"}, {"id": "r2"}]},
+        {"rubrics": {"r1": True, "r2": True}, "realism_0_10": 8.5, "seam_0_10": 9.0, "notes": "clean"},
+    )
+    assert parsed_010["realism_0_1"] == 0.85 and parsed_010["accuracy_aware_score"] == 0.85
+    assert parsed_010["seam_0_10"] == 9.0
+
+    # Swapped pairwise vote logic & Bradley-Terry MLE Elo ranking
+    assert pairwise_elo.resolve_swapped_vote("A", "B") == ("a", True)
+    assert pairwise_elo.resolve_swapped_vote("B", "A") == ("b", True)
+    assert pairwise_elo.resolve_swapped_vote("A", "A") == ("tie", False)
+    matches = [
+        {"system_a": "Hybrid", "system_b": "PureDiT", "winner": "a"},
+        {"system_a": "Hybrid", "system_b": "PureCode", "winner": "a"},
+        {"system_a": "PureCode", "system_b": "PureDiT", "winner": "a"},
+        {"system_a": "Hybrid", "system_b": "PureDiT", "winner": "a"},
+    ]
+    bt = pairwise_elo.fit_bradley_terry_elo(matches, n_bootstrap=200)
+    top_sys = [r["system"] for r in bt["rankings"]]
+    assert top_sys == ["Hybrid", "PureCode", "PureDiT"], bt
+
+    # ROI box detector on synthetic video
+    vid = np.full((8, 240, 320, 3), 0.2, dtype=np.float32)
+    vid[:, 40:100, 200:260, :] = 0.8
+    for f in range(8):
+        vid[f, 120:160, 40 + f * 5 : 70 + f * 5, 0] = 0.95
+    boxes = roi_crops.detect_roi_boxes(vid, n_boxes=2, crop_size=120)
+    assert len(boxes) == 2 and boxes[0][0] == "ROI-Motion" and boxes[1][0] == "ROI-Detail"
+
+    # Dual native MP4 + ROI comparison plate payload check
+    with tempfile.TemporaryDirectory() as tmp:
+        tp = pathlib.Path(tmp)
+        plate = tp / "plate.png"
+        va = tp / "a.mp4"
+        vb = tp / "b.mp4"
+        plate.write_bytes(b"png")
+        va.write_bytes(b"mp4a")
+        vb.write_bytes(b"mp4b")
+        p_vid = pairwise_elo.build_pairwise_payload_parts(plate, "judge", "gemini", va, vb, send_video=True)
+        assert [x.get("inline_data", {}).get("mime_type") for x in p_vid[1:]] == ["video/mp4", "video/mp4", "image/png"]
+        p_img = pairwise_elo.build_pairwise_payload_parts(plate, "judge", "gemini", va, vb, send_video=False)
+        assert [x.get("inline_data", {}).get("mime_type") for x in p_img[1:]] == ["image/png"]
+
+
+def test_ocr_order_sequence():
+    from PIL import Image, ImageDraw, ImageFont
+
+    def _font(sz):
+        for p in ("C:/Windows/Fonts/arial.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"):
+            if pathlib.Path(p).exists():
+                try:
+                    return ImageFont.truetype(p, size=sz)
+                except OSError:
+                    pass
+        return ImageFont.load_default()
+
+    f_big = _font(40)
+    evs = ["00:00", "00:02", "00:04"]
+    frames = []
+    for label in evs:
+        im = Image.new("RGB", (480, 180), (15, 23, 42))
+        ImageDraw.Draw(im).text((40, 60), label, fill=(248, 250, 252), font=f_big)
+        arr = np.asarray(im, dtype=np.float32) / 255.0
+        frames.extend([arr, arr])
+    res = ocr_eval.eval_text_order(np.stack(frames, axis=0), evs, cer_max=0.10, n_sample_frames=6)
+    assert res["status"] == "ok" and res["order_acc"] == 1.0 and res["passed"], res
 
 
 def test_ocr_eval_real_text_frame():
@@ -207,9 +276,88 @@ def test_end_to_end_eval_and_compare():
         rep_b = run_eval.evaluate_submissions(root / "tasks" / "v1", sub_b, tmp_p / "rep_b", system_id="D_Naive")
         assert rep_a["regime_summary"]["R3_hybrid"]["mean_track1_pass_rate"] == 1.0, rep_a
         assert rep_b["regime_summary"]["R3_hybrid"]["mean_track1_pass_rate"] == 0.0, rep_b
+        assert "video_metrics_summary" in rep_a and "rsi_feedback" in rep_a["results"][0]
 
-        md = compare_systems.compare_reports([tmp_p / "rep_a", tmp_p / "rep_b"], tmp_p / "cmp.md")
-        assert "H5_Sim" in md and "D_Naive" in md and "100.0%" in md and "0.0%" in md
+        md = compare_systems.compare_reports([tmp_p / "rep_a", tmp_p / "rep_b"], tmp_p / "cmp.md", tasks_dir=root / "tasks" / "v1")
+        assert "H5_Sim" in md and "D_Naive" in md and "100.0%" in md and "0.0%" in md and "Flow Dyn" in md
+
+
+def test_video_metrics_scoring_and_blind_judge():
+    from eval import compare_systems, scoring, video_metrics
+
+    # 1. Video metrics: blank/frozen detection + optical flow & sharpness + graceful CLIP/DINO skip
+    blank = np.zeros((10, 120, 160, 3), dtype=np.float32)
+    vm_blank = video_metrics.eval_video_metrics(blank, prompt="test", mode="full")
+    assert vm_blank["temporal"]["is_blank_or_corrupt"] is True
+    assert vm_blank["temporal"]["is_frozen_static"] is True
+    assert vm_blank["flow_sharpness"]["status"] == "ok"
+    assert vm_blank["clip"]["status"] in ("ok", "skipped_missing_dependency")
+    assert vm_blank["dino"]["status"] in ("ok", "skipped_missing_dependency")
+
+    moving = np.full((12, 120, 160, 3), 0.25, dtype=np.float32)
+    for f in range(12):
+        _draw_disc(moving[f], 25 + f * 9, 60, 14, [0.9, 0.2, 0.2])
+    vm_mov = video_metrics.eval_video_metrics(moving, prompt="red ball moving", mode="fast")
+    assert vm_mov["temporal"]["is_blank_or_corrupt"] is False
+    assert vm_mov["temporal"]["is_frozen_static"] is False
+    assert vm_mov["flow_sharpness"]["flow_dynamic_degree"] > 0.0
+
+    # 2. Blind leak redaction & style calibration guard
+    redacted = vlm_judge.redact_blind_text("Generated by Minimax-H3 via ComfyUI -> foo/bar.mp4 Pure-DiT")
+    assert "minimax" not in redacted.lower() and "comfyui" not in redacted.lower() and ".mp4" not in redacted.lower()
+
+    cal = vlm_judge._finalize_parsed(
+        {"rubrics": [{"id": "r1"}, {"id": "r2"}]},
+        {
+            "visual_style_detected": "2d_vector_graphic",
+            "graphic_clarity_raw": 0.96,
+            "photorealism_raw": 0.88,
+            "rubrics": {"r1": 2, "r2": 2},
+        },
+        presentation_target="mixed",
+    )
+    assert cal["photorealism_raw"] <= 0.20 and cal["graphic_clarity_raw"] == 0.96
+
+    # 3. Symmetric bottleneck AND-gate: high precision + 0 photorealism FAILS R3 mixed, PASSES R1 graphic_clarity!
+    t_r3 = {"task_id": "R3a_01", "regime": "R3_hybrid"}
+    t_r1 = {"task_id": "R1_01", "regime": "R1_pure_code"}
+    turn = {
+        "turn_id": 1,
+        "rubrics": [
+            {"id": "r1", "dimension": "controllability"},
+            {"id": "r2", "dimension": "seam"},
+        ],
+    }
+    vlm_vec = {
+        "status": "ok",
+        "rubrics": {"r1": 2, "r2": 2},
+        "graphic_clarity_raw": 0.98,
+        "photorealism_raw": 0.10,
+        "visual_style_detected": "2d_vector_graphic",
+        "injection_suspected": False,
+    }
+    s_r3 = scoring.score_turn_decoupled(t_r3, turn, {"c1": {"passed": True}}, vlm_vec, vm_mov)
+    assert s_r3["joint_pass"] is False and s_r3["axis_scores"]["presentation"] == 0.10
+    assert s_r3["rsi_feedback"]["bottleneck_axis"] == "presentation"
+
+    s_r1 = scoring.score_turn_decoupled(t_r1, turn, {"c1": {"passed": True}}, vlm_vec, vm_mov)
+    assert s_r1["joint_pass"] is True and s_r1["axis_scores"]["presentation"] == 0.98
+
+    # Visual prompt-injection flag hard-blocks pass
+    vlm_inj = dict(vlm_vec, injection_suspected=True)
+    s_inj = scoring.score_turn_decoupled(t_r1, turn, {"c1": {"passed": True}}, vlm_inj, vm_mov)
+    assert s_inj["joint_pass"] is False and "injection_suspected" in s_inj["constraint_violations"]
+
+    # 4. Lexicographic ranking prefers passing candidate over high-realism blocked candidate
+    k_pass = scoring.lexicographic_rank_key({"joint_pass": True, "constraint_violations": [], "axis_scores": {"joint_score": 0.72}, "rsi_feedback": {"axis_gaps": {"precision": 0.1}}, "compute_proxy": {"dit_pixel_fraction": 0.5, "dit_calls": 1}})
+    k_fail = scoring.lexicographic_rank_key({"joint_pass": False, "constraint_violations": ["c1"], "axis_scores": {"joint_score": 0.0}, "rsi_feedback": {"axis_gaps": {"precision": 1.0}}, "compute_proxy": {"dit_pixel_fraction": 1.0, "dit_calls": 1}})
+    assert k_pass > k_fail
+
+    # 5. Cross-judge agreement helper
+    rep_x = {"results": [{"task_id": "R1_01", "turn_id": 1, "joint_pass": True, "axis_scores": {"joint_score": 0.90}, "vlm_judge": {"rubrics": {"r1": 2, "r2": 2}}}]}
+    rep_y = {"results": [{"task_id": "R1_01", "turn_id": 1, "joint_pass": True, "axis_scores": {"joint_score": 0.85}, "vlm_judge": {"rubrics": {"r1": 2, "r2": 1}}}]}
+    agr = compare_systems.cross_judge_agreement(rep_x, rep_y)
+    assert agr["pass_agreement"] == 1.0 and agr["rubric_within_1"] == 1.0 and agr["rubric_exact"] == 0.5
 
 
 if __name__ == "__main__":

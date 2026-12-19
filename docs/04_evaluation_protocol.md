@@ -1,46 +1,56 @@
-# Step 4：评测方法设计（全面性 × Novelty × 跨路线公平）
+# Step 4：评测方法设计（v2 定稿：全面性 × Novelty × 跨路线公平）
 
-> 对应飞书规划：**Data 组 Step 4**——“针对不同的任务，造出来评测的方式，评哪些内容？由谁评测？首先要确保全面，其次要提升 novelty”。
+> 对应飞书规划：**Data 组 Step 4** 与群内讨论共识——针对 Code vs. DiT 能力边界，建立 **「客观硬门槛 + 1:1 ROI 放大细评 + 双序盲测 Pairwise BT-Elo + 人类校准」** 的四层双轨评测体系。
 
-## 1. 为什么常规评测方案会误判 Code vs. DiT？
+---
 
-文献调研揭示两个必须用协议设计解决的系统性陷阱：
-1. **RigidBench (`arXiv:2608.15555`)**：纯 DiT 视频的像素结构相似度（SSIM）与 3D 物理轨迹误差呈高达 `r = 0.89` 的正相关——画面越逼真、结构越稳定，物理轨迹可能错得越离谱。**只用画质分或 VLM 主观印象分，会系统性偏袒“好看但物理错”的 DiT。**
-2. **CodingVBench (`arXiv:2611.36927`)**：传统 VBench 的识别类模块会**误杀 26.1% 合格的 Code 渲染视频**（因渲染风格差异），同时**放过约 75% 未完成动作事件的扩散视频**。**跨路线比较禁止直接沿用旧 VBench 语义分类器。**
+## 1. 为什么传统评测方案会误判 Code vs. DiT？
+
+文献调研与组内真实实验共同揭示了三个必须通过评测协议消除的偏差：
+1. **RigidBench（`arXiv:2608.15555`）**：纯 DiT 视频像素结构相似度（SSIM）与 3D 物理轨迹误差呈高达 $r = 0.89$ 的正相关——**画面越流畅稳定，物理可能错得越离谱**。只打主观真实感分，会系统性偏袒“好看但做错”的 DiT。
+2. **CodingVBench（`arXiv:2611.36927`）**：传统 VBench 识别类模块会**误杀 26.1% 合格的 Code 渲染视频**（因非写实风格），同时**放过约 75% 未完成动作事件的扩散视频**。
+3. **组内 `Astra` 与 `MiniMax-H3` 实测教训**：
+   - **Pointwise 绝对分易同分**：粗粒度单条打分时，Pure-Code 与 Hybrid 的分数容易坍缩到同一档位；必须用 **盲测 Pairwise + Bradley-Terry Elo** 拉开细粒度区分度。
+   - **全图缩略图会稀释局部细节**：Hybrid 中 DiT 生成的火焰/蒸汽/贴图局部常只占画面 15%–35%，压成小图送 VLM 会丢失质感差异；必须附带 **1:1 原生分辨率 ROI 裁剪特写**。
 
 ---
 
 ## 2. 评哪些内容？—— 四大评测支柱
 
-### 支柱一：细粒度可控性（Fine-Grained Controllability）
-* **文字与数值精度**：目标条件化 OCR（CER/WER、多字符串跨帧保持率、公式/读数精确匹配），借鉴 `TextVBench` / `VTR-Bench`。
-* **定量物理与机构运动**：基于 `physics_ref` 仿真真值计算：加速度相对误差、周期相对误差、弹性碰撞速度交换比、弹跳衰减比、多体轨迹 RMSE、几何传动比（`eval/physics_gt.py` + `eval/trackers.py`）。
-* **时空布局与相机**：多目标计数准确率（`count_acc`）、出现顺序准确率（`order_acc`）、关键帧到达时间误差（`timing_err_s`）、起止关键帧定位一致性（`KeyFrame-Compass` 维度）、相机轨迹旋转/平移误差（DROID-SLAM `RotErr/TransErr`）。
+### 支柱一：细粒度可控性与逻辑（Track-1 确定性硬指标）
+* **目标条件化 OCR + 符号分隔与时序递增校验**（`eval/ocr_eval.py`）：
+  * 计算目标字符串 `Mean CER` 与命中率（自动处理 `=`、`|`、单位间空格及 `" | "` 多字段分隔子句，避免误杀规范排版）；
+  * 对时间轴/阶段标签（如 `R3a_01` 的 `00:00 → 00:08`）执行 `eval_text_order` 单调递增校验，直接抓出“字像但时间逻辑错乱”的扩散幻觉。
+* **定量物理与机构运动真值**（`eval/physics_gt.py` + `eval/trackers.py`）：
+  * 基于解析解 / RK4 数值真值自动跟踪目标质心，计算斜坡加速度、抛体 RMSE 与高跨比、单摆周期、一维弹性碰撞动量交换比、弹跳高度衰减比 $e^2$。
+* **多轮局部防漂移与跨轮累积漂移**（`eval/preservation.py`）：
+  * 测量编辑 Mask 外的 `outside_mask_psnr`（$\ge 28\text{ dB}$）、`outside_mask_ssim` 与非预期改动率 `UCR`（$\le 0.08$）；第 3 轮同时强制检验 **`Turn 1 → Turn 3` 累积漂移**，并支持跨分辨率（如 `864×480` 基底 + `640×384` 局部重绘）自适应对齐比较。
 
-### 支柱二：视觉真实感与有机完整性（Visual Realism & Organic Fidelity）
-* **通用视觉真实感与时序稳定**：天然光照、材质反射、帧间闪烁度（`temporal_flicker_l1`）、运动平滑度（`motion_smoothness`），配合 VLM Realism Rubric / VideoScore2。
-* **人体与生物解剖完整性**：手指数目、面部结构、肢体连贯性与身份/衣着跨帧保持（`VBench-2.0 Human Fidelity` 与 `CodeVid-Bench Body Integrity`）。
+### 支柱二：视觉真实感与局部质感（Track-2A + 1:1 ROI 特写）
+* **自动/指定 ROI 1:1 原图特写**（`eval/roi_crops.py`）：自动提取高动态热区（`ROI-Motion`：火焰、流体、交互手部）与高细节区（`ROI-Detail`：文字、表盘、结构边），避免缩略图失真。
+* **五档锚定 `0–10` 真实感与融合分**（`realism_0_10`、`seam_0_10`）：
+  * `0–2`：几何崩坏或严重伪影；`3–4`：扁平矢量/塑料感程序化 CG；`5–6`：初具写实但有闪烁或贴纸感（Sticker Effect）；`7–8`：照片级光影材质，仅微瑕；`9–10`：电影/广播级真实感与无缝跨层光影融合。
 
-### 支柱三：Hybrid 与多轮改稿专属 Novelty 指标（差异化核心）
-1. **跨层融合与光影一致性（Cross-Layer Seam & Lighting Coherence）**（专评 `R3a`/`R3c`）：
-   * 前景 Code 层与背景 DiT 层之间的遮挡关系是否正确、色温/阴影/反光是否融为一体，拒绝廉价“贴纸感（Sticker Effect）”。
-2. **局部编辑非预期改动率与跨轮累积漂移（Edit Locality & Cumulative Cross-Turn Drift）**（专评 `R3c` 2–3 轮改稿）：
-   * Mask 外保真度：`outside_mask_psnr`、`outside_mask_ssim`（借鉴 `FiVE` / `VPBench`）。
-   * **Unintended Change Rate（`UCR`）**：借鉴 `Vector-Bench`，统计非编辑区域中像素变化超过阈值 $\delta$ 的比例；在 Turn 3 上同时检验 **Turn 2 历史编辑是否被意外覆盖（`cumulative_drift`）**。
-3. **跨轮确定性重算占比（Decoupled Re-Computation Ratio）**（网络无关的效率代理量）：
-   * 遵照组内讨论，不测受网络波动影响的 API 墙钟时间与美元账单，仅记录**确定性重算代理**：`dit_calls`、`dit_pixel_fraction`（被 DiT 重绘的面积×帧占比）、`frames_reused_from_prev_turn`（改稿时复用的前轮帧比例）。这能无争议地量化 W3/W5 在局部改稿时的结构性优势。
+### 支柱三：跨路线公平打分与网络无关效率（Accuracy-Aware + Compute Proxy）
+* **防偏置准确性惩罚分（OmniEdit-Bench 公式）**：
+  $$\text{JointScore} = \frac{\text{Realism}_{0\text{-}10}}{10} \times \bigl(0.25 + 0.75 \times \text{CompletionRate}\bigr)$$
+  其中 $\text{CompletionRate}$ 来自每轮 **5–6 条原子二值 Yes/No Rubric**。
+* **单题及格门禁（`Joint Pass`）**：`track1_pass_rate >= 0.75`（无 Track-1 项则豁免）**且** `completion_rate >= 0.75` **且** `accuracy_aware_score >= 0.65`。
+* **网络无关效率代理（单独成列，不污染能力分）**：遵照组内共识，不测受网络/并发波动的墙钟耗时与 API 账单，仅报告确定性重算代价：`dit_calls`、`dit_pixel_fraction`（被 DiT 重绘的像素×帧占比）与 `frames_reused_from_prev_turn`（改稿复用比例）。
 
-### 支柱四：跨路线公平联合打分（Accuracy-Aware Joint Scoring）
-* 借鉴 `OmniEdit-Bench` 的**准确性惩罚机制（Accuracy-Aware Penalty）**：
-  $$\text{JointScore} = \text{Realism}_{[0,1]} \times \bigl(0.25 + 0.75 \times \text{TaskCompletionRate}\bigr)$$
-* 同时报告**三维解耦轮廓** `(Control_Pass, Realism_Score, Preservation_Pass)`，并按 `eval/compare_systems.py` 汇总为 **Regime × System 能力边界表**，拒绝用单一均值掩盖各路线的能力断点。
+### 支柱四：三轴双序盲测 Pairwise Arena + Bradley-Terry Elo（Track-2B 核心新增）
+* **AB / BA 双序盲评消除位置偏置**（`eval/pairwise_elo.py`）：每对对比视频隐藏模型名并生成“对齐关键帧 + 1:1 ROI 放大 + Track-1 证据卡”拼图，分别以 `(A, B)` 与 `(B, A)` 两序独立裁判；双序一致才记 `Win/Loss`，矛盾记 `Tie`。
+* **三轴解耦投票**：每对对比独立评三票——**`Ctrl-Win`（可控与逻辑）**、**`Real-Win`（ROI 视觉真实感）**、**`Overall-Win`（综合与融合）**。
+* **阶序无关 Bradley-Terry MLE → Elo（含 1000 次 Bootstrap 95% CI）**：对胜负矩阵用 MM 迭代求解 Bradley-Terry 最大似然强度 $\theta_i$，映射为均值 1000 的 Elo 分：
+  $$E_i = 1000 + 400 \log_{10}\!\left(\frac{\theta_i}{\text{geomean}(\theta)}\right)$$
+  分别统计整体及 `R1 / R2 / R3` 分区排行榜，彻底消除跨路线单轴掩盖与 Pointwise 同分问题。
 
 ---
 
-## 3. 由谁评测？—— 三级协同评估器架构
+## 3. 由谁评测？—— 三级协同评估器与人类工作台
 
-| 层级 | 评估器角色 | 负责内容 | 客观性与成本特点 |
+| 层级 | 模块 / 工具 | 职责 | 校验结果（已实测） |
 |---|---|---|---|
-| **Tier 1：确定性程序与感知专家模型** | `physics_gt` + 颜色/目标跟踪器（CoTracker/GroundingDINO） + 目标条件化 OCR + 像素 Diff/PSNR/SSIM/UCR + SLAM | 所有可精确量化的物理量、轨迹、计数/顺序/时刻、文字、mask 外保持 | **零裁判偏置、100% 可复现**，占 v0 全部约束的 ~75% |
-| **Tier 2：证据接地的多帧 VLM-as-a-Judge** | 多帧 Contact Sheet + **每轮 5–6 条原子二值 Yes/No Rubric**（支持开源 Qwen-VL / VideoScore2 或闭源 VLM API） | 复杂动作顺序、人体手脸完整性、跨层光影贴合（Seam）、真实感 | **任务完成导向**，避免被语义识别器误杀 Code 视频 |
-| **Tier 3：分层人类校准审计（v1 必做）** | 3 名独立标注员双盲评测（抽取 20–30% 分层样本 × 多路线视频） | 对 Tier 1 + Tier 2 联合打分做相关性验证 | 报告 Krippendorff's $\alpha$、Spearman $\rho$ 与 Pairwise Agreement（目标 $\ge 88\%$） |
+| **Tier 1：客观程序裁判** | `eval/physics_gt.py`、`eval/trackers.py`、`eval/ocr_eval.py`、`eval/preservation.py` | 物理轨迹/周期/碰撞/弹跳、OCR 及递增时序、Mask 外 PSNR/UCR/累积漂移 | `Diag_Exact_Code` = **100.0%** vs `Diag_Drifted_Physics` = **0.0%**；Real `MiniMax-H3` 60 题已产出全量 Track-1 诊断 |
+| **Tier 2：ROI 增强型 VLM-as-a-Judge & Arena** | `eval/vlm_judge.py`、`eval/roi_crops.py`、`eval/pairwise_elo.py` | 原子 Rubric + 锚定 0–10 分；AB/BA 盲测拼图 + 三轴 BT-Elo | 支持 `gemini`（可选原生视频 `VLM_SEND_VIDEO=1`）、`openai_compat`、`file_import` |
+| **Tier 3：交互式人类盲标与校准** | `audit/eval_workbench.html`、`audit/human_calibration.py` | 24 题分层盲标 + 盲测 Arena 人工投票 + 实时 JS BT-Elo 解算 | 报告 Krippendorff's $\alpha$（目标 $\ge 0.80$）、Pairwise Agreement 与 Spearman $\rho$ |

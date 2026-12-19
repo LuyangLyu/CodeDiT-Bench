@@ -291,8 +291,13 @@ def eval_bounce(frames, params, color="green", fps=16.0):
     # Find local maxima (peaks) separated by >= 3 frames and above 10% of initial height
     peaks_idx, _ = ndimage.find_peaks(h) if hasattr(ndimage, "find_peaks") else (None, None)
     # Simple numpy local-max peak finder (scipy.signal may or may not be needed)
-    peaks = [i for i in range(1, len(h) - 1) if h[i] >= h[i - 1] and h[i] > h[i + 1] and h[i] > 0.12 * h.max()]
-    # Deduplicate close peaks (< 0.25s)
+    peaks = []
+    if len(h) >= 2 and h[0] > h[1] and h[0] > 0.12 * h.max():
+        peaks.append(0)
+    peaks.extend(
+        i for i in range(1, len(h) - 1) if h[i] >= h[i - 1] and h[i] > h[i + 1] and h[i] > 0.12 * h.max()
+    )
+    # Deduplicate close peaks (< 0.22s)
     filtered = []
     for p in peaks:
         if not filtered or (t[p] - t[filtered[-1]]) >= 0.22:
@@ -311,7 +316,7 @@ def eval_bounce(frames, params, color="green", fps=16.0):
         "mean_rebound_ratio": round(mean_ratio, 4) if ratios else None,
         "gt_rebound_ratio": round(gt_ratio, 4),
         "rel_error": round(float(rel_err), 4),
-        "passed": bool(len(peak_heights) >= 4 and rel_err <= 0.30),
+        "passed": bool(len(peak_heights) >= 3 and rel_err <= 0.30),
     }
 
 

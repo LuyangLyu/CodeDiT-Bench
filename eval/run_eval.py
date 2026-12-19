@@ -10,7 +10,7 @@ from pathlib import Path
 import jsonschema
 import numpy as np
 
-from . import ocr_eval, preservation, trackers, video_io, vlm_judge
+from . import ocr_eval, preservation, roi_crops, scoring, trackers, video_io, video_metrics, vlm_judge
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -60,6 +60,10 @@ def _eval_constraint(task, turn, constraint, frames, meta, prev_frames, turn1_fr
         return {"status": "ok", "dx_norm": round(dx, 4), "detection_rate": round(tr["detection_rate"], 4), "passed": ok}
 
     # Text / OCR constraints
+    if constraint["verifier"] == "ocr" and ctype == "order" and "events" in spec:
+        cer_max = constraint.get("tolerance", {}).get("cer_max", 0.08)
+        return ocr_eval.eval_text_order(frames, spec["events"], cer_max=cer_max)
+
     if constraint["verifier"] == "ocr" and ("strings" in spec or "lines" in spec):
         targets = spec.get("strings") or spec.get("lines")
         cer_max = constraint.get("tolerance", {}).get("cer_max", 0.05)
@@ -110,7 +114,40 @@ def _aggregate(results, key):
     return out
 
 
-def evaluate_submissions(tasks_dir, submissions_dir, out_dir, vlm_backend="none", system_id=None):
+def _summarize_video_metrics(results):
+    def _m(vals):
+        xs = [float(v) for v in vals if isinstance(v, (int, float))]
+        return round(float(np.mean(xs)), 4) if xs else None
+
+    return {
+        "n_records": len(results),
+        "mean_temporal_flicker_l1": _m([(r.get("video_metrics", {}).get("temporal") or {}).get("temporal_flicker_l1") for r in results]),
+        "mean_motion_smoothness": _m([(r.get("video_metrics", {}).get("temporal") or {}).get("motion_smoothness") for r in results]),
+        "mean_flow_dynamic_degree": _m([(r.get("video_metrics", {}).get("flow_sharpness") or {}).get("flow_dynamic_degree") for r in results]),
+        "mean_flow_smoothness": _m([(r.get("video_metrics", {}).get("flow_sharpness") or {}).get("flow_motion_smoothness") for r in results]),
+        "mean_laplacian_sharpness": _m([(r.get("video_metrics", {}).get("flow_sharpness") or {}).get("laplacian_sharpness") for r in results]),
+        "mean_clip_text_video_sim": _m([(r.get("video_metrics", {}).get("clip") or {}).get("clip_text_video_sim") for r in results]),
+        "mean_clip_temporal_consistency": _m([(r.get("video_metrics", {}).get("clip") or {}).get("clip_temporal_consistency") for r in results]),
+        "mean_dino_subject_consistency": _m([(r.get("video_metrics", {}).get("dino") or {}).get("dino_subject_consistency") for r in results]),
+        "mean_dino_first_frame_consistency": _m([(r.get("video_metrics", {}).get("dino") or {}).get("dino_first_frame_consistency") for r in results]),
+        "mean_dino_turn_consistency": _m([(r.get("video_metrics", {}).get("dino") or {}).get("dino_turn_consistency") for r in results]),
+        "n_blank_or_corrupt": sum(1 for r in results if (r.get("video_metrics", {}).get("temporal") or {}).get("is_blank_or_corrupt")),
+        "n_frozen_static": sum(1 for r in results if (r.get("video_metrics", {}).get("temporal") or {}).get("is_frozen_static")),
+        "n_abrupt_jump": sum(1 for r in results if (r.get("video_metrics", {}).get("temporal") or {}).get("has_abrupt_jump")),
+    }
+
+
+def evaluate_submissions(
+    tasks_dir,
+    submissions_dir,
+    out_dir,
+    vlm_backend="none",
+    system_id=None,
+    emit_roi=True,
+    video_metrics_mode="fast",
+    judge_model=None,
+    usd_budget=None,
+):
     tasks_dir, submissions_dir, out_dir = Path(tasks_dir), Path(submissions_dir), Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     contacts_dir = out_dir / "contacts"
@@ -134,6 +171,7 @@ def evaluate_submissions(tasks_dir, submissions_dir, out_dir, vlm_backend="none"
         raise ValueError("Submission schema validation failed:\n" + "\n".join(schema_errors))
 
     loaded_videos = {}
+    prev_turn_passed_map = {}
     results = []
     for rec in sorted(records, key=lambda r: (r["task_id"], r["turn_id"])):
         tid, turn_id = rec["task_id"], rec["turn_id"]
@@ -153,6 +191,34 @@ def evaluate_submissions(tasks_dir, submissions_dir, out_dir, vlm_backend="none"
         video_io.save_contact_sheet(
             frames, cs_path, title=f"{tid} t{turn_id} | {rec['workflow']} ({rec['system']})"
         )
+        roi_path = None
+        if emit_roi:
+            roi_path = contacts_dir / f"{tid}_t{turn_id}_{rec['workflow']}_roi.png"
+            roi_crops.save_roi_zoom_panel(
+                frames, roi_path, title=f"{tid} t{turn_id} | {rec['workflow']} ({rec['system']}) — Overview + 1:1 ROI"
+            )
+        ba_path = None
+        if emit_roi and prev_frames is not None:
+            ba_path = contacts_dir / f"{tid}_t{turn_id}_{rec['workflow']}_before_after.png"
+            roi_crops.save_pairwise_plate(
+                prev_frames,
+                frames,
+                ba_path,
+                label_a=f"BEFORE (Turn {turn_id - 1})",
+                label_b=f"AFTER (Turn {turn_id})",
+                title=f"{tid} Edit Comparison (Turn {turn_id - 1} -> {turn_id})",
+            )
+
+        motion_req = True
+        if task.get("axes", {}).get("precision_axes") == ["none"] or task.get("motion_required") is False:
+            motion_req = task.get("motion_required", True)
+        vmetrics = video_metrics.eval_video_metrics(
+            frames,
+            prompt=turn.get("instruction", ""),
+            prev_frames=prev_frames,
+            motion_required=motion_req,
+            mode=video_metrics_mode,
+        )
 
         constraint_evals = {
             c["id"]: _eval_constraint(task, turn, c, frames, meta, prev_frames, turn1_frames=turn1_frames)
@@ -161,16 +227,32 @@ def evaluate_submissions(tasks_dir, submissions_dir, out_dir, vlm_backend="none"
         t1_bools = [v["passed"] for v in constraint_evals.values() if isinstance(v.get("passed"), bool)]
         track1_pass_rate = round(sum(t1_bools) / len(t1_bools), 4) if t1_bools else None
 
-        vlm_res = vlm_judge.score_with_vlm(task, turn, cs_path, backend=vlm_backend)
+        vlm_res = vlm_judge.score_with_vlm(
+            task,
+            turn,
+            cs_path,
+            backend=vlm_backend,
+            roi_panel_path=roi_path,
+            before_after_path=ba_path,
+            video_path=vpath,
+            model_override=judge_model,
+            usd_budget=usd_budget,
+        )
         vlm_clean = {k: v for k, v in vlm_res.items() if k != "prompt"}
+        if roi_path is not None and "roi_panel" not in vlm_clean:
+            vlm_clean["roi_panel"] = str(roi_path)
+        if ba_path is not None and "before_after_panel" not in vlm_clean:
+            vlm_clean["before_after_panel"] = str(ba_path)
 
-        joint_pass = None
-        if vlm_clean.get("status") == "ok":
-            t1_ok = True if track1_pass_rate is None else (track1_pass_rate >= 0.75)
-            vlm_ok = (vlm_clean.get("completion_rate", 0.0) >= 0.75) and (
-                vlm_clean.get("accuracy_aware_score", 0.0) >= 0.65
-            )
-            joint_pass = bool(t1_ok and vlm_ok)
+        prev_ok = prev_turn_passed_map.get((tid, turn_id - 1), True) if turn_id > 1 else True
+        decoupled = scoring.score_turn_decoupled(
+            task, turn, constraint_evals, vlm_clean, video_metrics=vmetrics, prev_turn_passed=prev_ok
+        )
+        joint_pass = decoupled["joint_pass"]
+        if joint_pass is None:
+            prev_turn_passed_map[(tid, turn_id)] = (track1_pass_rate is None or track1_pass_rate >= 0.75) and not decoupled["constraint_violations"]
+        else:
+            prev_turn_passed_map[(tid, turn_id)] = bool(joint_pass)
 
         results.append({
             "task_id": tid,
@@ -182,9 +264,13 @@ def evaluate_submissions(tasks_dir, submissions_dir, out_dir, vlm_backend="none"
             "video_meta": meta,
             "compute_proxy": rec["compute_proxy"],
             "signal_diagnostics": trackers.eval_video_basic(frames),
+            "video_metrics": vmetrics,
             "constraints": constraint_evals,
             "track1_pass_rate": track1_pass_rate,
             "vlm_judge": vlm_clean,
+            "axis_scores": decoupled["axis_scores"],
+            "constraint_violations": decoupled["constraint_violations"],
+            "rsi_feedback": decoupled["rsi_feedback"],
             "joint_pass": joint_pass,
             "contact_sheet": str(cs_path),
         })
@@ -197,6 +283,7 @@ def evaluate_submissions(tasks_dir, submissions_dir, out_dir, vlm_backend="none"
         "n_evaluated": len(results),
         "regime_summary": _aggregate(results, "regime"),
         "subtask_summary": _aggregate(results, "subtask"),
+        "video_metrics_summary": _summarize_video_metrics(results),
         "results": results,
     }
     jsonschema.validate(instance=report, schema=rep_schema)
@@ -217,15 +304,30 @@ def evaluate_submissions(tasks_dir, submissions_dir, out_dir, vlm_backend="none"
         jp = f"{s['joint_pass_rate']:.2%}" if s["joint_pass_rate"] is not None else "pending VLM"
         lines.append(f"| {reg} | {s['n_records']} | {s['n_track1_scored']} | {mr} | {jp} |")
 
-    lines.extend(["", "## Per-Record Details", "", "| Task | Turn | Subtask | Workflow | Track-1 Pass | Details |", "|---|---:|---|---|---:|---|"])
+    vms = report["video_metrics_summary"]
+    lines.extend([
+        "",
+        "## Video Metrics Summary",
+        "",
+        f"- Flow dynamic degree: `{vms.get('mean_flow_dynamic_degree')}` | Flow smoothness: `{vms.get('mean_flow_smoothness')}` | Sharpness: `{vms.get('mean_laplacian_sharpness')}`",
+        f"- CLIP (text-video / temp): `{vms.get('mean_clip_text_video_sim')}` / `{vms.get('mean_clip_temporal_consistency')}`",
+        f"- DINOv2 (subject / first-frame / turn): `{vms.get('mean_dino_subject_consistency')}` / `{vms.get('mean_dino_first_frame_consistency')}` / `{vms.get('mean_dino_turn_consistency')}`",
+        f"- Anomalies (blank / frozen / abrupt jump): `{vms.get('n_blank_or_corrupt')}` / `{vms.get('n_frozen_static')}` / `{vms.get('n_abrupt_jump')}`",
+        "",
+        "## Per-Record Details",
+        "",
+        "| Task | Turn | Subtask | Workflow | Track-1 Pass | Bottleneck | Details |",
+        "|---|---:|---|---|---:|---|---|",
+    ])
     for r in results:
         pr = f"{r['track1_pass_rate']:.2%}" if r["track1_pass_rate"] is not None else "—"
+        bneck = r.get("rsi_feedback", {}).get("bottleneck_axis", "—")
         bits = [
             f"{cid}:{'pass=' + str(cv.get('passed')) if cv.get('status') == 'ok' else cv.get('status')}"
             for cid, cv in r["constraints"].items()
             if cv.get("status") != "requires_vlm_or_custom_verifier"
         ]
-        lines.append(f"| {r['task_id']} | {r['turn_id']} | {r['subtask']} | {r['workflow']} | {pr} | {'; '.join(bits) or 'VLM rubric ready'} |")
+        lines.append(f"| {r['task_id']} | {r['turn_id']} | {r['subtask']} | {r['workflow']} | {pr} | `{bneck}` | {'; '.join(bits) or 'VLM rubric ready'} |")
 
     (out_dir / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return report
@@ -237,10 +339,26 @@ def main():
     ap.add_argument("--submissions", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--system-id", default=None)
-    ap.add_argument("--vlm-backend", default="none", choices=["none", "openai_compat"])
+    ap.add_argument(
+        "--vlm-backend",
+        default="none",
+        choices=["none", "fal", "gemini", "openai_compat", "anthropic", "file_import"],
+    )
+    ap.add_argument("--judge-model", default=None, help="Override VLM judge model ID")
+    ap.add_argument("--usd-budget", type=float, default=None, help="Hard USD spend cap for live VLM calls")
+    ap.add_argument("--video-metrics", default="fast", choices=["fast", "auto", "full"], help="fast: flow+sharpness+anomalies; full/auto: +CLIP & DINOv2")
+    ap.add_argument("--no-roi", action="store_true", help="Disable generating 1:1 ROI zoom inspection panels")
     args = ap.parse_args()
     rep = evaluate_submissions(
-        args.tasks, args.submissions, args.out, vlm_backend=args.vlm_backend, system_id=args.system_id
+        args.tasks,
+        args.submissions,
+        args.out,
+        vlm_backend=args.vlm_backend,
+        system_id=args.system_id,
+        emit_roi=not args.no_roi,
+        video_metrics_mode=args.video_metrics,
+        judge_model=args.judge_model,
+        usd_budget=args.usd_budget,
     )
     print(f"Evaluated {rep['n_evaluated']} records -> {args.out}")
 

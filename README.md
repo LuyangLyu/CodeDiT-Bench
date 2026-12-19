@@ -19,7 +19,7 @@ tasks/v1_full/                          120 full frontier tasks + manifest.jsonl
 scripts/                                build_assets.py, task_seed_defs.py, run_local_baselines.py, export_task_review_doc.py, generate_h3_report.py, run_h3_full_bench.py
 infra/                                  h3_sdcpp_runner.py (unified Phase 1 + Phase 2 HTTP gateway), h3_phase2_worker.py (ComfyUI ControlNet & Inpainting worker)
 audit/                                  quality_audit.py, human_calibration.py, paper LaTeX tables, taxonomy_overview.svg, benchmark_explorer.html
-eval/                                   physics_gt, video_io, trackers, preservation (cumulative UCR), ocr_eval, vlm_judge, run_eval, compare_systems
+eval/                                   physics_gt, video_io, trackers, preservation (cumulative UCR), ocr_eval (+ temporal order), roi_crops, video_metrics (flow/sharpness/CLIP/DINOv2/anomalies), scoring (symmetric AND bottleneck gate + RSI feedback), vlm_judge (blind calibrated fal/gemini/openai_compat/anthropic), pairwise_elo (dual-MP4 AB/BA BT-Elo), run_eval, compare_systems (paired bootstrap + contrast flip + cross-judge audit)
 survey/                                 95-entry verified literature CSV + survey reports
 build_v1.py / build_v1_full.py / validate.py / test_eval.py
 ```
@@ -39,9 +39,9 @@ python -m eval.compare_systems --reports reports/sysA reports/sysB --tasks tasks
 ```
 
 ## Key Deliverables & Documentation Index (`v1_full`: 120 Tasks / 755 Rubrics / 16 Contrast Pairs)
-1. **MiniMax-H3 服务与接口文档**: [`docs/H3_API_GUIDE.md`](docs/H3_API_GUIDE.md) · [`infra/h3_sdcpp_runner.py`](infra/h3_sdcpp_runner.py) · [`infra/h3_phase2_worker.py`](infra/h3_phase2_worker.py)
-2. **Benchmark 题目评审全文档（120 题全量）**: [`docs/BENCHMARK_TASK_REVIEW_FULL.md`](docs/BENCHMARK_TASK_REVIEW_FULL.md) · [`audit/benchmark_explorer.html`](audit/benchmark_explorer.html) · [`audit/human_calibration.py`](audit/human_calibration.py)
-3. **Pure-DiT（MiniMax-H3）实测评测文档**: [`docs/H3_BENCH_EVAL_REPORT.md`](docs/H3_BENCH_EVAL_REPORT.md) · [`docs/h3_full_v1/summary.md`](docs/h3_full_v1/summary.md) · [`scripts/run_h3_full_bench.py`](scripts/run_h3_full_bench.py)
-4. **MiniMax-H3 生成样例展示（Phase 1/2 实测 MP4 与接触表）**: [`docs/H3_SAMPLES_SHOWCASE.md`](docs/H3_SAMPLES_SHOWCASE.md) · [`docs/h3_samples/`](docs/h3_samples/)
-5. **完整评分流程指南**: [`docs/SCORING_WORKFLOW_GUIDE.md`](docs/SCORING_WORKFLOW_GUIDE.md)
+1. **统一评测方案定稿（v3：融合 `zihan` 盲评校准 + CLIP/DINOv2/光流 + 对称 AND 短板门控 + RSI 诊断 + 双视频 Pairwise BT-Elo）**: [`docs/EVALUATION_PLAN_FINAL.md`](docs/EVALUATION_PLAN_FINAL.md) · [`docs/04_evaluation_protocol.md`](docs/04_evaluation_protocol.md) · [`docs/SCORING_WORKFLOW_GUIDE.md`](docs/SCORING_WORKFLOW_GUIDE.md)
+2. **交互式人类评审与盲测校准工作台**: [`audit/eval_workbench.html`](audit/eval_workbench.html) · [`audit/benchmark_explorer.html`](audit/benchmark_explorer.html) · [`audit/human_calibration.py`](audit/human_calibration.py)
+3. **MiniMax-H3 服务与接口文档（无鉴权直连 `server39` GPU 1）**: [`docs/H3_API_GUIDE.md`](docs/H3_API_GUIDE.md) · [`infra/h3_sdcpp_runner.py`](infra/h3_sdcpp_runner.py) · [`infra/h3_phase2_worker.py`](infra/h3_phase2_worker.py)
+4. **Benchmark 题目评审全文档（120 题全量）**: [`docs/BENCHMARK_TASK_REVIEW_FULL.md`](docs/BENCHMARK_TASK_REVIEW_FULL.md)
+5. **Pure-DiT（MiniMax-H3）实测评测文档与样例展示**: [`docs/H3_BENCH_EVAL_REPORT.md`](docs/H3_BENCH_EVAL_REPORT.md) · [`docs/h3_full_v1/summary.md`](docs/h3_full_v1/summary.md) · [`docs/H3_SAMPLES_SHOWCASE.md`](docs/H3_SAMPLES_SHOWCASE.md) · [`docs/h3_samples/`](docs/h3_samples/)
 
