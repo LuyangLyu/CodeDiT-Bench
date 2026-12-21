@@ -4,15 +4,40 @@ Usage:
   python -m eval.run_eval --tasks tasks/v1 --submissions submissions/<sys> --out reports/<sys>
 """
 import argparse
+import hashlib
+import io
 import json
 from pathlib import Path
 
 import jsonschema
 import numpy as np
+from PIL import Image
 
 from . import ocr_eval, preservation, roi_crops, scoring, trackers, video_io, video_metrics, vlm_judge
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def _file_sha256(path):
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _load_ref_images(task, registry):
+    images = {}
+    for aid in task.get("asset_ids", []):
+        asset = registry[aid]
+        if asset["type"] != "image":
+            continue
+        data = (ROOT / asset["path"]).read_bytes()
+        if hashlib.sha256(data).hexdigest() != asset["sha256"]:
+            raise ValueError(f"Asset SHA-256 mismatch for {aid}")
+        with Image.open(io.BytesIO(data)) as image:
+            images[aid] = np.asarray(image.convert("RGB"))
+    return images
 
 
 def _eval_constraint(task, turn, constraint, frames, meta, prev_frames, turn1_frames=None):
@@ -91,6 +116,22 @@ def _eval_constraint(task, turn, constraint, frames, meta, prev_frames, turn1_fr
     return {"status": "requires_vlm_or_custom_verifier", "passed": None}
 
 
+def _axis_means(items):
+    means = {}
+    for key in ("clip_text_score", "clip_frame_consistency", "dino_subject_consistency",
+                "dino_preservation_similarity", "dino_asset_fidelity", "joint_score"):
+        values = []
+        for item in items:
+            axes = item.get("axis_scores") or {}
+            metrics = item.get("video_metrics") or {}
+            block = metrics.get(key.split("_")[0]) or {}
+            v = axes.get(key, (metrics.get("vision") or {}).get(key, block.get(key)))
+            if isinstance(v, (int, float)) and np.isfinite(v):
+                values.append(v)
+        means["mean_" + key] = round(float(np.mean(values)), 4) if values else None
+    return means
+
+
 def _aggregate(results, key):
     grouped = {}
     for r in results:
@@ -105,6 +146,7 @@ def _aggregate(results, key):
             if x["vlm_judge"].get("status") == "ok" and x["vlm_judge"].get("accuracy_aware_score") is not None
         ]
         out[k] = {
+            **_axis_means(items),
             "n_records": len(items),
             "n_track1_scored": len(t1),
             "mean_track1_pass_rate": round(float(np.mean(t1)), 4) if t1 else None,
@@ -120,6 +162,7 @@ def _summarize_video_metrics(results):
         return round(float(np.mean(xs)), 4) if xs else None
 
     return {
+        **_axis_means(results),
         "n_records": len(results),
         "mean_temporal_flicker_l1": _m([(r.get("video_metrics", {}).get("temporal") or {}).get("temporal_flicker_l1") for r in results]),
         "mean_motion_smoothness": _m([(r.get("video_metrics", {}).get("temporal") or {}).get("motion_smoothness") for r in results]),
@@ -128,7 +171,6 @@ def _summarize_video_metrics(results):
         "mean_laplacian_sharpness": _m([(r.get("video_metrics", {}).get("flow_sharpness") or {}).get("laplacian_sharpness") for r in results]),
         "mean_clip_text_video_sim": _m([(r.get("video_metrics", {}).get("clip") or {}).get("clip_text_video_sim") for r in results]),
         "mean_clip_temporal_consistency": _m([(r.get("video_metrics", {}).get("clip") or {}).get("clip_temporal_consistency") for r in results]),
-        "mean_dino_subject_consistency": _m([(r.get("video_metrics", {}).get("dino") or {}).get("dino_subject_consistency") for r in results]),
         "mean_dino_first_frame_consistency": _m([(r.get("video_metrics", {}).get("dino") or {}).get("dino_first_frame_consistency") for r in results]),
         "mean_dino_turn_consistency": _m([(r.get("video_metrics", {}).get("dino") or {}).get("dino_turn_consistency") for r in results]),
         "n_blank_or_corrupt": sum(1 for r in results if (r.get("video_metrics", {}).get("temporal") or {}).get("is_blank_or_corrupt")),
@@ -144,10 +186,16 @@ def evaluate_submissions(
     vlm_backend="none",
     system_id=None,
     emit_roi=True,
-    video_metrics_mode="fast",
+    video_metrics_mode="auto",
     judge_model=None,
     usd_budget=None,
+    clip_model=None,
+    dino_model=None,
+    vision_device=None,
+    vision_encoder=None,
+    cache_dir=ROOT / "cache",
 ):
+    vlm_judge._load_local_dotenv()
     tasks_dir, submissions_dir, out_dir = Path(tasks_dir), Path(submissions_dir), Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     contacts_dir = out_dir / "contacts"
@@ -178,6 +226,11 @@ def evaluate_submissions(
     if schema_errors:
         raise ValueError("Submission schema validation failed:\n" + "\n".join(schema_errors))
 
+    registry = {}
+    if video_metrics_mode != "fast":
+        assets = json.loads((ROOT / "assets" / "registry.json").read_text(encoding="utf-8"))
+        registry = {a["asset_id"]: a for a in assets["assets"]}
+    current_task = None
     loaded_videos = {}
     prev_turn_passed_map = {}
     results = []
@@ -186,6 +239,10 @@ def evaluate_submissions(
         if tid not in tasks:
             raise KeyError(f"Unknown task_id '{tid}' in {submissions_dir}")
         task = tasks[tid]
+        if current_task != tid:
+            loaded_videos.clear()
+            current_task = tid
+            task_ref_images = _load_ref_images(task, registry) if registry else {}
         turn = next(tr for tr in task["turns"] if tr["turn_id"] == turn_id)
         vpath = Path(rec["video_path"])
         if not vpath.is_absolute():
@@ -226,6 +283,15 @@ def evaluate_submissions(
             prev_frames=prev_frames,
             motion_required=motion_req,
             mode=video_metrics_mode,
+            fps=meta["fps"],
+            turn1_frames=turn1_frames,
+            ref_images=task_ref_images,
+            video_sha256=_file_sha256(vpath) if video_metrics_mode != "fast" else None,
+            cache_dir=cache_dir,
+            clip_model=clip_model,
+            dino_model=dino_model,
+            device=vision_device,
+            encoder=vision_encoder,
         )
 
         constraint_evals = {
@@ -320,6 +386,10 @@ def evaluate_submissions(
         f"- Flow dynamic degree: `{vms.get('mean_flow_dynamic_degree')}` | Flow smoothness: `{vms.get('mean_flow_smoothness')}` | Sharpness: `{vms.get('mean_laplacian_sharpness')}`",
         f"- CLIP (text-video / temp): `{vms.get('mean_clip_text_video_sim')}` / `{vms.get('mean_clip_temporal_consistency')}`",
         f"- DINOv2 (subject / first-frame / turn): `{vms.get('mean_dino_subject_consistency')}` / `{vms.get('mean_dino_first_frame_consistency')}` / `{vms.get('mean_dino_turn_consistency')}`",
+        f"- CLIPScore / CLIP-Frame / DINO-Subj / DINO-Pres / DINO-Asset: "
+        f"{vms['mean_clip_text_score']} / {vms['mean_clip_frame_consistency']} / {vms['mean_dino_subject_consistency']} / "
+        f"{vms['mean_dino_preservation_similarity']} / {vms['mean_dino_asset_fidelity']}",
+        f"- Mean Joint Score: {vms['mean_joint_score']}",
         f"- Anomalies (blank / frozen / abrupt jump): `{vms.get('n_blank_or_corrupt')}` / `{vms.get('n_frozen_static')}` / `{vms.get('n_abrupt_jump')}`",
         "",
         "## Per-Record Details",
@@ -354,7 +424,11 @@ def main():
     )
     ap.add_argument("--judge-model", default=None, help="Override VLM judge model ID")
     ap.add_argument("--usd-budget", type=float, default=None, help="Hard USD spend cap for live VLM calls")
-    ap.add_argument("--video-metrics", default="fast", choices=["fast", "auto", "full"], help="fast: flow+sharpness+anomalies; full/auto: +CLIP & DINOv2")
+    ap.add_argument("--video-metrics", default="auto", choices=["fast", "auto", "full"],
+                    help="fast skips neural metrics, auto attempts available encoders, full requires both")
+    ap.add_argument("--clip-model", help="CLIP model ID (overrides BOUNDARY_CLIP_MODEL)")
+    ap.add_argument("--dino-model", help="DINOv2 model ID (overrides BOUNDARY_DINO_MODEL)")
+    ap.add_argument("--vision-device", help="auto, cpu or cuda[:index] (overrides BOUNDARY_VISION_DEVICE)")
     ap.add_argument("--no-roi", action="store_true", help="Disable generating 1:1 ROI zoom inspection panels")
     args = ap.parse_args()
     rep = evaluate_submissions(
@@ -365,6 +439,9 @@ def main():
         system_id=args.system_id,
         emit_roi=not args.no_roi,
         video_metrics_mode=args.video_metrics,
+        clip_model=args.clip_model,
+        dino_model=args.dino_model,
+        vision_device=args.vision_device,
         judge_model=args.judge_model,
         usd_budget=args.usd_budget,
     )

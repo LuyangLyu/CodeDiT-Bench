@@ -11,6 +11,8 @@ Fuses zihan's `boundary_bench` Law 2 / Law 3 with the 261216 Feishu AND-gate con
 """
 from __future__ import annotations
 
+import math
+from numbers import Real
 from typing import Any
 
 AXES = ("precision", "presentation", "temporal", "seam", "preservation")
@@ -47,6 +49,25 @@ def _mean(vals: list[float]) -> float | None:
     return float(sum(vals) / len(vals)) if vals else None
 
 
+def _valid_score(value):
+    return (isinstance(value, Real) and not isinstance(value, bool)
+            and math.isfinite(value) and 0 <= value <= 1)
+
+
+def _relighting_grace(check, dino_pres, vlm_pres):
+    psnr = check.get("outside_mask_psnr")
+    limit = check.get("ucr_max", 0.08)
+    return (
+        dino_pres is not None and dino_pres >= 0.92
+        and vlm_pres is not None and vlm_pres >= 0.75
+        and psnr is not None and 24.0 <= psnr < check.get("psnr_min", 28.0)
+        and check.get("worst_frame_ucr", math.inf) <= limit
+        and check.get("outside_mask_ucr", 0.) <= limit
+        and check.get("edited_pixel_fraction", 0.) <= 0.45
+        and not check.get("noop_suspected") and not check.get("cumulative_drift")
+    )
+
+
 def score_turn_decoupled(
     task: dict[str, Any],
     turn: dict[str, Any],
@@ -70,51 +91,6 @@ def score_turn_decoupled(
     t1_precision_bools: list[bool] = []
     pres_ok_vals: list[float] = []
 
-    for cid, cval in sorted(constraint_evals.items()):
-        passed = cval.get("passed")
-        is_pres = ("outside_mask_psnr" in cval) or ("cumulative_psnr" in cval) or ("cum_outside_psnr" in cval)
-        if is_pres:
-            if isinstance(passed, bool):
-                ucr = cval.get("outside_mask_ucr")
-                cum_ucr = cval.get("cumulative_ucr")
-                eff_ucr = max(float(ucr or 0.0), float(cum_ucr or 0.0))
-                pres_ok_vals.append(max(0.0, min(1.0, 1.0 - eff_ucr)))
-                if not passed:
-                    failed_t1.append(cid)
-                    if cum_ucr is not None and not cval.get("passed", True):
-                        violations.append("cumulative_drift")
-                    else:
-                        violations.append(f"preservation:{cid}")
-        else:
-            if isinstance(passed, bool):
-                t1_precision_bools.append(passed)
-                if not passed:
-                    failed_t1.append(cid)
-                    violations.append(cid)
-
-    # Anti-reward-hacking temporal checks (always deterministic)
-    for flag in ("is_blank_or_corrupt", "is_frozen_static"):
-        if temporal_diag.get(flag):
-            violations.append(flag)
-    if vlm.get("injection_suspected"):
-        violations.append("injection_suspected")
-
-    # Temporal coherence blends pixel smoothness + optional CLIP/DINO temporal consistency
-    t_parts: list[float] = []
-    if "motion_smoothness" in temporal_diag:
-        t_parts.append(float(temporal_diag["motion_smoothness"]))
-    clip_t = (vmetrics.get("clip") or {}).get("clip_temporal_consistency")
-    if isinstance(clip_t, (int, float)):
-        t_parts.append(max(0.0, min(1.0, float(clip_t))))
-    dino_s = (vmetrics.get("dino") or {}).get("dino_subject_consistency")
-    if isinstance(dino_s, (int, float)):
-        t_parts.append(max(0.0, min(1.0, float(dino_s))))
-    temporal_score = _mean(t_parts) if t_parts else 0.0
-    if temporal_diag.get("is_blank_or_corrupt") or temporal_diag.get("is_frozen_static"):
-        temporal_score = 0.0
-    elif temporal_diag.get("has_abrupt_jump"):
-        temporal_score *= 0.5
-
     # Extract rubric scores by dimension when VLM ran (supports 0/1/2 normalized OR legacy bool)
     dim_scores: dict[str, list[float]] = {}
     failed_rubrics: list[str] = []
@@ -135,14 +111,62 @@ def score_turn_decoupled(
             if val < 1.0 - 1e-9:
                 failed_rubrics.append(rid)
 
-    # On Turn 1, `preservation` rubrics express temporal identity/scene stability
-    if turn_id == 1 and vlm_ok and dim_scores.get("preservation"):
-        t_parts.append(float(sum(dim_scores["preservation"]) / len(dim_scores["preservation"])))
-        temporal_score = _mean(t_parts) if t_parts else 0.0
-        if temporal_diag.get("is_blank_or_corrupt") or temporal_diag.get("is_frozen_static"):
+    vision = {**vmetrics, **(vmetrics.get("clip") or {}), **(vmetrics.get("dino") or {}),
+              **(vmetrics.get("vision") or {})}
+    clip_score = vision.get("clip_text_score")
+    dino_pres = vision.get("dino_preservation_similarity") if turn_id >= 2 else None
+    initial = vision.get("dino_initial_preservation_similarity")
+    vlm_pres = _mean(dim_scores.get("preservation", []))
+    semantic_cumulative = turn_id >= 3 and initial is not None and initial < 0.80
+    if semantic_cumulative:
+        violations.append("cumulative_drift")
+    if dino_pres is not None and dino_pres < 0.80:
+        violations.append("dino_preservation_drift")
+    if clip_score is not None and clip_score < 0.30:
+        violations.append("clip_semantic_mismatch")
+    if vlm.get("injection_suspected"):
+        violations.append("injection_suspected")
+
+    for cid, check in sorted(constraint_evals.items()):
+        passed = check.get("passed")
+        if turn_id >= 2 and check.get("noop_suspected"):
+            violations.append("noop_edit")
+        if not isinstance(passed, bool):
+            continue
+        if not passed:
+            failed_t1.append(cid)
+        if any(key in check for key in ("outside_mask_psnr", "cumulative_psnr", "cum_outside_psnr")):
+            ucr = max(float(check.get(k) or 0.) for k in ("outside_mask_ucr", "cumulative_ucr"))
+            pres_ok_vals.append(max(0., min(1., 1. - ucr)))
+            if not passed:
+                if check.get("cumulative_drift", check.get("cumulative_ucr") is not None):
+                    violations.append("cumulative_drift")
+                elif semantic_cumulative or not _relighting_grace(check, dino_pres, vlm_pres):
+                    violations.append(f"preservation:{cid}")
+        else:
+            t1_precision_bools.append(passed)
+            if not passed:
+                violations.append(cid)
+
+    # The visual term can only reduce the baseline. Apply anomaly penalties once.
+    baseline = vlm.get("temporal_coherence_raw")
+    if not _valid_score(baseline):
+        baseline = temporal_diag.get("motion_smoothness", 1.0 if not temporal_diag else 0.0)
+    if turn_id == 1 and vlm_pres is not None:
+        baseline = (baseline + vlm_pres) / 2
+    temporal_score = max(0., baseline)
+    visual = vision.get("temporal_vision_score")
+    abrupt_drop = _valid_score(visual) and vision.get("vision_abrupt_subject_drop")
+    if _valid_score(visual):
+        temporal_score *= visual
+        if abrupt_drop:
+            temporal_score *= 0.75
+    if temporal_diag.get("has_abrupt_jump"):
+        temporal_score *= 0.5
+    for flag in ("is_blank_or_corrupt", "is_frozen_static"):
+        if temporal_diag.get(flag):
             temporal_score = 0.0
-        elif temporal_diag.get("has_abrupt_jump"):
-            temporal_score *= 0.5
+            violations.append(flag)
 
     # Precision axis: blend Track-1 objective pass rate + VLM controllability/physics rubrics
     prec_parts: list[float] = []
@@ -164,10 +188,13 @@ def score_turn_decoupled(
     if turn_id >= 2:
         if not prev_turn_passed:
             violations.append("invalid_baseline")
-        cands: list[float] = list(pres_ok_vals)
-        if vlm_ok and dim_scores.get("preservation"):
-            cands.append(float(sum(dim_scores["preservation"]) / len(dim_scores["preservation"])))
-        preservation_score = round(min(cands), 4) if cands else 0.0
+        pixel_rate = min(pres_ok_vals) if pres_ok_vals else None
+        if dino_pres is not None:
+            if pixel_rate is None:
+                pixel_rate = 1.0
+            pixel_rate = math.sqrt(max(0., pixel_rate) * max(0., dino_pres))
+        available = [v for v in (pixel_rate, vlm_pres) if v is not None]
+        preservation_score = round(min(available), 4) if available else 0.0
 
     # Raw visual presentation axes & decoupled presentation fitness (strict AND on mixed tasks!)
     g_raw = vlm.get("graphic_clarity_raw") if vlm_ok else None
@@ -213,6 +240,11 @@ def score_turn_decoupled(
         "temporal": round(float(temporal_score), 4),
         "seam": seam_score,
         "preservation": preservation_score,
+        "clip_text_score": clip_score,
+        "clip_frame_consistency": vision.get("clip_frame_consistency"),
+        "dino_subject_consistency": vision.get("dino_subject_consistency"),
+        "dino_preservation_similarity": dino_pres,
+        "dino_asset_fidelity": vision.get("dino_asset_fidelity"),
         "bottleneck_axis": None,
         "bottleneck_score": None,
         "joint_score": None,
@@ -252,7 +284,9 @@ def score_turn_decoupled(
 
     diag_parts = [f"Bottleneck={bottleneck} (gap={axis_gaps[bottleneck]:.3f})."]
     if violations:
-        diag_parts.append(f"Violations: {', '.join(violations[:5])}.")
+        diag_parts.append(f"Violations: {', '.join(violations)}.")
+    if abrupt_drop:
+        diag_parts.append("vision_abrupt_subject_drop. Inspect adjacent frames for identity changes.")
     if failed_t1:
         diag_parts.append(f"Failed Track-1: {', '.join(failed_t1[:5])}.")
     if failed_rubrics:

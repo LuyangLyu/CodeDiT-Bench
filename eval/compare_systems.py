@@ -145,8 +145,8 @@ def compare_reports(report_dirs, out_path=None, arena_json=None, tasks_dir=None)
         "",
         "## 3. Standard Video Metrics (Flow / Sharpness / CLIP / DINOv2 / Anomalies)",
         "",
-        "| System | Flow Dyn | Flow Smooth | Sharpness | CLIP T-V | CLIP Temp | DINO Subj | DINO Turn | Anomalies (B/F/J) |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "| System | Flow Dyn | Flow Smooth | Sharpness | CLIPScore | CLIP-Frame | DINO-Subj | DINO-Pres | DINO-Asset | Anomalies (B/F/J) |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ])
     for r in reports:
         vms = r.get("video_metrics_summary") or {}
@@ -154,9 +154,31 @@ def compare_reports(report_dirs, out_path=None, arena_json=None, tasks_dir=None)
         lines.append(
             f"| {r['system_id']} | {_fmt_num(vms.get('mean_flow_dynamic_degree'), 5)} | "
             f"{_fmt_num(vms.get('mean_flow_smoothness'), 4)} | {_fmt_num(vms.get('mean_laplacian_sharpness'), 1)} | "
-            f"{_fmt_num(vms.get('mean_clip_text_video_sim'), 4)} | {_fmt_num(vms.get('mean_clip_temporal_consistency'), 4)} | "
-            f"{_fmt_num(vms.get('mean_dino_subject_consistency'), 4)} | {_fmt_num(vms.get('mean_dino_turn_consistency'), 4)} | {anom} |"
+            f"{_fmt_num(vms.get('mean_clip_text_score'), 4)} | {_fmt_num(vms.get('mean_clip_frame_consistency'), 4)} | "
+            f"{_fmt_num(vms.get('mean_dino_subject_consistency'), 4)} | {_fmt_num(vms.get('mean_dino_preservation_similarity'), 4)} | "
+            f"{_fmt_num(vms.get('mean_dino_asset_fidelity'))} | {anom} |"
         )
+
+    lines.extend([
+        "",
+        "### Off-the-Shelf Vision Baselines (CLIP / DINO) vs. Fused Law 1–3",
+        "",
+        "Vision Mean averages the three displayed vision scores when all three are available.",
+        "",
+        "| Regime | System | CLIP-Text | CLIP-Frame | DINO-Subj | Vision Mean | Joint Score | Joint Pass |",
+        "|---|---|---:|---:|---:|---:|---:|---:|",
+    ])
+    for reg in regimes:
+        for r in reports:
+            summary = r["regime_summary"].get(reg)
+            if not summary:
+                continue
+            values = [summary.get(k) for k in ("mean_clip_text_score", "mean_clip_frame_consistency",
+                                               "mean_dino_subject_consistency")]
+            mean = float(np.mean(values)) if None not in values else None
+            cells = [_fmt_num(v) for v in (*values, mean, summary.get("mean_joint_score"))]
+            lines.append(f"| {reg} | {r['system_id']} | " + " | ".join(cells)
+                         + f" | {_fmt_pct(summary.get('joint_pass_rate'))} |")
 
     lines.extend([
         "",

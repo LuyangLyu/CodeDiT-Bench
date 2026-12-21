@@ -61,7 +61,7 @@ def eval_preservation(prev_frames, curr_frames, edit_mask=None, delta=0.05, psnr
 
     prev_frames, curr_frames: [N, H, W, 3] float32 in [0, 1].
     edit_mask: optional bool [N, H, W] where True = allowed to change.
-               If None, uses the central changed bounding region (auto-inferred, capped at 30% area)
+               If None, uses a dilated high-difference mask
                AND also reports full-frame metrics for transparency.
     """
     n = min(len(prev_frames), len(curr_frames))
@@ -98,7 +98,8 @@ def eval_preservation(prev_frames, curr_frames, edit_mask=None, delta=0.05, psnr
         edit_mask = infer_edit_mask(a, b)
         mask_source = "auto_inferred"
     else:
-        edit_mask = np.asarray(edit_mask[:n], dtype=bool)
+        edit_mask = np.asarray(edit_mask, dtype=bool)
+        edit_mask = np.broadcast_to(edit_mask if edit_mask.ndim == 2 else edit_mask[:n], diff_rgb.shape)
         mask_source = "provided"
 
     keep_mask = ~edit_mask
@@ -109,6 +110,11 @@ def eval_preservation(prev_frames, curr_frames, edit_mask=None, delta=0.05, psnr
         out_ucr = float((diff_rgb[keep_mask] > delta).mean())
 
     edited_frac = float(edit_mask.mean())
+    counts = keep_mask.sum(axis=(1, 2))
+    changed = (diff_rgb > delta)
+    frame_ucr = np.divide((changed & keep_mask).sum(axis=(1, 2)), counts,
+                          out=changed.mean(axis=(1, 2)), where=counts > 0)
+    noop = full_ucr < 0.002 and full_psnr > 50.0
     out_dict = {
         "status": "ok",
         "mask_source": mask_source,
@@ -118,7 +124,11 @@ def eval_preservation(prev_frames, curr_frames, edit_mask=None, delta=0.05, psnr
         "full_frame_ucr": round(full_ucr, 4),
         "outside_mask_psnr": round(out_psnr, 2),
         "outside_mask_ucr": round(out_ucr, 4),
-        "passed": bool(out_psnr >= psnr_min and out_ucr <= ucr_max and edited_frac <= 0.45),
+        "noop_suspected": noop,
+        "worst_frame_ucr": float(frame_ucr.max()),
+        "psnr_min": psnr_min,
+        "ucr_max": ucr_max,
+        "passed": bool(not noop and out_psnr >= psnr_min and out_ucr <= ucr_max and edited_frac <= 0.45),
     }
     if resized_from is not None:
         out_dict["resized_from"] = resized_from
@@ -145,10 +155,12 @@ def eval_cumulative_drift(
     )
     if cum_res.get("status") != "ok":
         return cum_res
+    cumulative_drift = cum_res["outside_mask_psnr"] < psnr_min or cum_res["outside_mask_ucr"] > ucr_max
     return {
         **step_res,
         "cumulative_psnr": cum_res["outside_mask_psnr"],
         "cumulative_ucr": cum_res["outside_mask_ucr"],
         "cumulative_full_ssim": cum_res["full_frame_ssim"],
-        "passed": bool(step_res["passed"] and cum_res["outside_mask_psnr"] >= psnr_min and cum_res["outside_mask_ucr"] <= ucr_max),
+        "cumulative_drift": cumulative_drift,
+        "passed": bool(step_res["passed"] and not cumulative_drift),
     }

@@ -4,11 +4,15 @@ Tests:
 1-5. physics_gt analytic & RK4 checks
 6-8. trackers & preservation unit tests
 9.   vlm_judge accuracy-aware penalty
-10.  full run_eval + eval_report.schema.json + compare_systems on synthetic fixtures (runs when imageio is available)
+10+. Synthetic reports, schema, blind judge, v3.2 neural adapters and scoring gates.
+All model calls use fixtures. The optional Transformers output type is imported locally.
 
 Usage: python test_eval.py
 """
+from contextlib import contextmanager
 import importlib.util
+import shutil
+import uuid
 import json
 import pathlib
 import sys
@@ -21,6 +25,23 @@ from eval import physics_gt as P  # noqa: E402
 from eval import ocr_eval, preservation, trackers, vlm_judge  # noqa: E402
 
 rng = np.random.default_rng(0)
+
+
+@contextmanager
+def _fixture_dir():
+    # On Windows, Python 3.13+ mkdtemp sets a private ACL that can exclude a
+    # restricted test process. Inherit the temp parent's ACL for synthetic data.
+    if sys.platform != "win32":
+        with tempfile.TemporaryDirectory() as tmp:
+            yield tmp
+        return
+    path = pathlib.Path(tempfile.gettempdir()) / ("coded_it_test_" + uuid.uuid4().hex)
+    path.mkdir()
+    try:
+        yield path
+    finally:
+        if path.exists():
+            shutil.rmtree(path)
 
 
 def _draw_disc(frame, cx_px, cy_px, radius_px, rgb):
@@ -163,7 +184,7 @@ def test_accuracy_aware_score():
     assert len(boxes) == 2 and boxes[0][0] == "ROI-Motion" and boxes[1][0] == "ROI-Detail"
 
     # Dual native MP4 + ROI comparison plate payload check
-    with tempfile.TemporaryDirectory() as tmp:
+    with _fixture_dir() as tmp:
         tp = pathlib.Path(tmp)
         plate = tp / "plate.png"
         va = tp / "a.mp4"
@@ -240,7 +261,7 @@ def test_end_to_end_eval_and_compare():
     from eval import compare_systems, run_eval, video_io  # noqa: E402
 
     root = pathlib.Path(__file__).parent
-    with tempfile.TemporaryDirectory() as tmp:
+    with _fixture_dir() as tmp:
         tmp_p = pathlib.Path(tmp)
         sub_a = tmp_p / "sub_a"
         sub_b = tmp_p / "sub_b"
@@ -272,13 +293,26 @@ def test_end_to_end_eval_and_compare():
             "compute_proxy": {"dit_calls": 1, "dit_frames_generated": 36, "dit_pixel_fraction": 1.0}
         }), encoding="utf-8")
 
-        rep_a = run_eval.evaluate_submissions(root / "tasks" / "v1", sub_a, tmp_p / "rep_a", system_id="H5_Sim")
-        rep_b = run_eval.evaluate_submissions(root / "tasks" / "v1", sub_b, tmp_p / "rep_b", system_id="D_Naive")
+        rep_a = run_eval.evaluate_submissions(root / "tasks" / "v1", sub_a, tmp_p / "rep_a", system_id="H5_Sim",
+                                              vision_encoder=_FakeEncoder(), cache_dir=tmp_p / "cache")
+        rep_b = run_eval.evaluate_submissions(root / "tasks" / "v1", sub_b, tmp_p / "rep_b", system_id="D_Naive", video_metrics_mode="fast")
         assert rep_a["regime_summary"]["R3_hybrid"]["mean_track1_pass_rate"] == 1.0, rep_a
         assert rep_b["regime_summary"]["R3_hybrid"]["mean_track1_pass_rate"] == 0.0, rep_b
         assert "video_metrics_summary" in rep_a and "rsi_feedback" in rep_a["results"][0]
 
         md = compare_systems.compare_reports([tmp_p / "rep_a", tmp_p / "rep_b"], tmp_p / "cmp.md", tasks_dir=root / "tasks" / "v1")
+        assert "Off-the-Shelf Vision Baselines" in md and "CLIPScore" in md and "DINO-Asset" in md
+        result = rep_a["results"][0]
+        assert "A_img_courtyard_scale" in result["video_metrics"]["dino"]["asset_fidelity_by_id"]
+        assert len(result["video_metrics"]["vision"]["sample_indices"]) == 16
+        for group in (rep_a["video_metrics_summary"], rep_a["regime_summary"][result["regime"]],
+                      rep_a["subtask_summary"][result["subtask"]]):
+            assert group["mean_dino_asset_fidelity"] is not None
+            assert group["mean_dino_preservation_similarity"] is None and group["mean_joint_score"] is None
+            assert group["mean_clip_text_score"] == round(result["axis_scores"]["clip_text_score"], 4)
+        assert rep_b["video_metrics_summary"]["mean_clip_frame_consistency"] is None
+        with np.testing.assert_raises_regex(ValueError, "SHA-256 mismatch"):
+            run_eval._load_ref_images({"asset_ids": ["bad"]}, {"bad": dict(type="image", path="README.md", sha256="bad")})
         assert "H5_Sim" in md and "D_Naive" in md and "100.0%" in md and "0.0%" in md and "Flow Dyn" in md
 
 
@@ -287,7 +321,7 @@ def test_video_metrics_scoring_and_blind_judge():
 
     # 1. Video metrics: blank/frozen detection + optical flow & sharpness + graceful CLIP/DINO skip
     blank = np.zeros((10, 120, 160, 3), dtype=np.float32)
-    vm_blank = video_metrics.eval_video_metrics(blank, prompt="test", mode="full")
+    vm_blank = video_metrics.eval_video_metrics(blank, prompt="test", mode="full", encoder=_FakeEncoder())
     assert vm_blank["temporal"]["is_blank_or_corrupt"] is True
     assert vm_blank["temporal"]["is_frozen_static"] is True
     assert vm_blank["flow_sharpness"]["status"] == "ok"
@@ -430,13 +464,14 @@ def test_video_metrics_scoring_and_blind_judge():
         )
         return _sp.CompletedProcess(cmd, 0, stdout="", stderr="")
 
-    with tempfile.TemporaryDirectory() as tmp:
+    with _fixture_dir() as tmp:
         img = pathlib.Path(tmp) / "cs.png"
         img.write_bytes(b"fake_png_bytes_for_codex_mock")
         old_key = vlm_judge.os.environ.get("VLM_API_KEY")
         vlm_judge.os.environ["VLM_API_KEY"] = "SHOULD_BE_STRIPPED"
         try:
-            with mock.patch.object(vlm_judge, "_codex_executable", return_value="codex"), \
+            with _fixture_dir() as isolated, mock.patch.object(tempfile, "mkdtemp", return_value=str(isolated)), \
+                 mock.patch.object(vlm_judge, "_codex_executable", return_value="codex"), \
                  mock.patch.object(vlm_judge.subprocess, "run", side_effect=_fake_run):
                 res_cx = vlm_judge.score_with_vlm(
                     t_r1,
@@ -461,6 +496,313 @@ def test_video_metrics_scoring_and_blind_judge():
     assert "VLM_API_KEY" not in captured["env"]
     assert not pathlib.Path(captured["cwd"]).resolve().is_relative_to(root.resolve())
     assert "-s" in captured["cmd"] and "read-only" in captured["cmd"]
+
+
+class _FakeEncoder:
+    """Encode red-channel labels as orthogonal or opposite features on a 2x2 grid."""
+    clip_model = "fixture-clip"
+    dino_model = "fixture-dino"
+    vectors = np.array([[2., 0.], [0., 3.], [-2., 0.]])
+
+    def __init__(self):
+        self.calls = 0
+        self.batch_sizes = []
+
+    def clip_images(self, frames):
+        self.calls += 1
+        return self.vectors[frames[:, 0, 0, 0] % 3]
+
+    def clip_text(self, windows):
+        self.windows = windows
+        return self.vectors[np.arange(len(windows)) % 2]
+
+    def dino_images(self, frames):
+        self.calls += 1
+        self.batch_sizes.append(len(frames))
+        h, w = frames.shape[1:3]
+        patches = self.vectors[frames[:, ::h // 2, ::w // 2, 0][:, :2, :2] % 3]
+        return patches[:, 0, 0], patches
+
+
+def _labels(*labels):
+    return np.broadcast_to(np.array(labels, dtype=np.uint8)[:, None, None, None], (len(labels), 8, 8, 3)).copy()
+
+
+def test_dense_vision_and_clip_math():
+    from eval import video_metrics as vm
+    for n, fps, count in [(6, 30, 6), (40, 60, 16), (120, 24, 20), (300, 24, 32), (40, 0, 32)]:
+        np.testing.assert_array_equal(vm._dense_indices(n, fps), np.linspace(0, n - 1, count).round())
+    enc = _FakeEncoder()
+    out = vm.eval_video_metrics(_labels(0, 1, 1, 2), prompt="x", encoder=enc, mode="full",
+                                ref_images={"START": _labels(1)[0], "End": _labels(2)[0], "any": _labels(1)[0]})
+    vision = out["vision"]
+    for model in ("clip", "dino"):
+        assert np.isclose(vision[model + "_adjacent_consistency"], 1/3)
+        assert vision[model + "_min_adjacent"] == 0
+    assert np.isclose(vision["clip_frame_consistency"], 1/6)
+    assert np.isclose(vision["dino_subject_consistency"], 1/6)
+    assert vision["clip_temporal_consistency"] == vision["clip_frame_consistency"]
+    assert np.isclose(vision["temporal_vision_score"], .7/3 + .3/6)
+    assert vision["vision_abrupt_subject_drop"] is True
+    assert vision["dino_drift_end"] == 2.0 and vision["dino_first_frame_consistency"] == 0.
+    assert out["dino"]["asset_fidelity_by_id"] == {"START": 0., "End": 1., "any": 1.}
+    assert np.isclose(vision["dino_asset_fidelity"], 2/3)
+    assert vision["clip_text_cosine"] == vision["clip_text_video_sim"] == 0
+    assert vision["dino_preservation_similarity"] is None
+    res = vm.eval_clip_metrics(_labels(0, 1, 1, 1, 1), "x", prev_frames=_labels(0), encoder=enc)
+    assert np.isclose(res["clip_text_score"], .5) and np.isclose(res["clip_edit_shift"], -.8)
+    assert vm.eval_clip_metrics(_labels(2), "x", encoder=enc)["clip_text_score"] == 0.
+    prompt = " ".join(map(str, range(73)))
+    res = vm.eval_clip_metrics(_labels(0), prompt, encoder=enc)
+    assert [len(w.split()) for w in enc.windows] == [45, 43] and enc.windows[-1].startswith("30 ")
+    assert np.isclose(res["clip_text_cosine"], 1/np.sqrt(2)) and res["clip_text_score"] == 1.
+    assert list(vm._prompt_windows(prompt + " 73 74 75"))[-1].endswith("75")
+
+
+def test_transformers_pooled_output_and_patches():
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+    from eval import video_metrics as vm
+    config = SimpleNamespace(num_register_tokens=2)
+    hidden = np.arange(14).reshape(1, 7, 2)
+    cls, patches = vm._dino_tokens(hidden, config)
+    np.testing.assert_array_equal(cls, hidden[:, 0])
+    np.testing.assert_array_equal(patches, hidden[:, 3:].reshape(1, 2, 2, 2))
+    if not (importlib.util.find_spec("torch") and importlib.util.find_spec("transformers")):
+        print("skip optional real Transformers output test (install torch + transformers)")
+        return
+    import torch
+    from transformers.modeling_outputs import BaseModelOutputWithPooling
+    raw = torch.tensor([[2., 0.]])
+    pooled = BaseModelOutputWithPooling(last_hidden_state=raw[:, None], pooler_output=raw)
+    assert vm._clip_tensor(raw) is raw and vm._clip_tensor(pooled) is raw
+    model = Mock()
+    model.config.text_config.max_position_embeddings = 77
+    model.get_image_features.return_value = pooled
+    model.get_text_features.return_value = BaseModelOutputWithPooling(
+        last_hidden_state=None, pooler_output=torch.tensor([[3., 0.], [0., 8.]]))
+    tok = Mock(return_value={"input_ids": torch.ones((2, 77)), "overflow_to_sample_mapping": torch.zeros(2)})
+    proc = Mock()
+    proc.return_value.to.return_value = {}
+    enc = vm.CLIPDINOEncoder(device="cpu")
+    enc._clip = lambda: (proc, tok, model)
+    res = vm.eval_clip_metrics(_labels(0), "test", encoder=enc)
+    assert np.isclose(res["clip_text_cosine"], 1/np.sqrt(2)), res
+    tok.assert_called_once_with(["test"], return_tensors="pt", padding=True, truncation=True,
+                                max_length=77, return_overflowing_tokens=True, stride=19)
+    assert set(model.get_text_features.call_args.kwargs) == {"input_ids"}
+    proc.crop_size = {"height": 224}
+    model.config = config
+    model.return_value.last_hidden_state = torch.tensor(hidden)
+    from unittest.mock import patch
+    with patch.dict(vm._DINO_CACHE, {(enc.dino_backend, enc.dino_model, "cpu"): (proc, model)}):
+        _, grid = enc.dino_images(_labels(1))
+    np.testing.assert_array_equal(grid, patches)
+    assert proc.call_args.kwargs["do_center_crop"] is False
+    assert proc.call_args.kwargs["size"] == {"height": 224, "width": 224}
+
+
+def test_open_clip_timm_fallbacks():
+    if not importlib.util.find_spec("torch"):
+        print("skip optional torch fallback adapters")
+        return
+    import torch
+    from unittest.mock import Mock, patch
+    from eval import video_metrics as vm
+
+    clip, timm = Mock(), Mock()
+    preprocess = lambda img: torch.ones(3, 4, 4)
+    clip_model = Mock()
+    clip_model.eval.return_value = clip_model
+    clip_model.encode_image.return_value = torch.tensor([[1., 0.], [0., 1.]])
+    clip_model.encode_text.return_value = torch.tensor([[1., 0.]])
+    clip.create_model_and_transforms.return_value = clip_model, None, preprocess
+    clip.get_tokenizer.return_value = lambda texts: torch.ones(len(texts), 77)
+    timm.data.resolve_model_data_config.return_value = {}
+    timm.data.create_transform.return_value = preprocess
+    model = timm.create_model.return_value.to.return_value.eval.return_value
+    model.num_register_tokens = 0
+    model.forward_features.return_value = torch.ones(2, 5, 2)
+
+    def installed(name):
+        return object() if name in {"torch", "timm", "open_clip"} else None
+
+    with patch.object(vm.importlib.util, "find_spec", side_effect=installed):
+        enc = vm.CLIPDINOEncoder("openai/clip-vit-base-patch32", "facebook/dinov2-base", "cpu")
+    with patch.dict(sys.modules, open_clip=clip, timm=timm), \
+         patch.dict(vm._CLIP_CACHE, clear=True), patch.dict(vm._DINO_CACHE, clear=True):
+        res = vm.eval_video_metrics(_labels(0, 1), "prompt", mode="full", encoder=enc)
+    assert res["clip"]["backend"] == "open_clip" and res["clip"]["clip_text_cosine"] == .5
+    assert res["dino"]["backend"] == "timm" and np.isclose(res["dino"]["dino_subject_consistency"], 1.)
+    assert timm.data.create_transform.call_args.kwargs["crop_mode"] == "squash"
+
+
+def test_protected_patches_and_cumulative():
+    from eval import video_metrics as vm, scoring
+    enc = _FakeEncoder()
+    before = _labels(0, 0)
+    after = before.copy()
+    after[1, :4, :4] = 100
+    mask = np.zeros((8, 8), bool)
+    mask[:3, :4] = True
+    for supplied in (mask, None):
+        dino = vm.eval_dino_metrics(after, before, edit_mask=supplied, encoder=enc)
+        assert dino["dino_turn_consistency"] == dino["dino_preservation_similarity"] == 1.
+    half = mask.copy()
+    half[2] = False  # Exactly 50% protected still counts as protected
+    for supplied in (half, np.zeros_like(mask), np.ones_like(mask)):
+        res = vm.eval_dino_metrics(after, before, edit_mask=supplied, encoder=enc)
+        assert res["dino_preservation_similarity"] == .875 and res["dino_preservation_min"] == .75
+    assert not vm._localized_mask(before[0], _labels(100)[0]).any()
+    assert vm.eval_dino_metrics(_labels(100), before, encoder=enc)["dino_preservation_similarity"] == 0.
+    out = vm.eval_video_metrics(after, prev_frames=before, turn1_frames=_labels(100, 100),
+                                mode="full", encoder=enc, edit_mask=np.stack([mask, mask]))
+    assert out["vision"]["dino_initial_preservation_similarity"] == 0.
+    s = scoring.score_turn_decoupled({}, {"turn_id": 3}, {}, None, out)
+    assert "cumulative_drift" in s["constraint_violations"]
+    seq = _labels(*([0, 1] * 60))
+    out = vm.eval_dino_metrics(seq, seq, fps=24, encoder=enc)
+    assert enc.batch_sizes[-2:] == [20, 16] and out["dino_preservation_similarity"] == 1.
+
+
+def test_three_turn_report_and_comparison():
+    from unittest.mock import patch
+    from eval import compare_systems, run_eval
+
+    with _fixture_dir() as tmp:
+        root = pathlib.Path(tmp)
+        # Identical content on turns 2 and 3 exercises both no-op and cumulative comparisons.
+        for turn in (1, 2, 3):
+            video = root / f"{turn}.mp4"
+            video.write_bytes(b"first" if turn == 1 else b"later")
+            (root / f"{turn}.json").write_text(json.dumps({
+                "task_id": "R3c_16", "turn_id": turn, "system": "fixture", "workflow": "C",
+                "video_path": video.name,
+                "compute_proxy": {"dit_calls": 0, "dit_frames_generated": 0, "dit_pixel_fraction": 0.},
+            }), encoding="utf-8")
+        seq = np.zeros((40, 32, 32, 3), dtype=np.float32)
+        seq[:, 10:20, 10:20] = np.arange(40)[:, None, None, None] % 2 * .4
+        later = seq + 100 / 255
+        meta = {"fps": 8.}
+        judge = dict(status="ok", graphic_clarity_raw=1., photorealism_raw=1., temporal_coherence_raw=1.)
+        with patch.object(run_eval.video_io, "load_video", side_effect=[(x, meta) for x in (seq, later, later)]), \
+             patch.object(run_eval.ocr_eval, "eval_text_targets", return_value={"passed": True}), \
+             patch.object(run_eval.vlm_judge, "score_with_vlm", return_value=judge):
+            report = run_eval.evaluate_submissions(run_eval.ROOT / "tasks/v1_full", root, root / "report",
+                                                   video_metrics_mode="full", vision_encoder=_FakeEncoder(),
+                                                   system_id="Fixture", cache_dir=root / "cache")
+        first, second, third = report["results"]
+        assert len(first["video_metrics"]["vision"]["sample_indices"]) == 20
+        assert first["axis_scores"]["dino_preservation_similarity"] is None
+        assert second["axis_scores"]["dino_preservation_similarity"] == 0.
+        assert third["axis_scores"]["dino_preservation_similarity"] == 1.
+        assert third["video_metrics"]["vision"]["dino_initial_preservation_similarity"] == 0.
+        assert {"noop_edit", "cumulative_drift"} <= set(third["constraint_violations"])
+        means = report["regime_summary"]["R3_hybrid"]
+        assert means["mean_dino_preservation_similarity"] == .5
+        assert means["mean_dino_asset_fidelity"] is not None
+        assert means["mean_joint_score"] == round(sum(r["axis_scores"]["joint_score"] for r in report["results"]) / 3, 4)
+        md = compare_systems.compare_reports([root / "report"])
+        assert f"| R3_hybrid | Fixture | {means['mean_clip_text_score']:.4f} |" in md
+        assert f"| {means['mean_joint_score']:.4f} | {means['joint_pass_rate']:.1%} |" in md
+
+
+def test_vision_cache_and_modes():
+    from unittest.mock import patch
+    from eval import video_metrics as vm
+    enc = _FakeEncoder()
+    frames = _labels(*([0] * 40))
+    with _fixture_dir() as temp:
+        kwargs = dict(frames=frames, prompt="test", mode="full", encoder=enc, cache_dir=temp,
+                      video_sha256="0" * 64, fps=10, ref_images={"any": frames[0]})
+        a = vm.eval_video_metrics(**kwargs)
+        calls = enc.calls
+        assert a == vm.eval_video_metrics(**kwargs) and enc.calls == calls
+        cache = pathlib.Path(temp) / "vision_v1"
+        assert len(list(cache.iterdir())) == 1
+        for diff in [dict(prompt="modified"), dict(frames=frames + 1), dict(prev_frames=frames),
+                     dict(turn1_frames=frames), dict(ref_images={"any": frames[0] + 1}),
+                     dict(edit_mask=np.zeros((8, 8))), dict(fps=5), dict(video_sha256="a" * 64)]:
+            vm.eval_video_metrics(**dict(kwargs, **diff))
+            assert enc.calls > calls, diff.keys()
+            calls = enc.calls
+        enc.dino_model = "fixture-dino-2"
+        vm.eval_video_metrics(**kwargs)
+        assert enc.calls > calls and all(p.suffix == ".json" for p in cache.iterdir())
+    with patch.dict("os.environ", BOUNDARY_CLIP_MODEL="c", BOUNDARY_DINO_MODEL="d", BOUNDARY_VISION_DEVICE="cpu"):
+        adapter = vm.CLIPDINOEncoder()
+        assert (adapter.clip_model, adapter.dino_model, adapter.device) == ("c", "d", "cpu")
+        assert vm.CLIPDINOEncoder("foo", "bar", "cuda").clip_model == "foo"
+    enc.clip_backend = None
+    out = vm.eval_video_metrics(frames, encoder=enc, mode="auto")
+    assert out["clip"]["status"] == "skipped_missing_dependency" and out["vision"]["temporal_vision_score"] is None
+    with np.testing.assert_raises(RuntimeError):
+        vm.eval_video_metrics(frames, encoder=enc, mode="full")
+    with patch.object(vm, "CLIPDINOEncoder", side_effect=AssertionError):
+        assert vm.eval_video_metrics(frames, mode="fast")["vision"]["clip_text_score"] is None
+
+
+def test_temporal_product_and_vision_gates():
+    from eval import scoring
+    vlm = vlm_judge._finalize_parsed({"rubrics": []}, {"temporal_coherence_raw": .4,
+                                    "graphic_clarity_raw": 1., "photorealism_raw": 1.})
+    def evaluate(v, raw=.4, *, flags=None, **vision):
+        return scoring.score_turn_decoupled({}, {"turn_id": 1}, {}, dict(vlm, temporal_coherence_raw=raw),
+            {"vision": dict(vision, temporal_vision_score=v), "temporal": flags or {"motion_smoothness": .9}})
+
+    assert vlm["temporal_coherence_raw"] == .4
+    assert evaluate(.99)["axis_scores"]["temporal"] == .396
+    assert evaluate(.6, 1.)["axis_scores"]["temporal"] == .6
+    for invalid in (float("nan"), float("inf"), -1., 1.1, None):
+        assert evaluate(invalid, invalid)["axis_scores"]["temporal"] == .9
+    s = evaluate(.8, 1., flags={"has_abrupt_jump": True}, vision_abrupt_subject_drop=True, clip_text_score=.299)
+    assert s["axis_scores"]["temporal"] == .3
+    assert s["constraint_violations"] == ["clip_semantic_mismatch"] and s["joint_score"] == 0
+    assert all(k in s["rsi_feedback"]["actionable_diagnosis"] for k in ("vision_abrupt_subject_drop", "clip_semantic_mismatch"))
+    assert evaluate(1., 1., clip_text_score=.30)["joint_pass"]
+    for flag in ("is_blank_or_corrupt", "is_frozen_static"):
+        s = evaluate(1., 1., flags={flag: True})
+        assert s["axis_scores"]["temporal"] == 0 and flag in s["constraint_violations"]
+    turn = {"turn_id": 1, "rubrics": [{"id": "p", "dimension": "preservation"}]}
+    s = scoring.score_turn_decoupled({}, turn, {}, dict(vlm, rubrics={"p": 2}),
+                                     {"vision": {"temporal_vision_score": .8}})
+    assert s["axis_scores"]["temporal"] == .56
+
+
+def test_pixel_fusion_noop_and_relighting():
+    from eval import scoring
+    a = np.zeros((4, 16, 16, 3), dtype=np.float32)
+    noop = preservation.eval_preservation(a, a)
+    assert not noop["passed"] and noop["noop_suspected"]
+    mild = preservation.eval_preservation(a, a + .045)
+    assert not mild["passed"] and mild["worst_frame_ucr"] == 0.
+    single = a.copy()
+    single[0, :4] = .1
+    assert preservation.eval_preservation(a, single, edit_mask=np.zeros((16, 16), bool))["worst_frame_ucr"] == .25
+    cum = preservation.eval_cumulative_drift(a, a + .1, a + .1)
+    assert cum["noop_suspected"] and cum["cumulative_drift"]
+    for key in ("psnr_min", "ucr_max", "outside_mask_psnr", "worst_frame_ucr"):
+        assert cum[key] == noop[key]
+    turn = {"turn_id": 2, "rubrics": [{"id": "p", "dimension": "preservation"}]}
+    def evaluate(check, pres=.92, rubric=2):
+        judge = dict(status="ok", rubrics={"p": rubric}, photorealism_raw=1., graphic_clarity_raw=1.)
+        return scoring.score_turn_decoupled({}, turn, {"c": check}, judge if rubric is not None else None,
+            {"dino": {"dino_preservation_similarity": pres}})
+    assert "noop_edit" in evaluate(noop)["constraint_violations"]
+    s = evaluate(mild)
+    assert s["joint_pass"] and s["rsi_feedback"]["failed_track1_checks"] == ["c"]
+    assert not s["constraint_violations"] and s["axis_scores"]["preservation"] == round(.92**.5, 4)
+    assert evaluate(mild, rubric=.75)["axis_scores"]["preservation"] == .75
+    assert evaluate(dict(mild, outside_mask_ucr=.05), rubric=None)["axis_scores"]["preservation"] == round((.95*.92)**.5, 4)
+    for bad in (dict(mild, outside_mask_psnr=23.99), dict(mild, worst_frame_ucr=.09),
+                dict(mild, edited_pixel_fraction=.46), dict(mild, noop_suspected=True)):
+        assert "preservation:c" in evaluate(bad)["constraint_violations"]
+    assert "cumulative_drift" in evaluate(cum)["constraint_violations"]
+    assert "preservation:c" in evaluate(mild, rubric=.74)["constraint_violations"]
+    assert "preservation:c" in evaluate(mild, .919)["constraint_violations"]
+    s = evaluate(mild, .79)
+    assert "dino_preservation_drift" in s["constraint_violations"]
+    assert "dino_preservation_drift" in s["rsi_feedback"]["actionable_diagnosis"]
 
 
 if __name__ == "__main__":

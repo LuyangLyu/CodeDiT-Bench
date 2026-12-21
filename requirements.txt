@@ -8,8 +8,11 @@ rapidocr-onnxruntime>=1.3
 imageio[ffmpeg]>=2.31
 httpx>=0.27
 
-# Optional: pretrained semantic/identity video metrics (CLIP & DINOv2)
-# pip install torch transformers timm open-clip-torch
+# Optional v3.2 vision stack. Choose a torch build for your device.
+# pip install torch torchvision "transformers>=4.38,<6"
+# Without transformers, install both fallback backends instead:
+# pip install torch torchvision open-clip-torch "timm>=1.0"
+# --video-metrics fast needs only the core dependencies above.
 
 # Optional: live frontier VLM judge via fal.ai (openai/gpt-6.3-astra, anthropic/claude-opus-5.5)
 # pip install fal-client python-dotenv

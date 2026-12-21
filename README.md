@@ -4,7 +4,7 @@ Benchmark for mapping the **capability boundary of Pure Code vs. Pure DiT vs. Co
 
 - **Task Suites**: `tasks/seed/` (**8** aligned smoke-test tasks) · `tasks/v1/` (**60** core tasks, 8 contrast pairs) · `tasks/v1_full/` (**120** full tasks, 16 contrast pairs) · **12** SHA-256 verified multimodal assets (`assets/`).
 - **Zero-Leakage Public Manifests**: `tasks/{seed,v1,v1_full}/manifest_public.jsonl` strips all internal labels/rubrics/GT (`regime`, `subtask`, `axes`, `metrics`, `constraints`, `rubrics`, `physics_ref`, `frontier_failure_analysis`, `hypothesis`).
-- **Unified Blind Evaluation (v3)**: Track-1 deterministic checks (OCR + temporal order, 5 RK4 physics models, cross-res multi-turn preservation) + standard video metrics (flow/sharpness/anomalies + optional CLIP/DINOv2) + calibrated blind VLM judge (`gpt-6.3-astra`, `codex_cli`, `gemini-4-carbon`, `claude-opus-5.5`) + symmetric bottleneck AND-gate (`rsi_feedback` & `lexicographic_rank_key`) + AB/BA 3-axis Pairwise BT-Elo arena.
+- **Unified Blind Evaluation (v3.2)**: Track-1 deterministic checks (OCR + temporal order, 5 RK4 physics models, cross-res multi-turn preservation) + standard video metrics (flow/sharpness/anomalies + optional CLIP/DINOv2) + calibrated blind VLM judge (`gpt-6.3-astra`, `codex_cli`, `gemini-4-carbon`, `claude-opus-5.5`) + symmetric bottleneck AND-gate (`rsi_feedback` & `lexicographic_rank_key`) + AB/BA 3-axis Pairwise BT-Elo arena.
 
 ```text
 tasks/
@@ -37,7 +37,7 @@ python validate.py --split all
 python test_eval.py
 
 # 3. Evaluate (zero-cost deterministic + optical flow + rsi_feedback)
-python -m eval.run_eval --tasks tasks/seed --submissions submissions/<sys> --out reports/<sys>
+python -m eval.run_eval --tasks tasks/seed --submissions submissions/<sys> --out reports/<sys> --video-metrics fast
 
 # 4. Evaluate with live gpt-6.3-astra (copy .env.example -> .env and replace VLM_API_BASE / VLM_API_KEY)
 python -m eval.run_eval --tasks tasks/seed --submissions submissions/<sys> --out reports/<sys> `
@@ -54,8 +54,22 @@ python -m eval.compare_systems --cross-judge reports/sysA_astra reports/sysA_opu
 
 > **在线 VLM 裁判配置（使用前必读）**：运行在线 VLM 裁判前，请先将 [`.env.example`](.env.example) 复制为 `.env`，并**替换为你自己的 API 接口链接 (`VLM_API_BASE`) 与密钥 (`VLM_API_KEY`)**（`.env` 已被 `.gitignore` 忽略，严禁提交真实 Key）。调试阶段建议用 `python scripts/run_real_samples_eval.py --only R1_01,R1_05,R2_01,R3a_01 --vlm-backend openai_compat --arena-backend openai_compat --usd-budget 5.0` 先测小样本（内置 `cache/` 哈希缓存防重复扣费）。
 
+## v3.2 vision evaluation
+
+Install the core dependencies with `pip install -r requirements.txt`. For CLIP and DINOv2, install a matching PyTorch build and run `pip install torch torchvision "transformers>=4.38,<6"`. Without Transformers, use `open-clip-torch` and `timm>=1.0` with PyTorch.
+
+| CLI mode | Behavior |
+|---|---|
+| `--video-metrics auto` (default) | Attempts each available encoder. First use may download weights. Check `video_metrics.clip.status` and `video_metrics.dino.status` for skipped metrics. |
+| `--video-metrics fast` | Skips neural video metrics. Keeps flow, sharpness and all-frame anomaly checks. |
+| `--video-metrics full` | Requires both encoders. A missing backend or inference failure stops evaluation. |
+
+`--clip-model`, `--dino-model` and `--vision-device` override `BOUNDARY_CLIP_MODEL`, `BOUNDARY_DINO_MODEL` and `BOUNDARY_VISION_DEVICE`. Defaults are `openai/clip-vit-base-patch32`, `facebook/dinov2-base` and `auto` (CUDA if available, otherwise CPU). Use the same models and mode across systems. The CLI caches successful vision results under `cache/vision_v1/`.
+
+The [v3.2 protocol](docs/04_evaluation_protocol.md) defines CLIPScore, temporal fusion, edit preservation and hard gates. The five nullable vision diagnostics in `axis_scores` leave the original axis weights intact. Without a VLM verdict, joint score and pass remain pending. The comparison report separates standalone vision means from fused scores by regime and system.
+
 ## Key Deliverables & Docs
-1. **统一评测方案定稿（v3）**: [`docs/EVALUATION_PLAN_FINAL.md`](docs/EVALUATION_PLAN_FINAL.md) · [`docs/04_evaluation_protocol.md`](docs/04_evaluation_protocol.md) · [`docs/SCORING_WORKFLOW_GUIDE.md`](docs/SCORING_WORKFLOW_GUIDE.md)
+1. **统一评测方案定稿（v3.2）**: [`docs/EVALUATION_PLAN_FINAL.md`](docs/EVALUATION_PLAN_FINAL.md) · [`docs/04_evaluation_protocol.md`](docs/04_evaluation_protocol.md) · [`docs/SCORING_WORKFLOW_GUIDE.md`](docs/SCORING_WORKFLOW_GUIDE.md)
 2. **交互式盲测与校准工作台**: [`audit/eval_workbench.html`](audit/eval_workbench.html) · [`audit/benchmark_explorer.html`](audit/benchmark_explorer.html) · [`audit/human_calibration.py`](audit/human_calibration.py)
 3. **MiniMax-H3 服务与接口文档**: [`docs/H3_API_GUIDE.md`](docs/H3_API_GUIDE.md) · [`infra/h3_sdcpp_runner.py`](infra/h3_sdcpp_runner.py) · [`infra/h3_phase2_worker.py`](infra/h3_phase2_worker.py)
 4. **120 题全量评审文档**: [`docs/BENCHMARK_TASK_REVIEW_FULL.md`](docs/BENCHMARK_TASK_REVIEW_FULL.md)

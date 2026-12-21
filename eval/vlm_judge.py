@@ -208,6 +208,9 @@ def _finalize_parsed(turn: dict[str, Any], parsed: dict[str, Any], presentation_
         "injection_suspected": bool(parsed.get("injection_suspected", False)),
         "notes": parsed.get("notes") or parsed.get("scene_summary", ""),
     }
+    temporal = parsed.get("temporal_coherence_raw")
+    if isinstance(temporal, (int, float)) and not isinstance(temporal, bool) and 0 <= temporal <= 1:
+        out["temporal_coherence_raw"] = float(temporal)
     if rub_evidence:
         out["rubric_evidence"] = rub_evidence
     if parsed.get("seam_0_10") is not None:
