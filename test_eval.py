@@ -805,6 +805,112 @@ def test_pixel_fusion_noop_and_relighting():
     assert "dino_preservation_drift" in s["rsi_feedback"]["actionable_diagnosis"]
 
 
+def test_coupled_causality_verifier_and_scoring():
+    """Verify Coupled Causality catches static paste, reversed physics, and full-frame drift."""
+    from eval import causality, scoring, vlm_judge
+
+    n, h, w = 8, 64, 64
+    prev = np.full((n, h, w, 3), 0.5, dtype=np.float32)
+    # Shadow starts on right half of response box [0.25, 0.50, 0.75, 0.90]
+    prev[:, 32:58, 32:48, :] = 0.12
+
+    spec_shadow = {
+        "driver": "light_direction",
+        "edit_region": [0.0, 0.0, 0.25, 0.25],
+        "response_region": [0.25, 0.50, 0.75, 0.90],
+        "invariant_region": [0.75, 0.0, 1.0, 0.50],
+        "expected_effect": "luminance_gradient_flip",
+        "axis": "x",
+        "polarity": "shadow",
+        "expected_sign": -1,
+        "min_response_delta": 0.08,
+        "max_invariant_ucr": 0.08,
+    }
+
+    # 1. Naive sticker paste: only edit_region changes; shadow stays static -> FAIL (decoupled_static_response)
+    static_paste = prev.copy()
+    static_paste[:, :14, :14, :] = 0.95
+    r_static = causality.eval_coupled_response(prev, static_paste, spec_shadow)
+    assert not r_static["passed"] and r_static["decoupled_static_response"]
+
+    # 2. Reversed shadow direction (light moved right->left, shadow moved further right) -> FAIL
+    wrong_dir = prev.copy()
+    wrong_dir[:, 32:58, 32:48, :] = 0.5
+    wrong_dir[:, 32:58, 40:48, :] = 0.05
+    r_wrong = causality.eval_coupled_response(prev, wrong_dir, spec_shadow)
+    assert not r_wrong["passed"] and r_wrong["causal_direction_mismatch"]
+
+    # 3. Genuine coupled response: shadow shifts left while invariant region stays untouched -> PASS
+    coupled = prev.copy()
+    coupled[:, :14, :14, :] = 0.95
+    coupled[:, 32:58, 32:48, :] = 0.5
+    coupled[:, 32:58, 16:32, :] = 0.12
+    r_ok = causality.eval_coupled_response(prev, coupled, spec_shadow)
+    assert r_ok["passed"] and r_ok["causality_track1_score"] >= 0.95
+
+    # 4. Full-frame DiT re-roll: shadow shifts correctly, but invariant region drifts -> FAIL (locality_drift)
+    drifted = coupled.copy()
+    drifted[:, :32, 48:64, :] = 0.9
+    r_drift = causality.eval_coupled_response(prev, drifted, spec_shadow)
+    assert not r_drift["passed"] and r_drift["causal_locality_drift"]
+
+    # 5. Motion energy coupled response (e.g., doubling speed increases water splash energy)
+    spec_splash = {
+        "driver": "speed_scale",
+        "response_region": [0.25, 0.50, 0.75, 0.90],
+        "invariant_region": [0.0, 0.0, 0.25, 0.40],
+        "expected_effect": "motion_energy_increase",
+        "expected_sign": 1,
+        "min_energy_ratio": 1.5,
+        "min_response_delta": 0.04,
+    }
+    rng = np.random.default_rng(7)
+    splash_prev = np.full((n, h, w, 3), 0.4, dtype=np.float32)
+    splash_prev[:, 32:58, 16:48, :] += rng.normal(0.0, 0.02, size=(n, 26, 32, 3)).astype(np.float32)
+    splash_curr = np.full((n, h, w, 3), 0.4, dtype=np.float32)
+    splash_curr[:, 32:58, 16:48, :] += rng.normal(0.0, 0.12, size=(n, 26, 32, 3)).astype(np.float32)
+    r_splash = causality.eval_coupled_response(np.clip(splash_prev, 0, 1), np.clip(splash_curr, 0, 1), spec_splash)
+    assert r_splash["passed"] and r_splash["effect_metric"] > 2.0
+
+    # 6. Decoupled scoring integration + backward compatibility
+    task = {"regime": "R3_hybrid", "presentation_target": "mixed"}
+    turn_causal = {
+        "turn_id": 2,
+        "instruction": "Move the key light to the right so shadows cast left.",
+        "constraints": [{"id": "c_caus", "type": "coupled_response", "spec": spec_shadow, "verifier": "program"}],
+        "rubrics": [
+            {"id": "r1", "dimension": "controllability", "question": "Light moved right."},
+            {"id": "r2", "dimension": "preservation", "question": "Background unchanged."},
+            {"id": "r3", "dimension": "seam", "question": "Clean integration."},
+            {"id": "r4", "dimension": "causality", "question": "Shadows shift left consistently."},
+        ],
+    }
+    judge_ok = {
+        "status": "ok",
+        "rubrics": {"r1": 2, "r2": 2, "r3": 2, "r4": 2},
+        "graphic_clarity_raw": 0.9,
+        "photorealism_raw": 0.9,
+        "seam_0_10": 9.0,
+        "causality_0_10": 9.0,
+    }
+    s_pass = scoring.score_turn_decoupled(task, turn_causal, {"c_caus": r_ok}, judge_ok)
+    assert s_pass["joint_pass"] is True and s_pass["axis_scores"]["causality"] >= 0.9
+
+    s_fail = scoring.score_turn_decoupled(task, turn_causal, {"c_caus": r_static}, judge_ok)
+    assert s_fail["joint_pass"] is False
+    assert "decoupled_static_response" in s_fail["constraint_violations"]
+    assert s_fail["rsi_feedback"]["bottleneck_axis"] == "causality"
+
+    # Prompt includes blind causality instructions when turn has causality checks
+    prompt = vlm_judge.build_rubric_prompt(task, turn_causal, "dummy.png", before_after_path="ba.png")
+    assert "COUPLED CAUSALITY" in prompt and "causality_0_10" in prompt
+
+    # Existing tasks without causality keep causality weight == 0 and causality == None
+    turn_plain = {"turn_id": 1, "instruction": "Plain task", "constraints": [], "rubrics": [{"id": "r1", "dimension": "controllability", "question": "Ok"}]}
+    s_plain = scoring.score_turn_decoupled({"regime": "R1_pure_code"}, turn_plain, {}, {"status": "ok", "rubrics": {"r1": 2}, "graphic_clarity_raw": 0.9, "photorealism_raw": 0.2})
+    assert s_plain["axis_scores"]["causality"] is None and s_plain["joint_pass"] is True
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

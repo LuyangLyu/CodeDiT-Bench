@@ -139,13 +139,24 @@ def build_rubric_prompt(
             "\nThis is an EDIT turn. Verify old state existed BEFORE, requested change is complete AFTER, "
             "and unedited background/text/geometry remain identical outside the edit region.\n"
         )
+    has_causality = any(r.get("dimension") == "causality" for r in turn.get("rubrics", [])) or any(
+        c.get("type") == "coupled_response" for c in turn.get("constraints", [])
+    )
+    if has_causality:
+        compare_note += (
+            "Also verify COUPLED CAUSALITY: secondary physical/lighting/motion consequences "
+            "(e.g., cast shadows, reflections, water splashes, ambient color spill, gaze/pose reactions) "
+            "in the surrounding scene MUST respond consistently to the edited parameter rather than staying statically pasted; "
+            "rate `causality_0_10` (0=static pasted / wrong direction, 10=physically coupled response + clean locality).\n"
+        )
+    causality_field = ', "causality_0_10":0.0' if has_causality else ""
     return (
         f"Task instruction: {instr}\n"
         f"Attached blind visual evidence: {', '.join(attach_desc)}.{compare_note}\n"
         "Respond ONLY with valid JSON of this form:\n"
         '{"scene_summary":"...", "visual_style_detected":"2d_vector_graphic|stylized_3d_cg|photoreal_synthetic|photoreal_cinematic|mixed_photo_and_graphic|corrupted_or_blank", '
         '"observed_transcriptions":["..."], "injection_suspected":false, '
-        '"graphic_clarity_raw":0.0, "photorealism_raw":0.0, "realism_0_10":0.0, "seam_0_10":0.0, '
+        f'"graphic_clarity_raw":0.0, "photorealism_raw":0.0, "realism_0_10":0.0, "seam_0_10":0.0{causality_field}, '
         '"rubrics":{"r1":2}, "notes":"brief evidence"}\n\n'
         f"Criteria (rate each 0, 1, or 2):\n{items}\n"
     )
@@ -215,6 +226,8 @@ def _finalize_parsed(turn: dict[str, Any], parsed: dict[str, Any], presentation_
         out["rubric_evidence"] = rub_evidence
     if parsed.get("seam_0_10") is not None:
         out["seam_0_10"] = round(max(0.0, min(10.0, float(parsed["seam_0_10"]))), 2)
+    if parsed.get("causality_0_10") is not None:
+        out["causality_0_10"] = round(max(0.0, min(10.0, float(parsed["causality_0_10"]))), 2)
     if parsed.get("observed_transcriptions") is not None:
         out["observed_transcriptions"] = parsed["observed_transcriptions"]
 

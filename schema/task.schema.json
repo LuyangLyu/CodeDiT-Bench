@@ -126,7 +126,8 @@
         "realism": {"type": "array", "items": {"type": "string"}, "minItems": 1},
         "physics": {"type": "array", "items": {"type": "string"}},
         "preservation": {"type": "array", "items": {"type": "string"}},
-        "seam": {"type": "array", "items": {"type": "string"}}
+        "seam": {"type": "array", "items": {"type": "string"}},
+        "causality": {"type": "array", "items": {"type": "string"}}
       }
     },
     "physics_ref": {
@@ -183,6 +184,7 @@
             "physics_quantity",
             "camera",
             "preserve_region",
+            "coupled_response",
             "attribute",
             "vlm_checklist"
           ]
@@ -200,7 +202,7 @@
       "properties": {
         "id": {"type": "string"},
         "question": {"type": "string"},
-        "dimension": {"type": "string", "enum": ["controllability", "physics", "realism", "preservation", "seam"]}
+        "dimension": {"type": "string", "enum": ["controllability", "physics", "realism", "preservation", "seam", "causality"]}
       }
     }
   }
