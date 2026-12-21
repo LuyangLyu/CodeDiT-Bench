@@ -189,13 +189,13 @@ def evaluate_submissions(
 
         cs_path = contacts_dir / f"{tid}_t{turn_id}_{rec['workflow']}.png"
         video_io.save_contact_sheet(
-            frames, cs_path, title=f"{tid} t{turn_id} | {rec['workflow']} ({rec['system']})"
+            frames, cs_path, title=f"{tid} | Turn {turn_id}"
         )
         roi_path = None
         if emit_roi:
             roi_path = contacts_dir / f"{tid}_t{turn_id}_{rec['workflow']}_roi.png"
             roi_crops.save_roi_zoom_panel(
-                frames, roi_path, title=f"{tid} t{turn_id} | {rec['workflow']} ({rec['system']}) — Overview + 1:1 ROI"
+                frames, roi_path, title=f"{tid} | Turn {turn_id} — Overview + 1:1 ROI"
             )
         ba_path = None
         if emit_roi and prev_frames is not None:

@@ -359,6 +359,15 @@ def test_video_metrics_scoring_and_blind_judge():
     agr = compare_systems.cross_judge_agreement(rep_x, rep_y)
     assert agr["pass_agreement"] == 1.0 and agr["rubric_within_1"] == 1.0 and agr["rubric_exact"] == 0.5
 
+    # 6. No stale placeholder judge models & blind pairwise prompt
+    vlm_src = (pathlib.Path(__file__).parent / "eval" / "vlm_judge.py").read_text(encoding="utf-8")
+    elo_src = (pathlib.Path(__file__).parent / "eval" / "pairwise_elo.py").read_text(encoding="utf-8")
+    for bad_model in ("gemini-2.5-flash", "gpt-4o", "claude-opus-4-6"):
+        assert bad_model not in vlm_src and bad_model not in elo_src, bad_model
+    from eval import pairwise_elo as _pe
+    bp = _pe.build_pairwise_prompt(t_r3, {"turn_id": 1, "instruction": "test", "rubrics": []})
+    assert "R3_hybrid" not in bp and "regime" not in bp.lower()
+
 
 if __name__ == "__main__":
     for name, fn in list(globals().items()):

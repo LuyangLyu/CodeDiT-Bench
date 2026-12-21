@@ -8,6 +8,7 @@ Plus evaluates single-turn real `PureDiT` outputs (`R1_01`, `R2_01`, `R3a_01` wi
 """
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -51,26 +52,73 @@ def _emit_sub(sub_dir: Path, task_id: str, workflow: str, system: str, turn_id: 
 
 
 def main() -> int:
+    ap = argparse.ArgumentParser(description="Evaluate real MiniMax-H3 samples on CodeDiT-Bench")
+    ap.add_argument("--vlm-backend", default="none", choices=["none", "openai_compat", "fal", "gemini", "anthropic", "file_import"])
+    ap.add_argument("--judge-model", default=None, help="Judge model override (default: gpt-6.3-astra)")
+    ap.add_argument("--arena-backend", default="none", choices=["none", "openai_compat", "gemini", "file_import"])
+    ap.add_argument("--usd-budget", type=float, default=10.0)
+    ap.add_argument(
+        "--only",
+        default=None,
+        help="Optional comma-separated task IDs to evaluate (e.g. R1_01,R1_05,R2_01,R3a_01) to limit API spend",
+    )
+    args = ap.parse_args()
+
+    only_ids = {t.strip() for t in args.only.split(",") if t.strip()} if args.only else None
+
     sub_dit = OUT_ROOT / "submissions" / "MiniMax_H3_PureDiT"
     sub_hyb = OUT_ROOT / "submissions" / "MiniMax_H3_Phase2_Hybrid"
     rep_dit = OUT_ROOT / "reports" / "MiniMax_H3_PureDiT"
     rep_hyb = OUT_ROOT / "reports" / "MiniMax_H3_Phase2_Hybrid"
 
+    # Remove stale submission JSONs so `--only` evaluates strictly the requested subset
+    for sdir in (sub_dit, sub_hyb):
+        if sdir.exists():
+            for stale in sdir.glob("*.json"):
+                stale.unlink()
+
+    def _keep(tid: str) -> bool:
+        return only_ids is None or tid in only_ids
+
     # Real Pure-DiT samples
-    _emit_sub(sub_dit, "R1_01", "D", "MiniMax-H3-FL2VA-Q4_K", 1, SAMPLES_DIR / "R1_01_t1.mp4")
-    _emit_sub(sub_dit, "R1_05", "D", "MiniMax-H3-FL2VA-Q4_K", 1, SAMPLES_DIR / "R1_05_t1.mp4")
-    _emit_sub(sub_dit, "R2_01", "D", "MiniMax-H3-FL2VA-Q4_K", 1, SAMPLES_DIR / "R2_01_t1.mp4")
-    _emit_sub(sub_dit, "R3a_01", "D", "MiniMax-H3-FL2VA-Q4_K", 1, SAMPLES_DIR / "R3a_01_t1.mp4")
-    _emit_sub(sub_dit, "R3c_01", "D", "MiniMax-H3-FL2VA-Q4_K", 1, SAMPLES_DIR / "R3c_01_t1.mp4")
-    _emit_sub(sub_dit, "R3c_01", "D", "MiniMax-H3-FL2VA-Q4_K", 2, SAMPLES_DIR / "R3c_01_t2.mp4", reuse=0.0)
+    for tid, turn_id, fname, reuse in [
+        ("R1_01", 1, "R1_01_t1.mp4", None),
+        ("R1_05", 1, "R1_05_t1.mp4", None),
+        ("R2_01", 1, "R2_01_t1.mp4", None),
+        ("R3a_01", 1, "R3a_01_t1.mp4", None),
+        ("R3c_01", 1, "R3c_01_t1.mp4", None),
+        ("R3c_01", 2, "R3c_01_t2.mp4", 0.0),
+    ]:
+        if _keep(tid):
+            _emit_sub(sub_dit, tid, "D", "MiniMax-H3-FL2VA-Q4_K", turn_id, SAMPLES_DIR / fname, reuse=reuse)
 
     # Real Phase 2 Hybrid samples (Turn 1 shared baseline on R3c_01, Turn 2 real masked inpaint; R1_05 real Canny ControlNet)
-    _emit_sub(sub_hyb, "R1_05", "H6", "MiniMax-H3-ControlNet-2.0", 1, SAMPLES_DIR / "ControlNet_2A_gears_canny.mp4")
-    _emit_sub(sub_hyb, "R3c_01", "H5", "MiniMax-H3-Inpaint-PostNorm", 1, SAMPLES_DIR / "R3c_01_t1.mp4")
-    _emit_sub(sub_hyb, "R3c_01", "H5", "MiniMax-H3-Inpaint-PostNorm", 2, SAMPLES_DIR / "Inpaint_2B_steam_cyan.mp4", pixel_frac=0.48, reuse=0.52)
+    for tid, wf, sys_name, turn_id, fname, pfrac, reuse in [
+        ("R1_05", "H6", "MiniMax-H3-ControlNet-2.0", 1, "ControlNet_2A_gears_canny.mp4", 1.0, None),
+        ("R3c_01", "H5", "MiniMax-H3-Inpaint-PostNorm", 1, "R3c_01_t1.mp4", 1.0, None),
+        ("R3c_01", "H5", "MiniMax-H3-Inpaint-PostNorm", 2, "Inpaint_2B_steam_cyan.mp4", 0.48, 0.52),
+    ]:
+        if _keep(tid):
+            _emit_sub(sub_hyb, tid, wf, sys_name, turn_id, SAMPLES_DIR / fname, pixel_frac=pfrac, reuse=reuse)
 
-    r_dit = run_eval.evaluate_submissions(ROOT / "tasks" / "v1", sub_dit, rep_dit, system_id="MiniMax_H3_PureDiT")
-    r_hyb = run_eval.evaluate_submissions(ROOT / "tasks" / "v1", sub_hyb, rep_hyb, system_id="MiniMax_H3_Phase2_Hybrid")
+    r_dit = run_eval.evaluate_submissions(
+        ROOT / "tasks" / "v1",
+        sub_dit,
+        rep_dit,
+        vlm_backend=args.vlm_backend,
+        system_id="MiniMax_H3_PureDiT",
+        judge_model=args.judge_model,
+        usd_budget=args.usd_budget,
+    )
+    r_hyb = run_eval.evaluate_submissions(
+        ROOT / "tasks" / "v1",
+        sub_hyb,
+        rep_hyb,
+        vlm_backend=args.vlm_backend,
+        system_id="MiniMax_H3_Phase2_Hybrid",
+        judge_model=args.judge_model,
+        usd_budget=args.usd_budget,
+    )
 
     roi_overrides = {
         "R3c_01_t2": {
@@ -87,11 +135,17 @@ def main() -> int:
         ROOT / "tasks" / "v1",
         {"MiniMax_H3_PureDiT": sub_dit, "MiniMax_H3_Phase2_Hybrid": sub_hyb},
         OUT_ROOT / "arena",
-        backend="none",
+        backend=args.arena_backend,
         report_dirs={"MiniMax_H3_PureDiT": rep_dit, "MiniMax_H3_Phase2_Hybrid": rep_hyb},
         roi_overrides=roi_overrides,
+        model_override=args.judge_model,
     )
-    compare_systems.compare_reports([rep_dit, rep_hyb], OUT_ROOT / "comparison.md", arena_json=OUT_ROOT / "arena" / "arena_results.json")
+    compare_systems.compare_reports(
+        [rep_dit, rep_hyb],
+        OUT_ROOT / "comparison.md",
+        tasks_dir=ROOT / "tasks" / "v1",
+        arena_json=OUT_ROOT / "arena" / "arena_results.json",
+    )
 
     print("REAL_SAMPLES_EVAL_OK")
     print("  PureDiT evaluated:", r_dit["n_evaluated"], "Hybrid evaluated:", r_hyb["n_evaluated"], "Arena pairs:", arena["n_pairs"])

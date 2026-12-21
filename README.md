@@ -38,6 +38,8 @@ python -m eval.run_eval --tasks tasks/v1 --submissions submissions/<system_id> -
 python -m eval.compare_systems --reports reports/sysA reports/sysB --tasks tasks/v1 --out reports/boundary_matrix.md
 ```
 
+> **在线 VLM 裁判配置（使用前必读）**：如需启用主裁判（默认 `gpt-6.3-astra`），请先将 [`.env.example`](.env.example) 复制为 `.env`，并**替换为你自己的 API 接口链接 (`VLM_API_BASE`) 与密钥 (`VLM_API_KEY`)**（`.env` 已被 `.gitignore` 忽略，切勿提交真实 Key）。调试阶段建议用 `python scripts/run_real_samples_eval.py --only R1_01,R1_05,R2_01,R3a_01 --vlm-backend openai_compat --arena-backend openai_compat --usd-budget 5.0` 先测小样本（内置 `cache/` 哈希缓存防重复扣费）。
+
 ## Key Deliverables & Documentation Index (`v1_full`: 120 Tasks / 755 Rubrics / 16 Contrast Pairs)
 1. **统一评测方案定稿（v3：融合 `zihan` 盲评校准 + CLIP/DINOv2/光流 + 对称 AND 短板门控 + RSI 诊断 + 双视频 Pairwise BT-Elo）**: [`docs/EVALUATION_PLAN_FINAL.md`](docs/EVALUATION_PLAN_FINAL.md) · [`docs/04_evaluation_protocol.md`](docs/04_evaluation_protocol.md) · [`docs/SCORING_WORKFLOW_GUIDE.md`](docs/SCORING_WORKFLOW_GUIDE.md)
 2. **交互式人类评审与盲测校准工作台**: [`audit/eval_workbench.html`](audit/eval_workbench.html) · [`audit/benchmark_explorer.html`](audit/benchmark_explorer.html) · [`audit/human_calibration.py`](audit/human_calibration.py)

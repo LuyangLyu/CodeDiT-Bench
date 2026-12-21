@@ -1,32 +1,245 @@
 {
   "schema_version": "1.0",
-  "backend": "none",
+  "backend": "openai_compat",
   "systems": [
     "MiniMax_H3_PureDiT",
     "MiniMax_H3_Phase2_Hybrid"
   ],
-  "n_pairs": 3,
+  "n_pairs": 1,
   "elo_summary": {
     "ctrl": {
       "overall": {
-        "rankings": [],
-        "n_matches": 0
+        "rankings": [
+          {
+            "system": "MiniMax_H3_PureDiT",
+            "elo": 1800.0,
+            "ci_low": 1800.0,
+            "ci_high": 1800.0,
+            "matches": 1,
+            "wins": 1,
+            "ties": 0,
+            "losses": 0,
+            "win_rate": 1.0
+          },
+          {
+            "system": "MiniMax_H3_Phase2_Hybrid",
+            "elo": 200.0,
+            "ci_low": 200.0,
+            "ci_high": 200.0,
+            "matches": 1,
+            "wins": 0,
+            "ties": 0,
+            "losses": 1,
+            "win_rate": 0.0
+          }
+        ],
+        "pairwise_win_rates": {
+          "MiniMax_H3_PureDiT": {
+            "MiniMax_H3_PureDiT": null,
+            "MiniMax_H3_Phase2_Hybrid": 1.0
+          },
+          "MiniMax_H3_Phase2_Hybrid": {
+            "MiniMax_H3_PureDiT": 0.0,
+            "MiniMax_H3_Phase2_Hybrid": null
+          }
+        },
+        "n_matches": 1
       },
-      "by_regime": {}
+      "by_regime": {
+        "R1_pure_code": {
+          "rankings": [
+            {
+              "system": "MiniMax_H3_PureDiT",
+              "elo": 1800.0,
+              "ci_low": 1800.0,
+              "ci_high": 1800.0,
+              "matches": 1,
+              "wins": 1,
+              "ties": 0,
+              "losses": 0,
+              "win_rate": 1.0
+            },
+            {
+              "system": "MiniMax_H3_Phase2_Hybrid",
+              "elo": 200.0,
+              "ci_low": 200.0,
+              "ci_high": 200.0,
+              "matches": 1,
+              "wins": 0,
+              "ties": 0,
+              "losses": 1,
+              "win_rate": 0.0
+            }
+          ],
+          "pairwise_win_rates": {
+            "MiniMax_H3_PureDiT": {
+              "MiniMax_H3_PureDiT": null,
+              "MiniMax_H3_Phase2_Hybrid": 1.0
+            },
+            "MiniMax_H3_Phase2_Hybrid": {
+              "MiniMax_H3_PureDiT": 0.0,
+              "MiniMax_H3_Phase2_Hybrid": null
+            }
+          },
+          "n_matches": 1
+        }
+      }
     },
     "real": {
       "overall": {
-        "rankings": [],
-        "n_matches": 0
+        "rankings": [
+          {
+            "system": "MiniMax_H3_Phase2_Hybrid",
+            "elo": 1800.0,
+            "ci_low": 1800.0,
+            "ci_high": 1800.0,
+            "matches": 1,
+            "wins": 1,
+            "ties": 0,
+            "losses": 0,
+            "win_rate": 1.0
+          },
+          {
+            "system": "MiniMax_H3_PureDiT",
+            "elo": 200.0,
+            "ci_low": 200.0,
+            "ci_high": 200.0,
+            "matches": 1,
+            "wins": 0,
+            "ties": 0,
+            "losses": 1,
+            "win_rate": 0.0
+          }
+        ],
+        "pairwise_win_rates": {
+          "MiniMax_H3_PureDiT": {
+            "MiniMax_H3_PureDiT": null,
+            "MiniMax_H3_Phase2_Hybrid": 0.0
+          },
+          "MiniMax_H3_Phase2_Hybrid": {
+            "MiniMax_H3_PureDiT": 1.0,
+            "MiniMax_H3_Phase2_Hybrid": null
+          }
+        },
+        "n_matches": 1
       },
-      "by_regime": {}
+      "by_regime": {
+        "R1_pure_code": {
+          "rankings": [
+            {
+              "system": "MiniMax_H3_Phase2_Hybrid",
+              "elo": 1800.0,
+              "ci_low": 1800.0,
+              "ci_high": 1800.0,
+              "matches": 1,
+              "wins": 1,
+              "ties": 0,
+              "losses": 0,
+              "win_rate": 1.0
+            },
+            {
+              "system": "MiniMax_H3_PureDiT",
+              "elo": 200.0,
+              "ci_low": 200.0,
+              "ci_high": 200.0,
+              "matches": 1,
+              "wins": 0,
+              "ties": 0,
+              "losses": 1,
+              "win_rate": 0.0
+            }
+          ],
+          "pairwise_win_rates": {
+            "MiniMax_H3_PureDiT": {
+              "MiniMax_H3_PureDiT": null,
+              "MiniMax_H3_Phase2_Hybrid": 0.0
+            },
+            "MiniMax_H3_Phase2_Hybrid": {
+              "MiniMax_H3_PureDiT": 1.0,
+              "MiniMax_H3_Phase2_Hybrid": null
+            }
+          },
+          "n_matches": 1
+        }
+      }
     },
     "overall": {
       "overall": {
-        "rankings": [],
-        "n_matches": 0
+        "rankings": [
+          {
+            "system": "MiniMax_H3_PureDiT",
+            "elo": 1800.0,
+            "ci_low": 1800.0,
+            "ci_high": 1800.0,
+            "matches": 1,
+            "wins": 1,
+            "ties": 0,
+            "losses": 0,
+            "win_rate": 1.0
+          },
+          {
+            "system": "MiniMax_H3_Phase2_Hybrid",
+            "elo": 200.0,
+            "ci_low": 200.0,
+            "ci_high": 200.0,
+            "matches": 1,
+            "wins": 0,
+            "ties": 0,
+            "losses": 1,
+            "win_rate": 0.0
+          }
+        ],
+        "pairwise_win_rates": {
+          "MiniMax_H3_PureDiT": {
+            "MiniMax_H3_PureDiT": null,
+            "MiniMax_H3_Phase2_Hybrid": 1.0
+          },
+          "MiniMax_H3_Phase2_Hybrid": {
+            "MiniMax_H3_PureDiT": 0.0,
+            "MiniMax_H3_Phase2_Hybrid": null
+          }
+        },
+        "n_matches": 1
       },
-      "by_regime": {}
+      "by_regime": {
+        "R1_pure_code": {
+          "rankings": [
+            {
+              "system": "MiniMax_H3_PureDiT",
+              "elo": 1800.0,
+              "ci_low": 1800.0,
+              "ci_high": 1800.0,
+              "matches": 1,
+              "wins": 1,
+              "ties": 0,
+              "losses": 0,
+              "win_rate": 1.0
+            },
+            {
+              "system": "MiniMax_H3_Phase2_Hybrid",
+              "elo": 200.0,
+              "ci_low": 200.0,
+              "ci_high": 200.0,
+              "matches": 1,
+              "wins": 0,
+              "ties": 0,
+              "losses": 1,
+              "win_rate": 0.0
+            }
+          ],
+          "pairwise_win_rates": {
+            "MiniMax_H3_PureDiT": {
+              "MiniMax_H3_PureDiT": null,
+              "MiniMax_H3_Phase2_Hybrid": 1.0
+            },
+            "MiniMax_H3_Phase2_Hybrid": {
+              "MiniMax_H3_PureDiT": 0.0,
+              "MiniMax_H3_Phase2_Hybrid": null
+            }
+          },
+          "n_matches": 1
+        }
+      }
     }
   },
   "pairs": [
@@ -48,49 +261,33 @@
         "Track1=0%",
         "c1:OCR_CER=1.0,hit=0%"
       ],
-      "status": "pending_judgement"
-    },
-    {
-      "pair_key": "R3c_01_t1__MiniMax_H3_PureDiT__vs__MiniMax_H3_Phase2_Hybrid",
-      "task_id": "R3c_01",
-      "turn_id": 1,
-      "regime": "R3_hybrid",
-      "subtask": "R3c_local_coupled_edit",
-      "system_a": "MiniMax_H3_PureDiT",
-      "system_b": "MiniMax_H3_Phase2_Hybrid",
-      "plate_ab": "D:\\OneDrive\\Studying\\USTC\\CodeDiT-Bench\\audit\\real_samples_eval\\arena\\plates\\R3c_01_t1__MiniMax_H3_PureDiT__vs__MiniMax_H3_Phase2_Hybrid__AB.png",
-      "plate_ba": "D:\\OneDrive\\Studying\\USTC\\CodeDiT-Bench\\audit\\real_samples_eval\\arena\\plates\\R3c_01_t1__MiniMax_H3_PureDiT__vs__MiniMax_H3_Phase2_Hybrid__BA.png",
-      "evidence_a": [
-        "Track1=0%",
-        "c1:OCR_CER=0.1875,hit=75%"
-      ],
-      "evidence_b": [
-        "Track1=0%",
-        "c1:OCR_CER=0.1875,hit=75%"
-      ],
-      "status": "pending_judgement"
-    },
-    {
-      "pair_key": "R3c_01_t2__MiniMax_H3_PureDiT__vs__MiniMax_H3_Phase2_Hybrid",
-      "task_id": "R3c_01",
-      "turn_id": 2,
-      "regime": "R3_hybrid",
-      "subtask": "R3c_local_coupled_edit",
-      "system_a": "MiniMax_H3_PureDiT",
-      "system_b": "MiniMax_H3_Phase2_Hybrid",
-      "plate_ab": "D:\\OneDrive\\Studying\\USTC\\CodeDiT-Bench\\audit\\real_samples_eval\\arena\\plates\\R3c_01_t2__MiniMax_H3_PureDiT__vs__MiniMax_H3_Phase2_Hybrid__AB.png",
-      "plate_ba": "D:\\OneDrive\\Studying\\USTC\\CodeDiT-Bench\\audit\\real_samples_eval\\arena\\plates\\R3c_01_t2__MiniMax_H3_PureDiT__vs__MiniMax_H3_Phase2_Hybrid__BA.png",
-      "evidence_a": [
-        "Track1=0%",
-        "c3:OCR_CER=0.375,hit=50%",
-        "c4:PSNR=23.12dB,UCR=0.3015"
-      ],
-      "evidence_b": [
-        "Track1=0%",
-        "c3:OCR_CER=0.75,hit=25%",
-        "c4:PSNR=18.07dB,UCR=0.4446"
-      ],
-      "status": "pending_judgement"
+      "status": "ok",
+      "vote_ab": {
+        "ctrl_winner": "A",
+        "real_winner": "B",
+        "overall_winner": "A",
+        "reason": "A better matches the orthographic CAD specification, with distinct symmetrically spaced planet gears and a sharp, accurate 'RATIO 3:1' label. B has more photorealistic metallic surfaces and lighting, but its malformed gear geometry and missing label significantly undermine task accuracy."
+      },
+      "vote_ba": {
+        "ctrl_winner": "B",
+        "real_winner": "A",
+        "overall_winner": "B",
+        "reason": "B better matches the orthographic CAD instruction, with three symmetrically arranged planet gears and a consistently readable 'RATIO 3:1' label. A has more photorealistic metallic surfaces and lighting, but its distorted gear geometry and missing label make it less accurate overall."
+      },
+      "resolved": {
+        "ctrl": {
+          "winner": "a",
+          "position_consistent": true
+        },
+        "real": {
+          "winner": "b",
+          "position_consistent": true
+        },
+        "overall": {
+          "winner": "a",
+          "position_consistent": true
+        }
+      }
     }
   ]
 }

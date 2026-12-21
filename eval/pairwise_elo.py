@@ -12,10 +12,12 @@ from __future__ import annotations
 
 import argparse
 import base64
+import hashlib
 import itertools
 import json
 import math
 import os
+import re
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -23,6 +25,7 @@ from typing import Any
 import numpy as np
 
 from . import roi_crops, video_io
+from .vlm_judge import _load_local_dotenv
 
 AXES = ("ctrl", "real", "overall")
 
@@ -201,7 +204,7 @@ def build_pairwise_prompt(
             f"- Video B: {', '.join(evidence_right or ['N/A'])}\n"
         )
     return (
-        f"You are a blind side-by-side video judge for task {task['task_id']} (Turn {turn['turn_id']}, regime {task['regime']}).\n"
+        f"You are a blind side-by-side video judge for task {task['task_id']} (Turn {turn['turn_id']}).\n"
         f"Generation instruction: {turn['instruction']}\n"
         f"{ev_block}\n"
         "Inspect the attached side-by-side comparison plate carefully (top: aligned keyframes; bottom: 1:1 native ROI crops).\n"
@@ -216,9 +219,18 @@ def build_pairwise_prompt(
 
 
 def _strip_json_fences(raw_txt: str) -> dict[str, Any]:
-    txt = raw_txt.strip()
+    txt = str(raw_txt).strip()
     if txt.startswith("```"):
         txt = txt.split("\n", 1)[-1].rsplit("```", 1)[0].strip()
+    for m in re.finditer(r"\{", txt):
+        try:
+            obj, _ = json.JSONDecoder().raw_decode(txt[m.start() :])
+            if isinstance(obj, dict) and (
+                "ctrl_winner" in obj or "real_winner" in obj or "overall_winner" in obj
+            ):
+                return obj
+        except ValueError:
+            continue
     return json.loads(txt)
 
 
@@ -274,6 +286,32 @@ def build_pairwise_payload_parts(
     raise ValueError(f"Unsupported backend for VLM call: {backend}")
 
 
+def _pairwise_cache_path(
+    cache_dir: Path,
+    backend: str,
+    model: str,
+    prompt: str,
+    plate_path: Path,
+    video_left: Path | None = None,
+    video_right: Path | None = None,
+    send_video: bool = False,
+) -> Path:
+    sig: dict[str, Any] = {
+        "v": "pairwise_v1.1",
+        "backend": backend,
+        "model": model,
+        "prompt": prompt,
+        "plate_sha256": hashlib.sha256(plate_path.read_bytes()).hexdigest(),
+        "send_video": bool(send_video),
+    }
+    if send_video and video_left is not None and video_right is not None:
+        if video_left.exists() and video_right.exists():
+            sig["video_left_sha256"] = hashlib.sha256(video_left.read_bytes()).hexdigest()
+            sig["video_right_sha256"] = hashlib.sha256(video_right.read_bytes()).hexdigest()
+    digest = hashlib.sha256(json.dumps(sig, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+    return cache_dir / f"{digest}.json"
+
+
 def _call_judge(
     plate_path: Path,
     prompt: str,
@@ -281,10 +319,34 @@ def _call_judge(
     video_left: Path | None = None,
     video_right: Path | None = None,
     send_video: bool = False,
+    model_override: str | None = None,
+    cache_dir: Path | None = None,
 ) -> dict[str, Any]:
+    _load_local_dotenv()
+    default_models = {
+        "gemini": "gemini-4-carbon",
+        "openai_compat": "gpt-6.3-astra",
+    }
+    if backend not in default_models:
+        raise ValueError(f"Unsupported backend for VLM call: {backend}")
+    model = model_override or os.environ.get("VLM_MODEL", default_models[backend])
+
+    cdir = Path(cache_dir or os.environ.get("PAIRWISE_CACHE_DIR", "cache/pairwise_elo"))
+    cpath = _pairwise_cache_path(
+        cdir,
+        backend,
+        model,
+        prompt,
+        plate_path,
+        video_left=video_left,
+        video_right=video_right,
+        send_video=send_video,
+    )
+    if cpath.exists():
+        return json.loads(cpath.read_text(encoding="utf-8"))
+
     if backend == "gemini":
         key = os.environ.get("GEMINI_API_KEY", "")
-        model = os.environ.get("VLM_MODEL", "gemini-2.5-flash")
         if not key:
             raise RuntimeError("GEMINI_API_KEY is not set")
         parts = build_pairwise_payload_parts(
@@ -292,15 +354,17 @@ def _call_judge(
         )
         payload = {"contents": [{"parts": parts}], "generationConfig": {"temperature": 0.0}}
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
-        req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"), headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=120) as resp:
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json", "User-Agent": "CodeDiT-Bench/3.1"},
+        )
+        with urllib.request.urlopen(req, timeout=180) as resp:
             data = json.loads(resp.read().decode("utf-8"))
-        return _strip_json_fences(data["candidates"][0]["content"]["parts"][0]["text"])
-
-    if backend == "openai_compat":
+        parsed = _strip_json_fences(data["candidates"][0]["content"]["parts"][0]["text"])
+    else:
         base = os.environ.get("VLM_API_BASE", "").rstrip("/")
         key = os.environ.get("VLM_API_KEY", "")
-        model = os.environ.get("VLM_MODEL", "gpt-4o")
         if not base or not key:
             raise RuntimeError("VLM_API_BASE and VLM_API_KEY must be set")
         content = build_pairwise_payload_parts(
@@ -310,13 +374,19 @@ def _call_judge(
         req = urllib.request.Request(
             f"{base}/chat/completions",
             data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"},
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {key}",
+                "User-Agent": "CodeDiT-Bench/3.1",
+            },
         )
-        with urllib.request.urlopen(req, timeout=120) as resp:
+        with urllib.request.urlopen(req, timeout=180) as resp:
             data = json.loads(resp.read().decode("utf-8"))
-        return _strip_json_fences(data["choices"][0]["message"]["content"])
+        parsed = _strip_json_fences(data["choices"][0]["message"]["content"])
 
-    raise ValueError(f"Unsupported backend for VLM call: {backend}")
+    cdir.mkdir(parents=True, exist_ok=True)
+    cpath.write_text(json.dumps(parsed, indent=2, ensure_ascii=False), encoding="utf-8")
+    return parsed
 
 
 def _load_submissions_map(sub_dir: Path) -> dict[tuple[str, int], dict[str, Any]]:
@@ -358,6 +428,8 @@ def run_pairwise_arena(
     import_votes_path: Path | None = None,
     roi_overrides: dict[str, dict[str, list[float]]] | None = None,
     send_video: bool | None = None,
+    model_override: str | None = None,
+    cache_dir: Path | None = None,
 ) -> dict[str, Any]:
     tasks_dir, out_dir = Path(tasks_dir), Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -471,10 +543,24 @@ def run_pairwise_arena(
             vb_path = Path(subs[sb][(tid, turn_id)]["_abs_video"])
             if backend in ("gemini", "openai_compat"):
                 j_ab = _call_judge(
-                    plate_ab, prompt_ab, backend, video_left=va_path, video_right=vb_path, send_video=use_video
+                    plate_ab,
+                    prompt_ab,
+                    backend,
+                    video_left=va_path,
+                    video_right=vb_path,
+                    send_video=use_video,
+                    model_override=model_override,
+                    cache_dir=cache_dir,
                 )
                 j_ba = _call_judge(
-                    plate_ba, prompt_ba, backend, video_left=vb_path, video_right=va_path, send_video=use_video
+                    plate_ba,
+                    prompt_ba,
+                    backend,
+                    video_left=vb_path,
+                    video_right=va_path,
+                    send_video=use_video,
+                    model_override=model_override,
+                    cache_dir=cache_dir,
                 )
                 entry["vote_ab"] = j_ab
                 entry["vote_ba"] = j_ba
@@ -558,7 +644,7 @@ def run_pairwise_arena(
                     f"{r['wins']}-{r['ties']}-{r['losses']} | {r['win_rate']:.1%} |"
                 )
         else:
-            md_lines.append("*Pending votes (run with `--backend gemini`, `openai_compat`, or `file_import`).*")
+            md_lines.append("*Pending votes (run with `--backend openai_compat`, `gemini`, or `file_import`).*")
         md_lines.append("")
 
     (out_dir / "arena_summary.md").write_text("\n".join(md_lines), encoding="utf-8")
@@ -582,6 +668,7 @@ def main() -> int:
     ap.add_argument("--reports", nargs="*", default=[], help="Optional SYS_ID=REPORT_DIR for Track-1 evidence")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--backend", default="none", choices=["none", "openai_compat", "gemini", "file_import"])
+    ap.add_argument("--model", default=None, help="Judge model override (default: gpt-6.3-astra / gemini-4-carbon)")
     ap.add_argument("--import-votes", type=Path, default=None)
     ap.add_argument("--send-video", action="store_true", help="Attach both native MP4 clips alongside the 1:1 ROI plate")
     args = ap.parse_args()
@@ -596,6 +683,7 @@ def main() -> int:
         report_dirs=rep_map,
         import_votes_path=args.import_votes,
         send_video=True if args.send_video else None,
+        model_override=args.model,
     )
     print(f"Prepared/scored {res['n_pairs']} pairs -> {args.out}")
     return 0

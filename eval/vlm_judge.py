@@ -11,12 +11,12 @@ Integrates the strongest safeguards from both CodeDiT-Bench and zihan's boundary
   - Content-addressed SHA-256 cache (`cache/vlm_judge/`) & USD budget guard (`VLM_USD_BUDGET`).
 
 Backends:
-  - `none`          : exports blind prompt & image paths ($0 spend)
+  - `openai_compat` : Primary live blind judge (`VLM_API_BASE`, `VLM_API_KEY`, default `gpt-6.3-astra`)
   - `fal`           : fal.ai `openrouter/router/vision` (default `openai/gpt-6.3-astra`, `reasoning=true`)
-  - `gemini`        : Google Gemini `generateContent` (set `VLM_SEND_VIDEO=1` to also send raw MP4)
-  - `openai_compat` : OpenAI-compatible multimodal endpoint (`VLM_API_BASE`, `VLM_API_KEY`, `VLM_MODEL`)
-  - `anthropic`     : Anthropic Messages API (`ANTHROPIC_API_KEY`, `VLM_MODEL`)
+  - `gemini`        : Google Gemini `generateContent` (default `gemini-4-carbon`; set `VLM_SEND_VIDEO=1` to also send raw MP4)
+  - `anthropic`     : Anthropic Messages API (`ANTHROPIC_API_KEY`, default `claude-opus-5.5`)
   - `file_import`   : loads pre-scored VLM/human rubric JSON from `VLM_IMPORT_JSON`
+  - `none`          : exports blind prompt & image paths ($0 spend)
 """
 from __future__ import annotations
 
@@ -32,7 +32,28 @@ from typing import Any
 
 _IMPORT_CACHE: dict[str, Any] | None = None
 _SPEND_USD = 0.0
-VERSION = "v3.0"
+_DOTENV_LOADED = False
+VERSION = "v3.1"
+
+
+def _load_local_dotenv() -> None:
+    """Zero-dependency loader for repo-root `.env` (preserves explicitly exported env vars)."""
+    global _DOTENV_LOADED
+    if _DOTENV_LOADED:
+        return
+    _DOTENV_LOADED = True
+    env_path = Path(__file__).resolve().parent.parent / ".env"
+    if not env_path.is_file():
+        return
+    for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, val = line.split("=", 1)
+        key = key.strip()
+        val = val.strip().strip('"').strip("'")
+        if key:
+            os.environ.setdefault(key, val)
 
 STYLES = (
     "2d_vector_graphic",
@@ -232,6 +253,7 @@ def score_with_vlm(
     cache_dir: str | Path | None = None,
 ) -> dict[str, Any]:
     global _IMPORT_CACHE, _SPEND_USD
+    _load_local_dotenv()
     roi_str = str(roi_panel_path) if roi_panel_path else None
     ba_str = str(before_after_path) if before_after_path else None
     pres_target = task.get("presentation_target") or (
@@ -276,10 +298,10 @@ def score_with_vlm(
         img_paths.append(Path(before_after_path))
 
     default_models = {
+        "openai_compat": "gpt-6.3-astra",
         "fal": "openai/gpt-6.3-astra",
-        "gemini": "gemini-2.5-flash",
-        "openai_compat": "gpt-4o",
-        "anthropic": "claude-opus-4-6",
+        "gemini": "gemini-4-carbon",
+        "anthropic": "claude-opus-5.5",
     }
     if backend not in default_models:
         raise ValueError(f"Unsupported VLM backend: {backend}")
@@ -381,9 +403,13 @@ def score_with_vlm(
         req = urllib.request.Request(
             f"{base}/chat/completions",
             data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"},
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {key}",
+                "User-Agent": "CodeDiT-Bench/3.1",
+            },
         )
-        with urllib.request.urlopen(req, timeout=120) as resp:
+        with urllib.request.urlopen(req, timeout=180) as resp:
             data = json.loads(resp.read().decode("utf-8"))
         raw_txt = data["choices"][0]["message"]["content"]
         cost = (data.get("usage") or {}).get("cost")
