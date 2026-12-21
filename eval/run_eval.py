@@ -13,7 +13,7 @@ import jsonschema
 import numpy as np
 from PIL import Image
 
-from . import ocr_eval, preservation, roi_crops, scoring, trackers, video_io, video_metrics, vlm_judge
+from . import causality, ocr_eval, preservation, roi_crops, scoring, trackers, video_io, video_metrics, vlm_judge
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -113,13 +113,19 @@ def _eval_constraint(task, turn, constraint, frames, meta, prev_frames, turn1_fr
             ucr_max=spec.get("ucr_max", 0.08),
         )
 
+    # Multi-turn coupled causality (secondary physical/lighting/motion response + invariant locality)
+    if ctype == "coupled_response":
+        if prev_frames is None:
+            return {"status": "missing_prev_turn_video", "passed": None}
+        return causality.eval_coupled_response(prev_frames, frames, spec)
+
     return {"status": "requires_vlm_or_custom_verifier", "passed": None}
 
 
 def _axis_means(items):
     means = {}
     for key in ("clip_text_score", "clip_frame_consistency", "dino_subject_consistency",
-                "dino_preservation_similarity", "dino_asset_fidelity", "joint_score"):
+                "dino_preservation_similarity", "dino_asset_fidelity", "causality", "joint_score"):
         values = []
         for item in items:
             axes = item.get("axis_scores") or {}

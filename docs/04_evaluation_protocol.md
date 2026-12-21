@@ -48,6 +48,16 @@
 - 仅当失败原因只有掩码外 PSNR 轻微下降，且 PSNR ≥ 24 dB、最差帧 UCR 未超限、无疑似未编辑或累计漂移、DINO-Pres ≥ 0.92、VLM 保持分 ≥ 0.75，才免除该项硬违约。原始检查与通过率保持不变。
 - 上一轮或首轮到当前轮的保护区平均相似度低于 0.80，分别触发 `dino_preservation_drift` 或 `cumulative_drift`。参考图相似度单列诊断。
 
+### 因果联动忠实度（Coupled Causality，`eval/causality.py`）
+
+针对深层 Code × DiT 融合任务（含 `coupled_response` 约束或 `causality` Rubric 的轮次），动态激活第 6 个正交解耦轴 `causality`（默认权重 `0.15`，其余活跃轴按比例归一化；不含该约束的既有任务权重保持 `0.0`，向后兼容）：
+
+- **Track-1 确定性因果校验（`$0`）**：对比编辑前后帧在 `response_region`（物理/光影/流体等次生响应区）与 `invariant_region`（无关保真区）的耦合响应，支持 `brightness_shift`、`luminance_gradient_flip`（如光源移动后阴影质心反向偏移）、`motion_energy_increase`（如速度翻倍后水花/尾流动态能量放大）、`color_shift`、`regional_change` 五类校验。
+  - 若仅浅层贴图/改代码层而高熵区纹丝不动，触发硬违约 **`decoupled_static_response`**；
+  - 若次生响应方向与物理规律相反，触发 **`causal_direction_mismatch`**；
+  - 若靠全屏 DiT 重绘导致无关区漂移或选择性不足，触发 **`causal_locality_drift`**。
+- **Track-2A 盲评 VLM 互补**：`build_rubric_prompt` 自动追加盲评因果联动核查并解析 `causality_0_10` 与 `causality` 维度 Rubric，取 Track-1 连续分与 VLM 评分的较小值进入对称短板 AND 门控及 `rsi_feedback`。
+
 ## 4. 公平性与可复现约束
 
 - **网络无关效率代理（不混入能力分）**：仅记录确定性重算代价 `dit_calls`、`dit_pixel_fraction`、`frames_reused_from_prev_turn`，仅在 `lexicographic_rank_key` 同分决胜时使用。

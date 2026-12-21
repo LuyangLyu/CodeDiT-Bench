@@ -15,7 +15,7 @@ import math
 from numbers import Real
 from typing import Any
 
-AXES = ("precision", "presentation", "temporal", "seam", "preservation")
+AXES = ("precision", "presentation", "temporal", "seam", "preservation", "causality")
 
 
 def infer_presentation_target(task: dict[str, Any]) -> str:
@@ -30,19 +30,47 @@ def infer_presentation_target(task: dict[str, Any]) -> str:
     return "mixed"
 
 
-def axis_weights_for_task(task: dict[str, Any], turn_id: int) -> dict[str, float]:
+def _turn_has_causality(turn: dict[str, Any] | None, constraint_evals: dict[str, dict[str, Any]] | None = None) -> bool:
+    if turn:
+        if any(c.get("type") == "coupled_response" for c in (turn.get("constraints") or [])):
+            return True
+        if any(r.get("dimension") == "causality" for r in (turn.get("rubrics") or [])):
+            return True
+    if constraint_evals:
+        if any("causality_track1_score" in v for v in constraint_evals.values()):
+            return True
+    return False
+
+
+def axis_weights_for_task(
+    task: dict[str, Any],
+    turn_id: int,
+    has_causality: bool = False,
+) -> dict[str, float]:
     if isinstance(task.get("axis_weights"), dict):
         key = "single_turn" if turn_id == 1 else "edit_turn"
         if key in task["axis_weights"]:
-            return dict(task["axis_weights"][key])
+            w = dict(task["axis_weights"][key])
+            w.setdefault("causality", 0.0)
+            return w
     if turn_id >= 2:
-        return {"precision": 0.25, "presentation": 0.20, "temporal": 0.15, "seam": 0.15, "preservation": 0.25}
-    reg = task.get("regime", "")
-    if reg == "R1_pure_code":
-        return {"precision": 0.45, "presentation": 0.35, "temporal": 0.20, "seam": 0.0, "preservation": 0.0}
-    if reg == "R2_pure_dit":
-        return {"precision": 0.20, "presentation": 0.50, "temporal": 0.30, "seam": 0.0, "preservation": 0.0}
-    return {"precision": 0.35, "presentation": 0.30, "temporal": 0.15, "seam": 0.20, "preservation": 0.0}
+        base = {"precision": 0.25, "presentation": 0.20, "temporal": 0.15, "seam": 0.15, "preservation": 0.25, "causality": 0.0}
+    else:
+        reg = task.get("regime", "")
+        if reg == "R1_pure_code":
+            base = {"precision": 0.45, "presentation": 0.35, "temporal": 0.20, "seam": 0.0, "preservation": 0.0, "causality": 0.0}
+        elif reg == "R2_pure_dit":
+            base = {"precision": 0.20, "presentation": 0.50, "temporal": 0.30, "seam": 0.0, "preservation": 0.0, "causality": 0.0}
+        else:
+            base = {"precision": 0.35, "presentation": 0.30, "temporal": 0.15, "seam": 0.20, "preservation": 0.0, "causality": 0.0}
+    if has_causality and base.get("causality", 0.0) <= 0.0:
+        c_weight = 0.15
+        scale = 1.0 - c_weight
+        for k in list(base):
+            if k != "causality":
+                base[k] = round(base[k] * scale, 6)
+        base["causality"] = c_weight
+    return base
 
 
 def _mean(vals: list[float]) -> float | None:
@@ -78,7 +106,8 @@ def score_turn_decoupled(
 ) -> dict[str, Any]:
     """Compute decoupled axes, symmetric bottleneck AND-gate, violations, and RSI feedback."""
     turn_id = int(turn["turn_id"])
-    weights = axis_weights_for_task(task, turn_id)
+    has_causality = _turn_has_causality(turn, constraint_evals)
+    weights = axis_weights_for_task(task, turn_id, has_causality=has_causality)
     active = [k for k in AXES if weights.get(k, 0.0) > 0]
     target = infer_presentation_target(task)
     vlm = vlm_res or {}
@@ -90,6 +119,7 @@ def score_turn_decoupled(
     failed_t1: list[str] = []
     t1_precision_bools: list[bool] = []
     pres_ok_vals: list[float] = []
+    causal_t1_vals: list[float] = []
 
     # Extract rubric scores by dimension when VLM ran (supports 0/1/2 normalized OR legacy bool)
     dim_scores: dict[str, list[float]] = {}
@@ -135,7 +165,18 @@ def score_turn_decoupled(
             continue
         if not passed:
             failed_t1.append(cid)
-        if any(key in check for key in ("outside_mask_psnr", "cumulative_psnr", "cum_outside_psnr")):
+        if "causality_track1_score" in check:
+            causal_t1_vals.append(float(check["causality_track1_score"]))
+            if not passed:
+                if check.get("decoupled_static_response"):
+                    violations.append("decoupled_static_response")
+                elif check.get("causal_direction_mismatch"):
+                    violations.append("causal_direction_mismatch")
+                elif check.get("causal_locality_drift"):
+                    violations.append("causal_locality_drift")
+                else:
+                    violations.append(f"causality:{cid}")
+        elif any(key in check for key in ("outside_mask_psnr", "cumulative_psnr", "cum_outside_psnr")):
             ucr = max(float(check.get(k) or 0.) for k in ("outside_mask_ucr", "cumulative_ucr"))
             pres_ok_vals.append(max(0., min(1., 1. - ucr)))
             if not passed:
@@ -228,6 +269,25 @@ def score_turn_decoupled(
                 s_cands.append(max(0.0, min(1.0, float(vlm["seam_0_10"]) / 10.0)))
             seam_score = round(_mean(s_cands), 4) if s_cands else (round(presentation_fitness, 4) if presentation_fitness is not None else 0.0)
 
+    # Coupled Causality axis (only active when task/turn specifies coupled_response or causality rubrics)
+    causality_score: float | None = None
+    if weights.get("causality", 0.0) > 0:
+        c_parts: list[float] = []
+        if causal_t1_vals:
+            c_parts.append(float(min(causal_t1_vals)))
+        vlm_c_cands: list[float] = []
+        if vlm_ok:
+            if dim_scores.get("causality"):
+                vlm_c_cands.append(float(sum(dim_scores["causality"]) / len(dim_scores["causality"])))
+            if vlm.get("causality_0_10") is not None:
+                vlm_c_cands.append(max(0.0, min(1.0, float(vlm["causality_0_10"]) / 10.0)))
+        if vlm_c_cands:
+            c_parts.append(float(_mean(vlm_c_cands)))
+        if c_parts:
+            causality_score = round(min(c_parts), 4)
+        elif vlm_ok:
+            causality_score = 0.0
+
     # Deduplicate violations preserving order
     violations = list(dict.fromkeys(violations))
 
@@ -240,6 +300,7 @@ def score_turn_decoupled(
         "temporal": round(float(temporal_score), 4),
         "seam": seam_score,
         "preservation": preservation_score,
+        "causality": causality_score,
         "clip_text_score": clip_score,
         "clip_frame_consistency": vision.get("clip_frame_consistency"),
         "dino_subject_consistency": vision.get("dino_subject_consistency"),
