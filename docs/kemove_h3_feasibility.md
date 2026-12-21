@@ -47,7 +47,7 @@
 - **输出检验与视觉观察**：
   - 实际产出 `/tmp/h3_smoke/smoke.avi` 与转码 `/tmp/h3_smoke/smoke.mp4` 为 `(39, 384, 640, 3) @ 24.0 fps`（1.625s）——实测说明 MiniMax-H3 时序 VAE 会按固定对齐窗口（39 帧 / 24 fps）产出。
   - 像素统计：`min=0.0, max=1.0, mean=0.4410, std=0.2782`，相邻帧均值差分 `0.0196..0.0289`（非黑屏/非静止噪声）。
-  - 视觉抽查 [smoke_sheet.png](file:///d:/OneDrive/Studying/USTC/CodeDiT-Bench/docs/h3_smoke/smoke_sheet.png)：雪地松林与奔跑的红狐主体结构清晰可辨；4 步非蒸馏基础权重存在轻微运动重影，参考 `sd.cpp` 官方 `dgl-templates/minimax_h3/minimax-h3-text-to-av.dgl`，正式跑测应采用 **`-W 864 -H 480 --fps 24 --video-frames 56 --steps 20 --sampling-method euler --scheduler discrete`**。
+  - 视觉抽查（历史 `smoke_sheet.png` 已归档至实验机 `/tmp/h3_smoke/`）：雪地松林与奔跑的红狐主体结构清晰可辨；4 步非蒸馏基础权重存在轻微运动重影，参考 `sd.cpp` 官方 `dgl-templates/minimax_h3/minimax-h3-text-to-av.dgl`，正式跑测应采用 **`-W 864 -H 480 --fps 24 --video-frames 56 --steps 20 --sampling-method euler --scheduler discrete`**。
 
 ---
 
@@ -56,7 +56,7 @@
 - **此前失联原因澄清**：2026-12-13 下午 `kemove` 失联经实验室确认**属于实验室物理断电**（非 MiniMax-H3 本身崩溃）；断电恢复后双卡 RTX 3090 完全空闲降温（`GPU 0: 24,110 MiB free, 26°C`；`GPU 1: 24,243 MiB free, 24°C`；可用内存 `60 GiB`），已有 `sd-cli` 与 4 份 H3 GGUF 权重均完好无损。
 - **若本地开启 Clash Verge `Meta Tunnel`**：连接或传输请显式绑定 ZeroTier 源地址：`ssh -b 10.81.129.247 kemove` / `scp -o BindAddress=10.81.129.247`。
 - **标准化调用与微服务**：
-  - 本地已同步 [h3_sdcpp_runner.py](file:///d:/OneDrive/Studying/USTC/CodeDiT-Bench/infra/h3_sdcpp_runner.py)，单卡安全默认护栏为 `--max-vram 12 --max-ram-gb 20 --max-gpu-temp 80`（机器独享空闲时可显式传入 `--max-vram-gb 18 --max-ram-gb 40 -W 864 -H 480 --frames 56 --steps 20`）：
+  - 本地已同步 [h3_sdcpp_runner.py](../infra/h3_sdcpp_runner.py)，单卡安全默认护栏为 `--max-vram 12 --max-ram-gb 20 --max-gpu-temp 80`（机器独享空闲时可显式传入 `--max-vram-gb 18 --max-ram-gb 40 -W 864 -H 480 --frames 56 --steps 20`）：
     ```bash
     ~/miniconda3/envs/probe/bin/python infra/h3_sdcpp_runner.py generate \
       --task-json tasks/v1/R3d_02.json --turn-id 1 \
@@ -82,9 +82,9 @@
 
 | 题目 | 阵营 / 子类 | 墙钟耗时 | 输出尺寸 | 峰值显存 | 最高温度 | 峰值主机 RAM | 客观评测 & 视觉实证结论 |
 |---|---|---:|---|---:|---:|---:|---|
-| **`R1_01`** | `R1_pure_code` (`R1a`) | **121.47 s** | `[56, 480, 864, 3]` | 13,186 MiB | 75°C | 2,934 MB | **失败（Pure Code 优势验证）**：公式错写为 `4/ii * sm`；仅画出 2 个静态圆（非 3 个联动本轮）；波形与下方频谱条均退化为高频锯齿/噪音带。[R1_01 接触表](file:///d:/OneDrive/Studying/USTC/CodeDiT-Bench/docs/h3_pilot/R1_01_t1_D.png) |
-| **`R2_01`** | `R2_pure_dit` (`R2a`) | **120.67 s** | `[56, 480, 864, 3]` | 13,186 MiB | 76°C | 2,946 MB | **成功（Pure DiT 优势验证）**：厨师颠勺动作自然、厨师服褶皱与表情逼真，灶台橘红火焰卷绕锅底、食材抛起与不锈钢烟罩反光高度写实。[R2_01 接触表](file:///d:/OneDrive/Studying/USTC/CodeDiT-Bench/docs/h3_pilot/R2_01_t1_D.png) |
-| **`R3a_02`** | `R3_hybrid` (`R3a`, W3) | **122.69 s** | `[56, 480, 864, 3]` | 13,186 MiB | 77°C | 2,974 MB | **部分失败（揭示 2026 边界细节）**：雪山航拍写实度高，32B 编码器成功拼出静态短词 `ALT 1,420 m` / `SPD 68 km/h`，但顶部动态罗盘序列出现 `085 085 130 130` 乱序重复且被强逆光吞没。[R3a_02 接触表](file:///d:/OneDrive/Studying/USTC/CodeDiT-Bench/docs/h3_pilot/R3a_02_t1_D.png) |
-| **`R3d_02`** | `R3_hybrid` (`R3d`, W6) | **121.99 s** | `[56, 480, 864, 3]` | 13,186 MiB | 77°C | 2,956 MB | **物理失败（Track-1 = `0.0%`）**：庭院石拱门画质流畅（`motion_smoothness=0.974`），但红球仅出现 `50%` 帧（`f=0/11/55` 消失）、高飞贴近屋顶未以地面与 1m 标杆定标、`gt_shape_rmse_norm = 0.129 > 0.08`，且地面无对应运动投影。[R3d_02 接触表](file:///d:/OneDrive/Studying/USTC/CodeDiT-Bench/docs/h3_pilot/R3d_02_t1_D.png) |
+| **`R1_01`** | `R1_pure_code` (`R1a`) | **121.47 s** | `[56, 480, 864, 3]` | 13,186 MiB | 75°C | 2,934 MB | **失败（Pure Code 优势验证）**：公式错写为 `4/ii * sm`；仅画出 2 个静态圆（非 3 个联动本轮）；波形与下方频谱条均退化为高频锯齿/噪音带。[R1_01 接触表](h3_pilot/R1_01_t1_D.png) |
+| **`R2_01`** | `R2_pure_dit` (`R2a`) | **120.67 s** | `[56, 480, 864, 3]` | 13,186 MiB | 76°C | 2,946 MB | **成功（Pure DiT 优势验证）**：厨师颠勺动作自然、厨师服褶皱与表情逼真，灶台橘红火焰卷绕锅底、食材抛起与不锈钢烟罩反光高度写实。[R2_01 接触表](h3_pilot/R2_01_t1_D.png) |
+| **`R3a_02`** | `R3_hybrid` (`R3a`, W3) | **122.69 s** | `[56, 480, 864, 3]` | 13,186 MiB | 77°C | 2,974 MB | **部分失败（揭示 2026 边界细节）**：雪山航拍写实度高，32B 编码器成功拼出静态短词 `ALT 1,420 m` / `SPD 68 km/h`，但顶部动态罗盘序列出现 `085 085 130 130` 乱序重复且被强逆光吞没。[R3a_02 接触表](h3_pilot/R3a_02_t1_D.png) |
+| **`R3d_02`** | `R3_hybrid` (`R3d`, W6) | **121.99 s** | `[56, 480, 864, 3]` | 13,186 MiB | 77°C | 2,956 MB | **物理失败（Track-1 = `0.0%`）**：庭院石拱门画质流畅（`motion_smoothness=0.974`），但红球仅出现 `50%` 帧（`f=0/11/55` 消失）、高飞贴近屋顶未以地面与 1m 标杆定标、`gt_shape_rmse_norm = 0.129 > 0.08`，且地面无对应运动投影。[R3d_02 接触表](h3_pilot/R3d_02_t1_D.png) |
 
 **核心实跑 Insight**：真实量化 `MiniMax-H3` 在单卡 RTX 3090 上以约 **2 分钟/条**稳定产出（全程无 OOM、最高 `77°C`），且直接印证了课题假设——Pure DiT 在 `R2_01` 表现极强，在 `R1_01`（数学拓扑+公式）、`R3a_02`（动态 HUD 序列）与 `R3d_02`（`RigidBench` 高画质高平滑下的定量物理失真）全部暴露结构性断点。

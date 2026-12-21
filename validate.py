@@ -181,6 +181,34 @@ def validate_split(split: str, task_schema: dict, known_assets: set[str], errors
             if any(k in m for k in ("hypothesis", "frontier_failure_analysis", "physics_ref")):
                 errors.append(f"{split}: manifest leaks internal GT fields in {m.get('task_id')}")
 
+    # Strict zero-leakage public manifest check (generator-facing contract)
+    leak_keys = (
+        "regime",
+        "subtask",
+        "axes",
+        "metrics",
+        "constraints",
+        "rubrics",
+        "physics_ref",
+        "frontier_failure_analysis",
+        "hypothesis",
+    )
+    pub_manifest = split_dir / "manifest_public.jsonl"
+    if not pub_manifest.exists():
+        errors.append(f"{split}: missing manifest_public.jsonl (run scripts/build_public_manifests.py)")
+    else:
+        plines = [json.loads(line) for line in pub_manifest.read_text(encoding="utf-8").splitlines() if line.strip()]
+        if len(plines) != len(files):
+            errors.append(f"{split}: manifest_public lines ({len(plines)}) != task files ({len(files)})")
+        for p in plines:
+            bad = [k for k in leak_keys if k in p]
+            for tr in p.get("turns", []):
+                bad.extend(f"turns.{k}" for k in leak_keys if k in tr)
+            if bad:
+                errors.append(f"{split}: manifest_public leaks {bad} in {p.get('task_id')}")
+        if {p.get("task_id") for p in plines} != set(by.keys()):
+            errors.append(f"{split}: manifest_public task_ids do not match task files")
+
     # Contrast pairs check (v1 & v1_full)
     cp_path = split_dir / "contrast_pairs.json"
     if split in ("v1", "v1_full"):
@@ -226,6 +254,35 @@ def main() -> int:
         splits = [args.split]
     for sp in splits:
         validate_split(sp, task_schema, known_assets, errors)
+
+    # Aligned 8-task seed split check (if present)
+    seed_dir = ROOT / "tasks" / "seed"
+    if seed_dir.exists():
+        si_path = seed_dir / "seed_index.json"
+        sp_path = seed_dir / "manifest_public.jsonl"
+        if not si_path.exists() or not sp_path.exists():
+            errors.append("seed: missing seed_index.json or manifest_public.jsonl")
+        else:
+            si = json.loads(si_path.read_text(encoding="utf-8"))
+            s_ids = si.get("task_ids", [])
+            s_rows = [json.loads(line) for line in sp_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+            leak_keys = (
+                "regime", "subtask", "axes", "metrics", "constraints",
+                "rubrics", "physics_ref", "frontier_failure_analysis", "hypothesis",
+            )
+            if len(s_rows) != len(s_ids) or si.get("count") != len(s_ids):
+                errors.append(f"seed: count mismatch index={si.get('count')} ids={len(s_ids)} rows={len(s_rows)}")
+            for r in s_rows:
+                bad = [k for k in leak_keys if k in r] + [f"turns.{k}" for tr in r.get("turns", []) for k in leak_keys if k in tr]
+                if bad:
+                    errors.append(f"seed: manifest_public leaks {bad} in {r.get('task_id')}")
+            if [r.get("task_id") for r in s_rows] != s_ids:
+                errors.append("seed: manifest_public task_ids order/set mismatch with seed_index.json")
+            src_dir = ROOT / "tasks" / si.get("source_split", "v1")
+            for tid in s_ids:
+                if not (src_dir / f"{tid}.json").exists():
+                    errors.append(f"seed: missing source task {src_dir / (tid + '.json')}")
+            print(f"seed: {len(s_ids)} tasks (zero-leakage manifest_public.jsonl OK)")
 
     if errors:
         print("\nFAILED:")

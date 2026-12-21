@@ -12,6 +12,7 @@ Integrates the strongest safeguards from both CodeDiT-Bench and zihan's boundary
 
 Backends:
   - `openai_compat` : Primary live blind judge (`VLM_API_BASE`, `VLM_API_KEY`, default `gpt-6.3-astra`)
+  - `codex_cli`     : Local isolated read-only Codex CLI (`gpt-6.3-astra`, `$0.00`, outside temp dir + env allowlist)
   - `fal`           : fal.ai `openrouter/router/vision` (default `openai/gpt-6.3-astra`, `reasoning=true`)
   - `gemini`        : Google Gemini `generateContent` (default `gemini-4-carbon`; set `VLM_SEND_VIDEO=1` to also send raw MP4)
   - `anthropic`     : Anthropic Messages API (`ANTHROPIC_API_KEY`, default `claude-opus-5.5`)
@@ -26,6 +27,9 @@ import json
 import math
 import os
 import re
+import shutil
+import subprocess
+import tempfile
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -240,6 +244,55 @@ def _cache_path(cache_dir: Path, payload_sig: dict[str, Any]) -> Path:
     return cache_dir / f"{digest}.json"
 
 
+def _codex_executable() -> str | None:
+    configured = os.environ.get("CODEX_CLI_PATH") or shutil.which("codex")
+    if configured:
+        return configured
+    installs = sorted(Path(r"C:\Program Files\WindowsApps").glob("OpenAI.Codex_*/app/resources/codex.exe"))
+    return str(installs[-1]) if installs else None
+
+
+def _call_codex_cli(model: str, prompt: str, img_paths: list[Path]) -> tuple[str, float]:
+    """Run Codex CLI in an isolated read-only temp dir outside the repository with stripped env."""
+    exe = _codex_executable()
+    if not exe:
+        raise FileNotFoundError("codex CLI not found; set CODEX_CLI_PATH or install Codex desktop CLI")
+    repo_root = Path(__file__).resolve().parent.parent
+    tmp_dir = Path(tempfile.mkdtemp(prefix="vlm_judge_codex_")).resolve()
+    try:
+        if tmp_dir.is_relative_to(repo_root):
+            raise ValueError("Codex temp dir must reside outside repository root")
+        cmd = [
+            exe, "exec", "-m", model, "-s", "read-only", "-C", str(tmp_dir),
+            "--skip-git-repo-check", "--ephemeral", "--ignore-rules", "--no-subagents",
+        ]
+        for i, src in enumerate(img_paths):
+            dst = tmp_dir / f"img_{i:02d}.png"
+            dst.write_bytes(src.read_bytes())
+            cmd.extend(["-i", str(dst)])
+        out_file = tmp_dir / "answer.json"
+        allowed = {
+            "SYSTEMROOT", "WINDIR", "PATH", "PATHEXT", "COMSPEC", "HOME", "USERPROFILE",
+            "LOCALAPPDATA", "APPDATA", "TMP", "TEMP", "PROGRAMFILES", "PROGRAMDATA",
+            "HTTPS_PROXY", "HTTP_PROXY", "NO_PROXY",
+        }
+        env = {k: v for k, v in os.environ.items() if k.upper() in allowed}
+        proc = subprocess.run(
+            cmd + ["-o", str(out_file), "-"],
+            cwd=str(tmp_dir),
+            env=env,
+            input=BLIND_SYSTEM + "\n\n" + prompt,
+            encoding="utf-8",
+            capture_output=True,
+            check=True,
+            timeout=300,
+        )
+        reply = out_file.read_text(encoding="utf-8-sig").strip() if out_file.is_file() else ""
+        return reply or proc.stdout, 0.0
+    finally:
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+
+
 def score_with_vlm(
     task: dict[str, Any],
     turn: dict[str, Any],
@@ -299,6 +352,7 @@ def score_with_vlm(
 
     default_models = {
         "openai_compat": "gpt-6.3-astra",
+        "codex_cli": "gpt-6.3-astra",
         "fal": "openai/gpt-6.3-astra",
         "gemini": "gemini-4-carbon",
         "anthropic": "claude-opus-5.5",
@@ -325,7 +379,12 @@ def score_with_vlm(
         return _attach_paths({"status": "skipped_budget_exceeded", "spent_usd": round(_SPEND_USD, 4)})
 
     cost = None
-    if backend == "fal":
+    if backend == "codex_cli":
+        try:
+            raw_txt, cost = _call_codex_cli(model, prompt, img_paths)
+        except FileNotFoundError:
+            return _attach_paths({"status": "skipped_missing_codex_cli", "contact_sheet": str(contact_sheet_path)})
+    elif backend == "fal":
         key = os.environ.get("FAL_KEY", "")
         if not key:
             return _attach_paths({"status": "skipped_missing_fal_key", "contact_sheet": str(contact_sheet_path)})

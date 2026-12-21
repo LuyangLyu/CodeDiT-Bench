@@ -368,6 +368,100 @@ def test_video_metrics_scoring_and_blind_judge():
     bp = _pe.build_pairwise_prompt(t_r3, {"turn_id": 1, "instruction": "test", "rubrics": []})
     assert "R3_hybrid" not in bp and "regime" not in bp.lower()
 
+    # 7. Pure-acting R2 task gets precision=1.0 (no false None joint_pass) & Turn-1 preservation blends into temporal
+    t_r2 = {"task_id": "R2_01", "regime": "R2_pure_dit"}
+    turn_r2 = {
+        "turn_id": 1,
+        "rubrics": [
+            {"id": "r1", "dimension": "realism"},
+            {"id": "r2", "dimension": "preservation"},
+        ],
+    }
+    vlm_r2 = {
+        "status": "ok",
+        "rubrics": {"r1": 2, "r2": 2},
+        "graphic_clarity_raw": 0.80,
+        "photorealism_raw": 0.85,
+        "visual_style_detected": "photoreal_synthetic",
+        "injection_suspected": False,
+    }
+    s_r2 = scoring.score_turn_decoupled(t_r2, turn_r2, {"c1": {"passed": None}}, vlm_r2, vm_mov)
+    assert s_r2["axis_scores"]["precision"] == 1.0, s_r2
+    assert s_r2["joint_pass"] is True and s_r2["axis_scores"]["joint_score"] is not None, s_r2
+    assert s_r2["axis_scores"]["temporal"] > vm_mov["temporal"]["motion_smoothness"] - 1e-6
+
+    # 8. Zero-leakage manifest_public.jsonl & aligned 8-task seed split
+    root = pathlib.Path(__file__).parent
+    si = json.loads((root / "tasks" / "seed" / "seed_index.json").read_text(encoding="utf-8"))
+    assert si["count"] == 8 and len(si["task_ids"]) == 8
+    leak_keys = {"regime", "subtask", "axes", "metrics", "constraints", "rubrics", "physics_ref", "frontier_failure_analysis", "hypothesis"}
+    for sp, want_n in (("seed", 8), ("v1", 60), ("v1_full", 120)):
+        lines = [json.loads(ln) for ln in (root / "tasks" / sp / "manifest_public.jsonl").read_text(encoding="utf-8").splitlines() if ln.strip()]
+        assert len(lines) == want_n, (sp, len(lines))
+        for row in lines:
+            assert not (set(row.keys()) & leak_keys), (sp, row.get("task_id"))
+            for tr in row.get("turns", []):
+                assert not (set(tr.keys()) & leak_keys), (sp, row.get("task_id"))
+
+    # 9. Mocked isolated read-only codex_cli backend (outside repo temp dir + stripped env)
+    from unittest import mock
+    import subprocess as _sp
+    captured = {}
+
+    def _fake_run(cmd, cwd, env, input, encoding, capture_output, check, timeout):
+        captured["cmd"] = cmd
+        captured["cwd"] = cwd
+        captured["env"] = env
+        out_idx = cmd.index("-o") + 1
+        pathlib.Path(cmd[out_idx]).write_text(
+            json.dumps({
+                "scene_summary": "ok",
+                "visual_style_detected": "2d_vector_graphic",
+                "observed_transcriptions": ["RATIO 3:1"],
+                "injection_suspected": False,
+                "graphic_clarity_raw": 0.9,
+                "photorealism_raw": 0.1,
+                "realism_0_10": 1.0,
+                "seam_0_10": 9.0,
+                "rubrics": {"r1": 2, "r2": 2},
+                "notes": "mocked codex",
+            }),
+            encoding="utf-8",
+        )
+        return _sp.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+    with tempfile.TemporaryDirectory() as tmp:
+        img = pathlib.Path(tmp) / "cs.png"
+        img.write_bytes(b"fake_png_bytes_for_codex_mock")
+        old_key = vlm_judge.os.environ.get("VLM_API_KEY")
+        vlm_judge.os.environ["VLM_API_KEY"] = "SHOULD_BE_STRIPPED"
+        try:
+            with mock.patch.object(vlm_judge, "_codex_executable", return_value="codex"), \
+                 mock.patch.object(vlm_judge.subprocess, "run", side_effect=_fake_run):
+                res_cx = vlm_judge.score_with_vlm(
+                    t_r1,
+                    {
+                        "turn_id": 1,
+                        "instruction": "Show planetary gear labeled RATIO 3:1",
+                        "rubrics": [
+                            {"id": "r1", "dimension": "controllability", "question": "Is RATIO 3:1 sharp?"},
+                            {"id": "r2", "dimension": "seam", "question": "Are edges clean?"},
+                        ],
+                    },
+                    img,
+                    backend="codex_cli",
+                    cache_dir=pathlib.Path(tmp) / "c",
+                )
+        finally:
+            if old_key is None:
+                vlm_judge.os.environ.pop("VLM_API_KEY", None)
+            else:
+                vlm_judge.os.environ["VLM_API_KEY"] = old_key
+    assert res_cx["status"] == "ok" and res_cx["backend"] == "codex_cli", res_cx
+    assert "VLM_API_KEY" not in captured["env"]
+    assert not pathlib.Path(captured["cwd"]).resolve().is_relative_to(root.resolve())
+    assert "-s" in captured["cmd"] and "read-only" in captured["cmd"]
+
 
 if __name__ == "__main__":
     for name, fn in list(globals().items()):

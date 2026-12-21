@@ -1,6 +1,6 @@
 # CodeDiT-Bench 题目评审全文档（交付件 2：`v1 Core` 60 题 · `v1_full` 120 题）
 
-> 配套交互评审看板：[benchmark_explorer.html](file:///d:/OneDrive/Studying/USTC/CodeDiT-Bench/audit/benchmark_explorer.html)（推荐浏览器打开第 4 页签直接勾选并导出 JSON）｜ 完整评分流程：[SCORING_WORKFLOW_GUIDE.md](file:///d:/OneDrive/Studying/USTC/CodeDiT-Bench/docs/SCORING_WORKFLOW_GUIDE.md) ｜ 文献定位：[07_benchmark_positioning_and_insights.md](file:///d:/OneDrive/Studying/USTC/CodeDiT-Bench/docs/07_benchmark_positioning_and_insights.md)
+> 配套交互评审看板：[benchmark_explorer.html](../audit/benchmark_explorer.html)（推荐浏览器打开第 4 页签直接勾选并导出 JSON）｜ 完整评分流程：[SCORING_WORKFLOW_GUIDE.md](SCORING_WORKFLOW_GUIDE.md) ｜ 文献定位：[07_benchmark_positioning_and_insights.md](07_benchmark_positioning_and_insights.md)
 
 ---
 
@@ -8,7 +8,7 @@
 
 * **总题量（`v1_full`）**：**120 题**（共 **151** 个对话轮次、**755** 条原子二值 Yes/No Rubric）
 * **三大阵营分布（严格 20% / 20% / 60%）**：`R1_pure_code = 24` 题 · `R2_pure_dit = 24` 题 · `R3_hybrid = 72` 题
-* **盲审抽样校准集**：[calibration_split_24tasks.json](file:///d:/OneDrive/Studying/USTC/CodeDiT-Bench/audit/calibration_split_24tasks.json)（从 120 题中按 11 个子类分层抽取 20% = 24 题，供 3 名标注员互盲复核计算 Krippendorff's $\alpha$）
+* **盲审抽样校准集**：[calibration_split_24tasks.json](../audit/calibration_split_24tasks.json)（从 120 题中按 11 个子类分层抽取 20% = 24 题，供 3 名标注员互盲复核计算 Krippendorff's $\alpha$）
 
 | 子类 | 对应范式 / 管线 | 题量 |
 |---|---|---:|

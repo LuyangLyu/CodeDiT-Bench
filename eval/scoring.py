@@ -135,6 +135,15 @@ def score_turn_decoupled(
             if val < 1.0 - 1e-9:
                 failed_rubrics.append(rid)
 
+    # On Turn 1, `preservation` rubrics express temporal identity/scene stability
+    if turn_id == 1 and vlm_ok and dim_scores.get("preservation"):
+        t_parts.append(float(sum(dim_scores["preservation"]) / len(dim_scores["preservation"])))
+        temporal_score = _mean(t_parts) if t_parts else 0.0
+        if temporal_diag.get("is_blank_or_corrupt") or temporal_diag.get("is_frozen_static"):
+            temporal_score = 0.0
+        elif temporal_diag.get("has_abrupt_jump"):
+            temporal_score *= 0.5
+
     # Precision axis: blend Track-1 objective pass rate + VLM controllability/physics rubrics
     prec_parts: list[float] = []
     if t1_precision_bools:
@@ -142,7 +151,13 @@ def score_turn_decoupled(
     vlm_prec = dim_scores.get("controllability", []) + dim_scores.get("physics", []) + dim_scores.get("precision", [])
     if vlm_ok and vlm_prec:
         prec_parts.append(float(sum(vlm_prec) / len(vlm_prec)))
-    precision_score = round(_mean(prec_parts), 4) if prec_parts else None
+    if prec_parts:
+        precision_score = round(_mean(prec_parts), 4)
+    elif vlm_ok and not t1_precision_bools and not vlm_prec:
+        # Pure acting / organic tasks with zero precision constraints incur no precision deduction
+        precision_score = 1.0
+    else:
+        precision_score = None
 
     # Preservation axis (multi-turn edits)
     preservation_score: float | None = None

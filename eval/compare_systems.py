@@ -319,11 +319,43 @@ def compare_reports(report_dirs, out_path=None, arena_json=None, tasks_dir=None)
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--reports", nargs="+", required=True)
+    ap.add_argument("--reports", nargs="+", required=False, default=[])
+    ap.add_argument("--cross-judge", nargs=2, metavar=("REPORT_A", "REPORT_B"), default=None, help="Compute cross-judge reliability agreement between two report JSONs/dirs")
     ap.add_argument("--tasks", default=None, help="Optional tasks dir (e.g. tasks/v1) for contrast-pair flip table")
     ap.add_argument("--arena", default=None, help="Optional arena_results.json from eval.pairwise_elo")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
+
+    if args.cross_judge:
+        def _load_rep(p_str: str) -> dict[str, Any]:
+            p = Path(p_str)
+            if p.is_dir():
+                p = p / "results.json"
+            return json.loads(p.read_text(encoding="utf-8"))
+
+        agr = cross_judge_agreement(_load_rep(args.cross_judge[0]), _load_rep(args.cross_judge[1]))
+        out_p = Path(args.out)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        if out_p.suffix.lower() == ".json":
+            out_p.write_text(json.dumps(agr, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        else:
+            md_lines = [
+                "# Cross-Judge Reliability Audit",
+                "",
+                f"- Report A: `{args.cross_judge[0]}`",
+                f"- Report B: `{args.cross_judge[1]}`",
+                "",
+                "| Metric | Value |",
+                "|---|---:|",
+            ]
+            for k, v in agr.items():
+                md_lines.append(f"| `{k}` | `{v}` |")
+            out_p.write_text("\n".join(md_lines) + "\n", encoding="utf-8")
+        print(f"Wrote cross-judge agreement -> {out_p} | {agr}")
+        return
+
+    if not args.reports:
+        ap.error("--reports is required unless --cross-judge is specified")
     compare_reports(args.reports, args.out, arena_json=args.arena, tasks_dir=args.tasks)
     print(f"Wrote comparison matrix -> {args.out}")
 

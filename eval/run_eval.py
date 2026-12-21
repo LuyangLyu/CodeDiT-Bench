@@ -155,10 +155,18 @@ def evaluate_submissions(
 
     sub_schema = json.loads((ROOT / "schema" / "submission.schema.json").read_text(encoding="utf-8"))
     rep_schema = json.loads((ROOT / "schema" / "eval_report.schema.json").read_text(encoding="utf-8"))
-    tasks = {
-        json.loads(p.read_text(encoding="utf-8"))["task_id"]: json.loads(p.read_text(encoding="utf-8"))
-        for p in sorted(tasks_dir.glob("R*.json"))
-    }
+    if (tasks_dir / "seed_index.json").is_file() and not list(tasks_dir.glob("R*.json")):
+        seed_idx = json.loads((tasks_dir / "seed_index.json").read_text(encoding="utf-8"))
+        src_dir = tasks_dir.parent / seed_idx.get("source_split", "v1")
+        tasks = {}
+        for tid in seed_idx.get("task_ids", []):
+            obj = json.loads((src_dir / f"{tid}.json").read_text(encoding="utf-8"))
+            tasks[obj["task_id"]] = obj
+    else:
+        tasks = {
+            json.loads(p.read_text(encoding="utf-8"))["task_id"]: json.loads(p.read_text(encoding="utf-8"))
+            for p in sorted(tasks_dir.glob("R*.json"))
+        }
 
     records, schema_errors = [], []
     for sub_json in sorted(submissions_dir.glob("*.json")):
@@ -342,7 +350,7 @@ def main():
     ap.add_argument(
         "--vlm-backend",
         default="none",
-        choices=["none", "fal", "gemini", "openai_compat", "anthropic", "file_import"],
+        choices=["none", "openai_compat", "codex_cli", "fal", "gemini", "anthropic", "file_import"],
     )
     ap.add_argument("--judge-model", default=None, help="Override VLM judge model ID")
     ap.add_argument("--usd-budget", type=float, default=None, help="Hard USD spend cap for live VLM calls")

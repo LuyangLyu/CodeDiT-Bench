@@ -5,7 +5,7 @@
 | Regime | MiniMax_H3_PureDiT | MiniMax_H3_Phase2_Hybrid |
 |---|---:|---:|
 | R1_pure_code | 50.0% / 50.0% (n=2) | 0.0% / 0.0% (n=1) |
-| R2_pure_dit | — / — (n=1) | — |
+| R2_pure_dit | — / 100.0% (n=1) | — |
 | R3_hybrid | 0.0% / 0.0% (n=1) | — |
 
 ## 2. Subtask x System Breakdown (Track-1 Objective Pass)
