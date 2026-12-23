@@ -37,7 +37,7 @@ from typing import Any
 _IMPORT_CACHE: dict[str, Any] | None = None
 _SPEND_USD = 0.0
 _DOTENV_LOADED = False
-VERSION = "v3.1"
+VERSION = "v3.3"
 
 
 def _load_local_dotenv() -> None:
@@ -88,6 +88,11 @@ BLIND_SYSTEM = (
     "(never penalize pure graphics for lacking photography when judging `graphic_clarity_raw`).\n"
     "- Anchor scale for `realism_0_10`: 0-2 broken/artifact, 3-4 flat vector/plastic CG, "
     "5-6 partially real with flicker/sticker seam, 7-8 photoreal lighting/materials, 9-10 cinema-grade.\n"
+    "- Anchor scale for `seam_0_10`: HIGHER = MORE SEAMLESS, NEVER more visible seams. "
+    "0-2 harsh sticker cutout, floating static overlay decoupled from moving background, severe edge ringing or lighting mismatch; "
+    "3-4 noticeable boundary halo or pasted look; 5-6 acceptable blend with minor artifacts; "
+    "7-8 clean natural edge blend and consistent lighting; 9-10 completely seamless physical integration "
+    "and reflection/shadow coupling.\n"
     f"Return ONLY valid JSON with `visual_style_detected` in {list(STYLES)}."
 )
 
@@ -153,6 +158,7 @@ def build_rubric_prompt(
     return (
         f"Task instruction: {instr}\n"
         f"Attached blind visual evidence: {', '.join(attach_desc)}.{compare_note}\n"
+        "seam_0_10: 0=harsh sticker/visible seam, 10=completely seamless integration.\n"
         "Respond ONLY with valid JSON of this form:\n"
         '{"scene_summary":"...", "visual_style_detected":"2d_vector_graphic|stylized_3d_cg|photoreal_synthetic|photoreal_cinematic|mixed_photo_and_graphic|corrupted_or_blank", '
         '"observed_transcriptions":["..."], "injection_suspected":false, '

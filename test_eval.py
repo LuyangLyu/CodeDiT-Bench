@@ -310,6 +310,23 @@ def test_end_to_end_eval_and_compare():
             assert group["mean_dino_asset_fidelity"] is not None
             assert group["mean_dino_preservation_similarity"] is None and group["mean_joint_score"] is None
             assert group["mean_clip_text_score"] == round(result["axis_scores"]["clip_text_score"], 4)
+        warning = (tmp_p / "rep_b/summary.md").read_text("utf8")
+        assert "--video-metrics auto" in warning and "python -m eval.pairwise_elo --send-video" in warning
+        assert "--send-video" not in (tmp_p / "rep_a/summary.md").read_text("utf8")
+        from unittest.mock import patch
+        from eval import pairwise_elo
+        from functools import partial
+        fit = partial(pairwise_elo.fit_bradley_terry_elo, n_bootstrap=0)
+        for limit, mode in ((10**8, "native_dual_video"), (1, "static_plate")):
+            with patch.object(pairwise_elo, "MAX_INLINE_VIDEO_BYTES", limit), \
+                    patch.object(pairwise_elo, "fit_bradley_terry_elo", fit), \
+                    patch.object(pairwise_elo, "_call_judge", return_value={}) as judge:
+                arena = pairwise_elo.run_pairwise_arena(root / "tasks/v1", {"a": sub_a, "b": sub_b},
+                                                        tmp_p / mode, backend="gemini", send_video=True)
+                assert judge.call_count == 2
+                for item in (arena, arena["pairs"][0]):
+                    assert item["send_video_requested"] and item["media_mode"] == mode
+                assert mode in (tmp_p / mode / "arena_summary.md").read_text("utf8")
         assert rep_b["video_metrics_summary"]["mean_clip_frame_consistency"] is None
         with np.testing.assert_raises_regex(ValueError, "SHA-256 mismatch"):
             run_eval._load_ref_images({"asset_ids": ["bad"]}, {"bad": dict(type="image", path="README.md", sha256="bad")})
@@ -400,6 +417,9 @@ def test_video_metrics_scoring_and_blind_judge():
         assert bad_model not in vlm_src and bad_model not in elo_src, bad_model
     from eval import pairwise_elo as _pe
     bp = _pe.build_pairwise_prompt(t_r3, {"turn_id": 1, "instruction": "test", "rubrics": []})
+    for term in ("Track-1", "1:1", "floating/static", "flicker", "shimmer", "micro-jitter",
+                 "lighting continuity", "subject identity drift"):
+        assert term in bp
     assert "R3_hybrid" not in bp and "regime" not in bp.lower()
 
     # 7. Pure-acting R2 task gets precision=1.0 (no false None joint_pass) & Turn-1 preservation blends into temporal
@@ -757,12 +777,13 @@ def test_temporal_product_and_vision_gates():
         assert evaluate(invalid, invalid)["axis_scores"]["temporal"] == .9
     s = evaluate(.8, 1., flags={"has_abrupt_jump": True}, vision_abrupt_subject_drop=True, clip_text_score=.299)
     assert s["axis_scores"]["temporal"] == .3
-    assert s["constraint_violations"] == ["clip_semantic_mismatch"] and s["joint_score"] == 0
+    assert s["constraint_violations"] == ["clip_semantic_mismatch"] and 0 < s["joint_score"] <= .60 and not s["joint_pass"]
     assert all(k in s["rsi_feedback"]["actionable_diagnosis"] for k in ("vision_abrupt_subject_drop", "clip_semantic_mismatch"))
     assert evaluate(1., 1., clip_text_score=.30)["joint_pass"]
     for flag in ("is_blank_or_corrupt", "is_frozen_static"):
         s = evaluate(1., 1., flags={flag: True})
         assert s["axis_scores"]["temporal"] == 0 and flag in s["constraint_violations"]
+        assert s["joint_score"] == 0 and s["joint_pass"] is False
     turn = {"turn_id": 1, "rubrics": [{"id": "p", "dimension": "preservation"}]}
     s = scoring.score_turn_decoupled({}, turn, {}, dict(vlm, rubrics={"p": 2}),
                                      {"vision": {"temporal_vision_score": .8}})
@@ -909,6 +930,118 @@ def test_coupled_causality_verifier_and_scoring():
     turn_plain = {"turn_id": 1, "instruction": "Plain task", "constraints": [], "rubrics": [{"id": "r1", "dimension": "controllability", "question": "Ok"}]}
     s_plain = scoring.score_turn_decoupled({"regime": "R1_pure_code"}, turn_plain, {}, {"status": "ok", "rubrics": {"r1": 2}, "graphic_clarity_raw": 0.9, "photorealism_raw": 0.2})
     assert s_plain["axis_scores"]["causality"] is None and s_plain["joint_pass"] is True
+
+
+def test_v33_seam_and_discount():
+    from eval import scoring
+    task = json.loads((pathlib.Path(__file__).parent / "tasks/v1/R3c_01.json").read_text("utf8"))
+    turn = task["turns"][1]
+    assert vlm_judge.VERSION == "v3.3"
+    assert "HIGHER = MORE SEAMLESS, NEVER more visible seams" in vlm_judge.BLIND_SYSTEM
+    prompt = vlm_judge.build_rubric_prompt(task, turn, "plate.png")
+    assert "seam_0_10: 0=harsh sticker/visible seam, 10=completely seamless integration" in prompt
+
+    def score(photo, correct, injection=False, **metrics):
+        judge = dict(status="ok", rubrics={r["id"]: 2 for r in turn["rubrics"]},
+                     photorealism_raw=photo, graphic_clarity_raw=.93, injection_suspected=injection,
+                     temporal_coherence_raw=.9, seam_0_10=photo * 10)
+        return scoring.score_turn_decoupled(task, turn, {"c3": {"passed": correct}}, judge, metrics)
+
+    h3, h0 = score(.93, False), score(.36, True)
+    assert h3["constraint_violations"] == ["c3"] and h3["axis_scores"]["precision"] == .5
+    assert not h0["constraint_violations"] and h3["joint_score"] > h0["joint_score"] > 0
+    assert h3["joint_pass"] is h0["joint_pass"] is False
+    fatal = score(1., True, injection=True)
+    assert fatal["joint_score"] == 0 and fatal["joint_pass"] is False
+    capped = score(1., True, clip_text_score=.2)
+    assert capped["joint_score"] == .6 and capped["joint_pass"] is False
+    two = score(.93, False, clip_text_score=.2)
+    assert abs(two["joint_score"] - .75 * h3["joint_score"]) < .0001
+    rank = scoring.lexicographic_rank_key
+    near = dict(joint_pass=False, axis_scores={"joint_score": .61})
+    assert rank(score(1., True)) > rank(near) > rank(capped) > rank(h3) > rank(h0) > rank(fatal)
+
+
+def test_dense_ocr_and_cross_verification():
+    sample = ocr_eval._ocr_sample_indices
+    assert sample(0) == [] and sample(6) == list(range(6))
+    assert len(sample(120)) == 16 and len(sample(192)) == len(sample(288)) == 24
+    assert sample(10, n_sample_frames=3) == [0, 4, 9]
+    assert ocr_eval._substring_cer("bar", "label bar 5") == 0
+    assert ocr_eval._substring_cer("bar", "label bzr 5") == 1 / 3
+    box = [(0, 0), (10, 10)]
+    reader = lambda img: ([(box, "A", .91), (box, "B", .72)], None)
+    assert ocr_eval._extract_frame_items("rapidocr_onnxruntime", reader, None) == [
+        ("A B", .72), ("A", .91), ("B", .72)]
+    from unittest.mock import Mock, patch
+    easy = Mock()
+    easy.readtext.return_value = [(box, "dial PRESSURE 0-12 BXR", .8)]
+    frames = np.zeros((80, 4, 4, 3))
+    with patch.object(ocr_eval, "_get_reader", return_value=("easyocr", easy)):
+        local = ocr_eval.eval_text_targets(frames, ["BAR"], fps=10)
+        order = ocr_eval.eval_text_order(frames, ["BAR"], cer_max=.34, fps=10)
+    assert order["passed"] and order["sample_indices"] == local["sample_indices"] == sample(80, 10)
+    assert local["n_sampled_frames"] == order["n_sampled_frames"] == 24
+    assert local["low_confidence_targets"] == ["BAR"] and local["per_target"]["BAR"]["best_confidence"] == .8
+    verify = ocr_eval.cross_verify_ocr_with_vlm
+    observed = {"observed_transcriptions": ["Pressure", "0-12 bar"]}
+    out = verify(local, ["BAR"], observed)
+    assert out["passed"] and out["local_passed"] is False and out["local_mean_cer"] == .3333
+    assert out["vlm_cross_verified_targets"] == ["BAR"] and out["per_target"]["BAR"]["vlm_cer"] == 0
+    assert not local["passed"] and local["per_target"]["BAR"]["best_cer"] == .3333
+    assert not verify(local, ["BAR"], {"observed_transcriptions": ["BXR"]})["passed"]
+    assert verify(local, ["BAR"], {"observed_transcriptions": [" ", None]}) == local
+    local["per_target"]["BAR"].update(best_confidence=.85, best_cer=.45)
+    assert not verify(local, ["BAR"], observed)["passed"]
+    local["per_target"]["BAR"]["best_cer"] = .46
+    assert verify(local, ["BAR"], observed)["passed"]
+    split = "PRESSURE | 0-12 BAR"
+    local["per_target"] = {split: dict(best_cer=1., best_confidence=.98)}
+    assert verify(local, [split], observed)["passed"]
+
+
+def test_ocr_in_report():
+    from unittest.mock import patch
+    from eval import video_io, run_eval
+    with _fixture_dir() as tmp:
+        root = pathlib.Path(tmp)
+        rec = dict(task_id="R3c_01", workflow="H3", system="fixture", turn_id=1,
+                   video_path="gauge.mp4", compute_proxy=dict(dit_calls=1, dit_frames_generated=20, dit_pixel_fraction=.5))
+        (root / "gauge.json").write_text(json.dumps(rec), encoding="utf8")
+        video_io.save_video(np.random.default_rng(1).random((20, 96, 128, 3)), root / "gauge.mp4", fps=10)
+        judge = dict(status="ok", observed_transcriptions=["PRESSURE 0-12 BAR"], rubrics={},
+                     graphic_clarity_raw=.9, photorealism_raw=.9)
+        with patch.object(ocr_eval, "_get_reader", return_value=("easyocr", None)), \
+                patch.object(ocr_eval, "_extract_frame_items", return_value=[]), \
+                patch.object(vlm_judge, "score_with_vlm", return_value=judge):
+            report = run_eval.evaluate_submissions(pathlib.Path(__file__).parent / "tasks/v1", root,
+                                                   root / "report", video_metrics_mode="fast")
+        row = report["results"][0]
+        assert row["constraints"]["c1"]["local_passed"] is False
+        assert row["track1_pass_rate"] == 1. and "c1" not in row["constraint_violations"]
+
+
+def test_locked_camera_micro_motion():
+    from eval import video_metrics as vm
+    assert vm.eval_video_metrics(_labels(0, 1), "test", encoder=_FakeEncoder())["mode"] == "auto"
+    check = vm.eval_temporal_anomalies
+    frames = np.full((64, 96, 128, 3), 80, np.uint8)
+    frames[:, :, :40] = 120
+    assert check(frames)["is_frozen_static"] and not check(frames, False)["is_frozen_static"]
+    assert check(frames[:0])["strided_frozen_ratio"] == 1
+    flash = frames.copy()
+    flash[[0, -1]] = 255
+    assert check(flash)["is_frozen_static"]
+    needle = frames.copy()
+    y, x = np.indices(frames.shape[1:3])
+    for i, angle in enumerate(np.linspace(0, 1.5, len(frames))):
+        radius = np.arange(33)
+        needle[i, (48 + radius * np.sin(angle)).astype(int), (64 + radius * np.cos(angle)).astype(int)] = 255
+        frames[i] += (28 * np.exp(-((x - 80)**2 + (y - 80 + i)**2) / 60))[..., None].astype(np.uint8)
+    assert not check(needle)["is_frozen_static"]
+    steam = check(frames)
+    assert steam["frozen_frame_ratio"] == 1 and steam["strided_frozen_ratio"] == 0
+    assert not steam["is_frozen_static"]
 
 
 if __name__ == "__main__":

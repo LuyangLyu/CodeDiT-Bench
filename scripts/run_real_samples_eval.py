@@ -56,6 +56,8 @@ def main() -> int:
     ap.add_argument("--vlm-backend", default="none", choices=["none", "openai_compat", "fal", "gemini", "anthropic", "file_import"])
     ap.add_argument("--judge-model", default=None, help="Judge model override (default: gpt-6.3-astra)")
     ap.add_argument("--arena-backend", default="none", choices=["none", "openai_compat", "gemini", "file_import"])
+    ap.add_argument("--video-metrics", default="auto", choices=["fast", "auto", "full"])
+    ap.add_argument("--send-video", action="store_true")
     ap.add_argument("--usd-budget", type=float, default=10.0)
     ap.add_argument(
         "--only",
@@ -105,6 +107,7 @@ def main() -> int:
         ROOT / "tasks" / "v1",
         sub_dit,
         rep_dit,
+        video_metrics_mode=args.video_metrics,
         vlm_backend=args.vlm_backend,
         system_id="MiniMax_H3_PureDiT",
         judge_model=args.judge_model,
@@ -114,6 +117,7 @@ def main() -> int:
         ROOT / "tasks" / "v1",
         sub_hyb,
         rep_hyb,
+        video_metrics_mode=args.video_metrics,
         vlm_backend=args.vlm_backend,
         system_id="MiniMax_H3_Phase2_Hybrid",
         judge_model=args.judge_model,
@@ -135,6 +139,7 @@ def main() -> int:
         ROOT / "tasks" / "v1",
         {"MiniMax_H3_PureDiT": sub_dit, "MiniMax_H3_Phase2_Hybrid": sub_hyb},
         OUT_ROOT / "arena",
+        send_video=True if args.send_video else None,
         backend=args.arena_backend,
         report_dirs={"MiniMax_H3_PureDiT": rep_dit, "MiniMax_H3_Phase2_Hybrid": rep_hyb},
         roi_overrides=roi_overrides,

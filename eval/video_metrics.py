@@ -48,7 +48,7 @@ def _sample_indices(n_frames: int, k: int = 8) -> list[int]:
     return [int(x) for x in np.unique(np.linspace(0, n_frames - 1, k).round().astype(int))]
 
 
-def eval_temporal_anomalies(frames: np.ndarray, motion_required: bool = True) -> dict[str, Any]:
+def eval_temporal_anomalies(frames: np.ndarray, motion_required: bool = True, fps: float = 24.0) -> dict[str, Any]:
     """All-frame anti-reward-hacking temporal diagnostics (adapted from zihan's boundary_bench)."""
     u8 = _to_u8(frames)
     n = len(u8)
@@ -66,7 +66,10 @@ def eval_temporal_anomalies(frames: np.ndarray, motion_required: bool = True) ->
             "spatial_autocorr": 0.0,
             "chroma_richness": 0.0,
             "is_blank_or_corrupt": True,
-            "is_frozen_static": True,
+            "is_frozen_static": bool(motion_required),
+            "strided_frozen_ratio": 1.0,
+            "strided_max_static_run": 0,
+            "strided_dynamic_pixel_fraction": 0.0,
             "has_abrupt_jump": False,
         }
 
@@ -89,18 +92,32 @@ def eval_temporal_anomalies(frames: np.ndarray, motion_required: bool = True) ->
         if prev is not None:
             delta = np.abs(a - prev)
             diffs.append(float(delta.mean() / 255.0))
-            chg = float(np.mean(np.max(delta, axis=2) > 10))
+            chg = float(np.mean(np.max(delta, axis=2) > 6))
             changes.append(chg)
-            run = run + 1 if chg < 0.0002 else 0
+            run = run + 1 if chg < 0.00005 else 0
             longest = max(longest, run)
         prev = a
 
     d = np.array(diffs or [0.0], dtype=np.float64)
-    frozen = float(np.mean(np.asarray(changes or [0.0]) < 0.0002))
+    frozen = float(np.mean(np.asarray(changes or [0.0]) < 0.00005))
     flicker = float(np.abs(np.diff(d)).mean()) if len(d) > 1 else 0.0
     jump = float(d.max() / (float(np.median(d)) + 0.001))
     smooth = float(1.0 / (1.0 + flicker / (0.001 + float(d.mean()))))
     max_len = max(1, len(d))
+    adj_static = frozen >= 0.95 or longest >= 0.90 * max_len
+
+    # Slow local motion can accumulate across half a second even when adjacent deltas vanish.
+    stride = max(1, min(n // 4, int(round(max(float(fps), 1.0) * 0.5))))
+    s_changes = [
+        float(np.mean(np.max(np.abs(u8[i].astype(np.int16) - u8[i - stride].astype(np.int16)), axis=2) > 8))
+        for i in range(stride, n)
+    ]
+    strided_frozen = float(np.mean(np.asarray(s_changes or [0.0]) < 0.00008))
+    run = strided_longest = 0
+    for change in s_changes:
+        run = run + 1 if change < 0.00008 else 0
+        strided_longest = max(strided_longest, run)
+    strided_static = strided_frozen >= 0.88 or strided_longest >= 0.85 * max(1, len(s_changes))
 
     return {
         "blank_frame_ratio": round(len(blank) / n, 4),
@@ -115,7 +132,10 @@ def eval_temporal_anomalies(frames: np.ndarray, motion_required: bool = True) ->
         "spatial_autocorr": round(float(np.mean(corr)), 4),
         "chroma_richness": round(float(np.mean(colors)), 4),
         "is_blank_or_corrupt": bool(blank),
-        "is_frozen_static": bool(motion_required and (frozen >= 0.93 or longest >= 0.88 * max_len)),
+        "is_frozen_static": bool(motion_required and adj_static and strided_static),
+        "strided_frozen_ratio": round(strided_frozen, 4),
+        "strided_max_static_run": strided_longest,
+        "strided_dynamic_pixel_fraction": round(float(np.mean(s_changes or [0.0])), 6),
         "has_abrupt_jump": bool(float(d.max()) > 0.13 and jump > 6.0),
     }
 
@@ -529,7 +549,7 @@ def eval_video_metrics(
     prompt: str = "",
     prev_frames: np.ndarray | None = None,
     motion_required: bool = True,
-    mode: str = "fast",
+    mode: str = "auto",
     device: str | None = None,
     *,
     fps: float = 16.,
@@ -539,7 +559,7 @@ def eval_video_metrics(
     """Run all-frame diagnostics and optional blind CLIP + DINOv2 metrics."""
     if mode not in ("auto", "fast", "full"):
         raise ValueError(f"Unknown video metric mode: {mode}")
-    temporal = eval_temporal_anomalies(frames, motion_required=motion_required)
+    temporal = eval_temporal_anomalies(frames, motion_required=motion_required, fps=fps)
     flow_sharp = eval_optical_flow_and_sharpness(frames)
     if mode == "fast":
         clip = _run_metric(None, "clip", mode, None)

@@ -208,6 +208,9 @@ def build_pairwise_prompt(
         f"Generation instruction: {turn['instruction']}\n"
         f"{ev_block}\n"
         "Inspect the attached side-by-side comparison plate carefully (top: aligned keyframes; bottom: 1:1 native ROI crops).\n"
+        "Check Track-1 accuracy alongside motion. When native videos are attached, inspect both for "
+        "floating/static overlays decoupled from moving backgrounds, flicker, shimmer, micro-jitter, "
+        "lighting continuity, and subject identity drift. Do not infer unseen motion from stills.\n"
         "Decide independently on THREE axes ('A', 'B', or 'Tie'):\n"
         "1. `ctrl_winner`: Which video better obeys exact text/digits/timelines, physics, geometry, and unmasked preservation?\n"
         "2. `real_winner`: Focusing on the 1:1 ROI crops of organic/photoreal areas (fire, steam, fluids, lighting, skin, surfaces), which looks more photorealistic and physically coherent?\n"
@@ -237,6 +240,18 @@ def _strip_json_fences(raw_txt: str) -> dict[str, Any]:
 MAX_INLINE_VIDEO_BYTES = 18 * 1024 * 1024
 
 
+def _can_send_video(send_video, video_left, video_right):
+    return bool(
+        send_video
+        and video_left is not None
+        and video_right is not None
+        and video_left.exists()
+        and video_right.exists()
+        and video_left.stat().st_size <= MAX_INLINE_VIDEO_BYTES
+        and video_right.stat().st_size <= MAX_INLINE_VIDEO_BYTES
+    )
+
+
 def build_pairwise_payload_parts(
     plate_path: Path,
     prompt: str,
@@ -247,15 +262,7 @@ def build_pairwise_payload_parts(
 ) -> list[dict[str, Any]]:
     """Build multimodal request parts (1:1 ROI comparison plate + optional dual native MP4s)."""
     img_b64 = base64.b64encode(plate_path.read_bytes()).decode("ascii")
-    has_dual_video = bool(
-        send_video
-        and video_left is not None
-        and video_right is not None
-        and video_left.exists()
-        and video_right.exists()
-        and video_left.stat().st_size <= MAX_INLINE_VIDEO_BYTES
-        and video_right.stat().st_size <= MAX_INLINE_VIDEO_BYTES
-    )
+    has_dual_video = _can_send_video(send_video, video_left, video_right)
     full_prompt = prompt
     if has_dual_video:
         full_prompt += (
@@ -460,6 +467,7 @@ def run_pairwise_arena(
             imported_votes = raw_imp
 
     sys_names = list(systems.keys())
+    use_video = (os.environ.get("VLM_SEND_VIDEO") == "1") if send_video is None else bool(send_video)
     pair_specs: list[dict[str, Any]] = []
     matches_by_axis: dict[str, list[dict[str, Any]]] = {ax: [] for ax in AXES}
     video_cache: dict[tuple[str, str, int], np.ndarray] = {}
@@ -538,10 +546,13 @@ def run_pairwise_arena(
                 "status": "pending_judgement",
             }
 
-            use_video = (os.environ.get("VLM_SEND_VIDEO") == "1") if send_video is None else bool(send_video)
             va_path = Path(subs[sa][(tid, turn_id)]["_abs_video"])
             vb_path = Path(subs[sb][(tid, turn_id)]["_abs_video"])
+            entry["send_video_requested"] = use_video
+            entry["media_mode"] = "static_plate"
             if backend in ("gemini", "openai_compat"):
+                if _can_send_video(use_video, va_path, vb_path):
+                    entry["media_mode"] = "native_dual_video"
                 j_ab = _call_judge(
                     plate_ab,
                     prompt_ab,
@@ -616,7 +627,12 @@ def run_pairwise_arena(
             sub_m = [m for m in m_all if m["regime"] == reg]
             elo_summary[ax]["by_regime"][reg] = fit_bradley_terry_elo(sub_m, systems=sys_names)
 
+    # Report native coverage for the whole run only if every pair used both clips.
+    native_count = sum(p["media_mode"] == "native_dual_video" for p in pair_specs)
+    media_mode = "native_dual_video" if pair_specs and native_count == len(pair_specs) else "static_plate"
     out_payload = {
+        "send_video_requested": use_video,
+        "media_mode": media_mode,
         "schema_version": "1.0",
         "backend": backend,
         "systems": sys_names,
@@ -629,6 +645,7 @@ def run_pairwise_arena(
     md_lines = [
         "# CodeDiT-Bench Pairwise Arena & Bradley-Terry Elo Summary",
         "",
+        f"- Media mode: `{media_mode}` ({native_count}/{len(pair_specs)} native pairs, requested={use_video})",
         f"- Systems: `{', '.join(sys_names)}` | Pairs prepared: **{len(pair_specs)}** | Backend: `{backend}`",
         "",
     ]

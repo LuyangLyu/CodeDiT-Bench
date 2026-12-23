@@ -15,6 +15,7 @@ import math
 from numbers import Real
 from typing import Any
 
+FATAL_VIOLATIONS = frozenset({"is_blank_or_corrupt", "is_frozen_static", "injection_suspected"})
 AXES = ("precision", "presentation", "temporal", "seam", "preservation", "causality")
 
 
@@ -339,7 +340,12 @@ def score_turn_decoupled(
         for k in active:
             boosted = {**active_vals, k: min(1.0, active_vals[k] + 0.05)}
             sensitivity[k] = round(max(0.0, _soft(boosted) - base), 4)
-        joint_score = 0.0 if violations else round(base, 4)
+        if FATAL_VIOLATIONS.intersection(violations):
+            joint_score = 0.0
+        elif violations:
+            joint_score = round(min(0.60, base * (0.75 ** len(violations))), 4)
+        else:
+            joint_score = round(base, 4)
         joint_pass = bool((not violations) and (m_val >= 0.70 - 1e-9) and (joint_score >= 0.64 - 1e-9))
         axis_scores["joint_score"] = joint_score
 
@@ -377,7 +383,7 @@ def score_turn_decoupled(
 def lexicographic_rank_key(result_item: dict[str, Any]) -> tuple[Any, ...]:
     """RSI candidate ranking tuple (higher is better).
 
-    Enforces zero reward hacking: passes & fewer hard violations strictly beat high visual scores.
+    Prioritize passes, then integrity, then discounted quality and tie-breakers.
     """
     violations = result_item.get("constraint_violations") or []
     rsi = result_item.get("rsi_feedback") or {}
@@ -387,13 +393,14 @@ def lexicographic_rank_key(result_item: dict[str, Any]) -> tuple[Any, ...]:
     j_score = asc.get("joint_score")
     if j_score is None:
         j_score = result_item.get("track1_pass_rate") or 0.0
+    has_fatal = any(v in FATAL_VIOLATIONS for v in violations)
     proxy = result_item.get("compute_proxy") or {}
     return (
         bool(result_item.get("joint_pass") is True),
-        len(violations) == 0,
+        not has_fatal,
+        round(float(j_score), 6),
         -len(violations),
         round(float(m_val), 6),
-        round(float(j_score), 6),
         -float(proxy.get("dit_pixel_fraction", 1.0)),
         -float(proxy.get("dit_calls", 1.0)),
     )

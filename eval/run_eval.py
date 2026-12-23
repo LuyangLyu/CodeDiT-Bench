@@ -87,12 +87,12 @@ def _eval_constraint(task, turn, constraint, frames, meta, prev_frames, turn1_fr
     # Text / OCR constraints
     if constraint["verifier"] == "ocr" and ctype == "order" and "events" in spec:
         cer_max = constraint.get("tolerance", {}).get("cer_max", 0.08)
-        return ocr_eval.eval_text_order(frames, spec["events"], cer_max=cer_max)
+        return ocr_eval.eval_text_order(frames, spec["events"], cer_max=cer_max, fps=fps)
 
     if constraint["verifier"] == "ocr" and ("strings" in spec or "lines" in spec):
         targets = spec.get("strings") or spec.get("lines")
         cer_max = constraint.get("tolerance", {}).get("cer_max", 0.05)
-        return ocr_eval.eval_text_targets(frames, targets, cer_max=cer_max)
+        return ocr_eval.eval_text_targets(frames, targets, cer_max=cer_max, fps=fps)
 
     # Multi-turn preservation outside edit mask
     if ctype == "preserve_region":
@@ -304,9 +304,6 @@ def evaluate_submissions(
             c["id"]: _eval_constraint(task, turn, c, frames, meta, prev_frames, turn1_frames=turn1_frames)
             for c in turn["constraints"]
         }
-        t1_bools = [v["passed"] for v in constraint_evals.values() if isinstance(v.get("passed"), bool)]
-        track1_pass_rate = round(sum(t1_bools) / len(t1_bools), 4) if t1_bools else None
-
         vlm_res = vlm_judge.score_with_vlm(
             task,
             turn,
@@ -323,6 +320,18 @@ def evaluate_submissions(
             vlm_clean["roi_panel"] = str(roi_path)
         if ba_path is not None and "before_after_panel" not in vlm_clean:
             vlm_clean["before_after_panel"] = str(ba_path)
+
+        for constraint in turn["constraints"]:
+            cid = constraint["id"]
+            if (constraint["verifier"] == "ocr" and constraint["type"] == "text"
+                    and constraint_evals[cid].get("passed") is False):
+                spec = constraint["spec"]
+                constraint_evals[cid] = ocr_eval.cross_verify_ocr_with_vlm(
+                    constraint_evals[cid], spec.get("strings") or spec.get("lines"), vlm_clean,
+                    cer_max=constraint.get("tolerance", {}).get("cer_max", 0.05),
+                )
+        t1_bools = [v["passed"] for v in constraint_evals.values() if isinstance(v.get("passed"), bool)]
+        track1_pass_rate = round(sum(t1_bools) / len(t1_bools), 4) if t1_bools else None
 
         prev_ok = prev_turn_passed_map.get((tid, turn_id - 1), True) if turn_id > 1 else True
         decoupled = scoring.score_turn_decoupled(
@@ -374,11 +383,23 @@ def evaluate_submissions(
         "",
         f"Evaluated records: **{len(results)}**",
         "",
+    ]
+    if video_metrics_mode == "fast" or any(
+        (r["video_metrics"].get(metric) or {}).get("status") != "ok"
+        for r in results for metric in ("clip", "dino")
+    ):
+        lines.extend([
+            "> **Warning** - CLIP/DINOv2 metrics were skipped or unavailable for some records. "
+            "For formal/promotion evaluations, run with `--video-metrics auto` or `--video-metrics full`, "
+            "then follow up with `python -m eval.pairwise_elo --send-video`.",
+            "",
+        ])
+    lines.extend([
         "## Regime Summary",
         "",
         "| Regime | Records | Track-1 Scored | Mean Track-1 Pass | Joint Pass Rate |",
         "|---|---:|---:|---:|---:|",
-    ]
+    ])
     for reg, s in report["regime_summary"].items():
         mr = f"{s['mean_track1_pass_rate']:.2%}" if s["mean_track1_pass_rate"] is not None else "N/A"
         jp = f"{s['joint_pass_rate']:.2%}" if s["joint_pass_rate"] is not None else "pending VLM"
